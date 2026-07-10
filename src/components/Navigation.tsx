@@ -57,8 +57,6 @@ const Navigation = () => {
         let active = "home";
         if (intersectionStates["contact"]) {
           active = "contact";
-        } else if (intersectionStates["sandbox"]) {
-          active = "sandbox";
         } else if (intersectionStates["projects"]) {
           active = "projects";
         } else if (intersectionStates["stack"]) {
@@ -73,7 +71,7 @@ const Navigation = () => {
 
         if (isHomePage) {
           setActiveSection(active);
-          setIsFullWidth(active === "stack" || active === "projects" || active === "sandbox");
+          setIsFullWidth(active === "stack" || active === "projects");
         }
       },
       { 
@@ -82,7 +80,7 @@ const Navigation = () => {
       }
     );
 
-    const sections = ["home", "about", "expertise", "stack", "projects", "sandbox", "contact"];
+    const sections = ["home", "about", "expertise", "stack", "projects", "contact"];
     
     if (isHomePage) {
       sections.forEach(id => {
@@ -142,7 +140,6 @@ const Navigation = () => {
     { id: "home", label: "Home" },
     { id: "about", label: "About" },
     { id: "projects", label: "Projects" },
-    { id: "sandbox", label: "Sandbox" },
     { id: "contact", label: "Contact" },
     { id: "blogs", label: "Blogs" }
   ];
@@ -159,8 +156,9 @@ const Navigation = () => {
             : "md:left-[30%] md:w-[600px] bg-background/40 border-white/10 shadow-lg"}`}
       >
         {/* Logo */}
-        <div className="flex items-center space-x-2 text-lg font-pixel-square text-accent cursor-pointer" onClick={() => scrollToSection("home")}>
-          <span className="text-xl">⚛</span> <span className="tracking-tighter">Arnv</span>
+        <div className="flex items-center space-x-2 cursor-pointer" onClick={() => scrollToSection("home")}>
+          <span className="text-xl text-accent">⚛</span>
+          <span className="text-2xl text-white/90 tracking-normal">arnv</span>
         </div>
 
         {/* Desktop Links */}
@@ -169,7 +167,7 @@ const Navigation = () => {
             <button
               key={link.id}
               onClick={() => scrollToSection(link.id)}
-              className={`transition-all duration-300 text-xs font-geist-mono tracking-wider uppercase hover:text-accent relative group
+              className={`transition-all duration-300 text-xs tracking-normal hover:text-accent relative group
                 ${activeSection === link.id ? "text-accent animate-pulse" : "text-foreground/75"}`}
             >
               {link.label}
@@ -214,8 +212,8 @@ const Navigation = () => {
                 <button
                   key={link.id}
                   onClick={() => scrollToSection(link.id)}
-                  className={`text-2xl transition-colors tracking-widest uppercase
-                    ${activeSection === link.id ? "text-accent font-pixel-square" : "text-foreground/50 font-geist-mono"}`}
+                  className={`text-2xl transition-colors tracking-normal
+                    ${activeSection === link.id ? "text-accent font-pixel-square" : "text-foreground/50"}`}
                 >
                   {link.label}
                 </button>

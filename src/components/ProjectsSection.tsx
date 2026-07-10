@@ -118,10 +118,10 @@ const ProjectsSection = () => {
           >
             PROJECTS
           </motion.div>
-          <div className="flex items-center gap-2 relative z-10">
-            <span className="text-accent text-lg">✦</span>
-            <span className="text-accent font-pixel-square text-sm sm:text-base tracking-[-0.04em] uppercase">
-              Selected Works
+          <div className="flex items-center gap-3 relative z-10">
+            <span className="text-accent text-base">✦</span>
+            <span className="font-instrument-thin-italic text-accent text-3xl sm:text-4xl italic tracking-wide">
+              selected works
             </span>
           </div>
         </div>
@@ -152,26 +152,25 @@ const ProjectsSection = () => {
                 </div>
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-accent font-clash text-xs uppercase tracking-wider font-medium">
+                    <span className="font-pixel-circle-italic text-accent text-xs italic tracking-wide">
                       {project.category}
                     </span>
-                    <span className="text-muted-foreground font-clash text-xs">
+                    <span className="text-muted-foreground font-geist-mono text-xs opacity-60">
                       {project.year}
                     </span>
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-pixel-square font-medium text-white tracking-[-0.06em] leading-[1.0] mb-3 group-hover:text-accent transition-colors duration-300">
+                  <h3 className="text-xl sm:text-2xl font-clash font-medium text-white tracking-tight leading-[1.05] mb-3 group-hover:text-accent transition-colors duration-500">
                     {project.title}
                   </h3>
-                  <p className="text-muted-foreground font-clash text-xs mb-4 leading-relaxed font-light">
+                  <p className="text-muted-foreground font-geist-sans text-xs mb-4 leading-relaxed font-light">
                     {project.description}
                   </p>
 
-                  {/* View Project Button with Link */}
                   <Button
                     asChild
                     variant="ghost"
                     size="sm"
-                    className="text-accent px-3 py-1 font-clash uppercase tracking-wider text-xs transition-colors hover:text-white"
+                    className="text-accent px-3 py-1 font-instrument-thin-italic italic text-base transition-colors hover:text-white"
                   >
                     <a href={project.link} target="_blank" rel="noopener noreferrer">
                       View Project <ArrowUpRight className="w-3 h-3 ml-1 inline animate-pulse" />

@@ -13,6 +13,7 @@ import { FaRobot, FaProjectDiagram } from 'react-icons/fa';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import CardSwap, { Card } from './CardSwap';
+import { motion } from 'framer-motion';
 import './RaceTrackStack.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -340,9 +341,22 @@ const RaceTrackStack: React.FC = () => {
       <div className="rt-glow-orb rt-orb-2" />
 
       {/* ─── HEADER ─── */}
-      <div className="rt-minimal-header">
-        <span className="rt-minimal-tag">SYSTEMS DIAGNOSTICS</span>
-        <h2 className="rt-minimal-title">My Tech Stack</h2>
+      <div className="relative mb-16 overflow-hidden py-10 w-full flex flex-col items-center">
+        <motion.div 
+          className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-5 font-pixel-square text-6xl sm:text-8xl md:text-[11vw] uppercase tracking-[-0.08em] whitespace-nowrap text-white"
+          initial={{ opacity: 0, scale: 0.9, y: 30 }}
+          whileInView={{ opacity: 0.05, scale: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+        >
+          TECH STACK
+        </motion.div>
+        <div className="flex items-center gap-3 relative z-10">
+          <span className="text-accent text-base">✦</span>
+          <span className="font-instrument-thin-italic text-accent text-3xl sm:text-4xl italic tracking-wide">
+            my tech stack
+          </span>
+        </div>
       </div>
 
       {/* ─── VERTICAL STACK LAYOUT ─── */}

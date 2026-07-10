@@ -244,6 +244,41 @@ All colors MUST be HSL.
   animation: scroll-left 30s linear infinite;
 }
 
+/* ─── Fluid Float / Aer Motion ─── */
+@keyframes fluidFloat {
+  0%   { transform: translateY(0px) rotate(-0.4deg); }
+  30%  { transform: translateY(-7px) rotate(0.2deg); }
+  60%  { transform: translateY(-3px) rotate(-0.15deg); }
+  100% { transform: translateY(0px) rotate(-0.4deg); }
+}
+
+@keyframes fluidFloatReverse {
+  0%   { transform: translateY(0px) rotate(0.4deg); }
+  30%  { transform: translateY(6px) rotate(-0.2deg); }
+  60%  { transform: translateY(2px) rotate(0.15deg); }
+  100% { transform: translateY(0px) rotate(0.4deg); }
+}
+
+@keyframes fluidDrift {
+  0%   { transform: translateX(0px) translateY(0px); }
+  25%  { transform: translateX(4px) translateY(-5px); }
+  50%  { transform: translateX(-3px) translateY(-8px); }
+  75%  { transform: translateX(2px) translateY(-3px); }
+  100% { transform: translateX(0px) translateY(0px); }
+}
+
+.animate-fluid-float {
+  animation: fluidFloat 6s ease-in-out infinite;
+}
+
+.animate-fluid-float-reverse {
+  animation: fluidFloatReverse 7s ease-in-out infinite;
+}
+
+.animate-fluid-drift {
+  animation: fluidDrift 9s ease-in-out infinite;
+}
+
 .animate-fade-in-up {
   animation: fadeInUp 0.8s ease-out forwards;
 }
@@ -319,4 +354,23 @@ All colors MUST be HSL.
   font-family: 'Instrument Serif', serif;
   font-style: italic;
   text-transform: none !important;
+}
+
+/* Thin italic — uses browser font-weight synthesis for a hairline feel */
+.font-instrument-thin-italic {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-synthesis: weight;
+  -webkit-text-stroke: 0px;
+  opacity: 0.9;
+  letter-spacing: 0.01em;
+  text-transform: none !important;
+}
+
+/* Geist Pixel Circle – italic variant */
+.font-pixel-circle-italic {
+  font-family: 'Geist Pixel Circle', monospace;
+  font-style: italic;
+  font-weight: 500;
 }

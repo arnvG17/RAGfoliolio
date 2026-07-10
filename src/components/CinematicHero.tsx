@@ -2,6 +2,7 @@ import { useEffect, useRef, useCallback, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
+import { motion } from "framer-motion";
 
 import Stack from "./Stack";
 import "./CinematicHero.css";
@@ -446,18 +447,22 @@ const CinematicHero = () => {
               {/* Hero Panel */}
               <div className="cinematic-panel cinematic-hero-panel">
                 <div className="cinematic-hero-greeting">
-                  <span className="text-xl font-geist-mono">`</span>
+                  <span className="font-pixel-circle-italic text-accent text-sm tracking-widest opacity-70 animate-fluid-float-reverse" style={{ animationDelay: '0.5s' }}>
+                    full-stack · AI · web3
+                  </span>
                 </div>
 
-                <h1 className="cinematic-hero-headline leading-[1.25]">
-                  <span className="font-pixel-square text-white">WireFrame </span>
-                  <span className="font-geist-sans text-white/80">to a </span>
-                  <br />
-                  <span className="font-pixel-circle text-accent tracking-tight drop-shadow-[0_0_12px_rgba(0,255,0,0.2)]">Pixel-Perfect </span>
-                  <br />
-                  <span className="font-pixel-line text-accent tracking-wide">Digital Experience</span>
-                  <br />
-                  <span className="font-geist-sans text-white/80">that Inspire & Engage.</span>
+                <h1 className="cinematic-hero-headline leading-[0.7] animate-fluid-float">
+                  <span className="font-instrument-italic text-white text-[1.1em]">Wireframe </span>
+                  <span className="font-geist-sans text-white/60 font-light">to a </span>
+                  <br className="my-0" />
+                  <span className="font-pixel-square text-accent tracking-tight text-[1.8em]">
+                    Pixel-Perfect{" "}
+                  </span>
+                  <br className="my-0" />
+                  <span className="font-instrument-italic text-white/90">Digital Experience</span>
+                  <br className="my-0" />
+                  <span className="font-pixel-grid text-white/50 text-[0.8em]">that Inspire & Engage.</span>
                 </h1>
 
                 <div className="cinematic-hero-links">
@@ -478,33 +483,59 @@ const CinematicHero = () => {
 
               {/* About Panel */}
               <div id="about" className="cinematic-panel cinematic-about-panel">
-                <div className="cinematic-about-badge font-geist-mono text-xs uppercase tracking-wider">
-                  <span className="text-accent">✦</span>
-                  <span className="cinematic-about-label">About Me</span>
+                <div className="cinematic-about-badge relative mb-6 overflow-hidden py-10 w-full flex flex-col items-center">
+                  <motion.div 
+                    className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-5 font-pixel-square text-6xl sm:text-8xl md:text-[11vw] uppercase tracking-[-0.08em] whitespace-nowrap text-white"
+                    initial={{ opacity: 0, scale: 0.9, y: 30 }}
+                    whileInView={{ opacity: 0.05, scale: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    ABOUT ME
+                  </motion.div>
+                  <div className="flex items-center gap-3 relative z-10">
+                    <span className="text-accent text-base">✦</span>
+                    <span className="font-instrument-thin-italic text-accent text-3xl sm:text-4xl italic tracking-wide">
+                      personal introduction
+                    </span>
+                  </div>
                 </div>
 
-                <p className="cinematic-about-text font-clash font-light leading-relaxed text-white/80">
-                  I'm{" "}
-                  <span className="font-pixel-square text-white font-medium tracking-[-0.04em]">Arnav Gawandi</span>, a{" "}
-                  <span className="font-pixel-grid text-accent font-medium tracking-[-0.03em]">web designer & developer</span> specializing in{" "}
-                  <span className="font-pixel-triangle text-white font-medium tracking-[-0.03em]">Web3 development</span> and{" "}
-                  <span className="font-pixel-circle text-accent font-medium tracking-[-0.03em]">AI integration</span>. I approach
+                <p className="cinematic-about-text leading-relaxed text-white/70">
+                  I’m{" "}
+                  <span className="font-instrument-italic text-white text-[1.15em]">Arnav Gawandi</span>, a{" "}
+                  <span className="font-pixel-circle-italic text-accent italic">web designer & developer</span> specializing in{" "}
+                  <span className="font-instrument-italic text-white/90">Web3 development</span> and{" "}
+                  <span className="font-pixel-circle-italic text-accent italic">AI integration</span>. I approach
                   every project as if crafting a{" "}
-                  <span className="font-pixel-line text-white font-medium tracking-[-0.03em]">bespoke home</span>, leveraging{" "}
-                  <span className="font-pixel-square text-accent font-medium tracking-[-0.03em]">agentic workflows</span> to build
+                  <span className="font-instrument-italic text-white/90">bespoke home</span>, leveraging{" "}
+                  <span className="font-pixel-circle-italic text-accent italic">agentic workflows</span> to build
                   intelligent solutions. My goal is to create digital spaces that are{" "}
-                  <span className="font-pixel-circle text-white font-medium tracking-[-0.03em]">visually striking</span> yet{" "}
-                  <span className="font-pixel-grid text-accent font-medium tracking-[-0.03em]">personal, functional, and welcoming</span>,
-                  a place where your <span className="font-pixel-line text-white font-medium tracking-[-0.03em]">brand truly lives</span>{" "}
+                  <span className="font-instrument-italic text-white">visually striking</span> yet{" "}
+                  <span className="font-pixel-circle-italic text-accent italic">personal, functional, and welcoming</span>,
+                  a place where your <span className="font-instrument-italic text-white">brand truly lives</span>{" "}
                   and connects with its audience.
                 </p>
               </div>
 
               {/* Expertise Panel */}
               <div id="expertise" className="cinematic-panel cinematic-expertise-panel">
-                <div className="cinematic-about-badge font-geist-mono text-xs uppercase tracking-wider">
-                  <span className="text-accent">✦</span>
-                  <span className="cinematic-about-label">Expertise</span>
+                <div className="cinematic-about-badge relative mb-6 overflow-hidden py-10 w-full flex flex-col items-center">
+                  <motion.div 
+                    className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-5 font-pixel-square text-6xl sm:text-8xl md:text-[11vw] uppercase tracking-[-0.08em] whitespace-nowrap text-white"
+                    initial={{ opacity: 0, scale: 0.9, y: 30 }}
+                    whileInView={{ opacity: 0.05, scale: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    EXPERTISE
+                  </motion.div>
+                  <div className="flex items-center gap-3 relative z-10">
+                    <span className="text-accent text-base">✦</span>
+                    <span className="font-instrument-thin-italic text-accent text-3xl sm:text-4xl italic tracking-wide">
+                      technical skills
+                    </span>
+                  </div>
                 </div>
 
                 <div
@@ -528,25 +559,25 @@ const CinematicHero = () => {
                       transform: "rotateX(15deg) translateY(0px) translateZ(10px)",
                       willChange: "transform, opacity",
                     }}
-                    className="w-full max-w-2xl md:max-w-3xl text-center text-xl md:text-3xl tracking-tight leading-[1.6] select-none text-white/90"
+                    className="w-full max-w-2xl md:max-w-3xl text-center text-xl md:text-[1.65rem] tracking-tight leading-[1.7] select-none text-white/90"
                   >
-                    <span className="font-clash text-white/50 tracking-tighter">EVER SINCE I WAS YOUNG I WANTED TO TURN</span>{" "}
-                    <span className="font-pixel-line text-accent px-1 tracking-[-0.04em] drop-shadow-[0_0_8px_rgba(0,255,0,0.3)]">
-                      Messy and unstructured Data into Structured Workflows
+                    <span className="font-geist-sans text-white/40 tracking-tighter font-light">Ever since I was young I wanted to turn </span>
+                    <span className="font-instrument-italic text-accent px-1 text-[1.1em] drop-shadow-[0_0_10px_rgba(0,255,0,0.25)]">
+                      messy, unstructured data into structured workflows
                     </span>{" "}
-                    <span className="font-clash text-white/50 tracking-tighter">& COGNITIVE ARCHITECTURES. INTO</span>{" "}
-                    <span className="font-pixel-circle text-white px-1 tracking-[-0.03em]">
+                    <span className="font-geist-sans text-white/40 tracking-tighter font-light">& cognitive architectures. Into </span>
+                    <span className="font-pixel-circle-italic text-white px-1 italic">
                       autonomous AI agents
                     </span>{" "}
-                    <span className="font-clash text-white/50 tracking-tighter">THAT REASON, PLAN, AND EXECUTE COMPLEX TASKS. INTEGRATING</span>{" "}
-                    <span className="font-pixel-triangle text-accent px-1 tracking-[-0.03em] drop-shadow-[0_0_8px_rgba(0,255,0,0.3)]">
+                    <span className="font-geist-sans text-white/40 tracking-tighter font-light">that reason, plan, and execute complex tasks. Integrating </span>
+                    <span className="font-instrument-italic text-accent px-1 drop-shadow-[0_0_10px_rgba(0,255,0,0.25)]">
                       RAG Pipelines
                     </span>
-                    <span className="font-clash text-white/50 tracking-tighter">, SEMANTIC SEARCH, AND SELF-HEALING LOOPS WITH HIGH-PERFORMANCE</span>{" "}
-                    <span className="font-pixel-square text-white px-1 tracking-[-0.03em]">
+                    <span className="font-geist-sans text-white/40 tracking-tighter font-light">, semantic search, and self-healing loops with high-performance </span>
+                    <span className="font-pixel-circle-italic text-white px-1 italic">
                       full-stack systems
                     </span>
-                    <span className="font-clash text-white/50 tracking-tighter">.</span>
+                    <span className="font-geist-sans text-white/40 tracking-tighter font-light">.</span>
                   </div>
                 </div>
               </div>

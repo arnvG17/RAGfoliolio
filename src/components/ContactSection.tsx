@@ -5,6 +5,7 @@ import { FlowButton } from "@/components/ui/flow-button";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { motion } from "framer-motion";
 
 const ContactSection = () => {
   const headerRef = useScrollAnimation<HTMLDivElement>({ threshold: 0.2 });
@@ -48,22 +49,36 @@ const ContactSection = () => {
             className={`mb-8 md:mb-12 transition-all duration-1000 ${headerRef.isVisible ? 'animate-pop-in' : 'opacity-0 scale-95 translate-y-12 blur-md'
               }`}
           >
-            <div className="flex items-center justify-center md:justify-start gap-2 mb-6 md:mb-8">
-              <span className="text-accent">✦</span>
-              <span className="text-accent font-pixel-square text-sm tracking-[0.3em] uppercase">
-                Contact
-              </span>
+            {/* CONTACT watermark — same pattern as Projects */}
+            <div className="relative mb-6 md:mb-8">
+              <motion.div
+                className="absolute inset-0 flex items-center pointer-events-none opacity-[0.04] font-pixel-square text-5xl sm:text-7xl md:text-[9vw] uppercase tracking-[-0.08em] whitespace-nowrap text-white select-none"
+                initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                whileInView={{ opacity: 0.04, scale: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+              >
+                CONTACT
+              </motion.div>
+              <div className="relative flex items-center justify-center md:justify-start gap-2 py-6">
+                <span className="text-accent text-base">✦</span>
+                <span className="font-instrument-thin-italic text-accent text-3xl sm:text-4xl italic tracking-wide">
+                  let’s connect
+                </span>
+              </div>
             </div>
 
-            <h2 className="text-5xl sm:text-7xl md:text-[8vw] lg:text-[9.5vw] font-medium mb-8 md:mb-12 tracking-[-0.07em] leading-[0.8] uppercase select-none">
-              <span className="font-pixel-square text-white/95">Ready to</span>
+            <h2 className="text-5xl sm:text-7xl md:text-[8vw] lg:text-[9.5vw] font-medium mb-8 md:mb-12 tracking-[-0.04em] leading-[0.88] select-none">
+              <span className="font-instrument-thin-italic text-white/95 italic">Ready to</span>
               <br />
-              <span className="font-pixel-line text-accent drop-shadow-[0_0_15px_rgba(0,255,0,0.25)]">execute?</span>
+              <span className="font-pixel-circle-italic text-accent italic drop-shadow-[0_0_18px_rgba(0,255,0,0.22)]">execute?</span>
             </h2>
 
-            <p className="text-white/40 text-sm md:text-base font-clash font-light leading-relaxed mb-6 max-w-lg tracking-tight px-4 md:px-0">
-              Elevate your digital presence with elite performance and cinematic design.
-              Let's build the future together.
+            <p className="text-white/40 text-sm md:text-base font-geist-sans font-light leading-relaxed mb-6 max-w-lg tracking-tight px-4 md:px-0">
+              Elevate your digital presence with{" "}
+              <span className="font-instrument-thin-italic italic text-white/65">elite performance</span>{" "}
+              and cinematic design.
+              Let’s build the future together.
             </p>
           </div>
 

@@ -20,6 +20,14 @@ export default {
 		extend: {
 			fontFamily: {
 				sans: ['Clash Display', 'system-ui', 'sans-serif'],
+				mono: ['Geist Mono', 'monospace'],
+				'geist-sans': ['Geist Sans', 'system-ui', 'sans-serif'],
+				'geist-mono': ['Geist Mono', 'monospace'],
+				'pixel-square': ['Geist Pixel Square', 'monospace'],
+				'pixel-grid': ['Geist Pixel Grid', 'monospace'],
+				'pixel-circle': ['Geist Pixel Circle', 'monospace'],
+				'pixel-triangle': ['Geist Pixel Triangle', 'monospace'],
+				'pixel-line': ['Geist Pixel Line', 'monospace'],
 				'clash': ['Clash Display', 'system-ui', 'sans-serif'],
 			},
 			colors: {

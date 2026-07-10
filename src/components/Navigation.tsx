@@ -2,12 +2,40 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useNavigate, useLocation } from "react-router-dom";
 
 const Navigation = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isFullWidth, setIsFullWidth] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isHomePage = location.pathname === "/";
+
+  // Watch hash changes on home page to scroll to section
+  useEffect(() => {
+    if (isHomePage && location.hash) {
+      const sectionId = location.hash.replace("#", "");
+      setTimeout(() => {
+        const element = document.getElementById(sectionId);
+        if (element) {
+          element.scrollIntoView({ behavior: "smooth" });
+        }
+      }, 300);
+    }
+  }, [location.hash, isHomePage]);
+
+  // Set blogs active when navigating to blogs route
+  useEffect(() => {
+    if (!isHomePage) {
+      if (location.pathname.startsWith("/blogs")) {
+        setActiveSection("blogs");
+        setIsFullWidth(true);
+      }
+    }
+  }, [location.pathname, isHomePage]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -29,6 +57,8 @@ const Navigation = () => {
         let active = "home";
         if (intersectionStates["contact"]) {
           active = "contact";
+        } else if (intersectionStates["sandbox"]) {
+          active = "sandbox";
         } else if (intersectionStates["projects"]) {
           active = "projects";
         } else if (intersectionStates["stack"]) {
@@ -41,8 +71,10 @@ const Navigation = () => {
           active = "home";
         }
 
-        setActiveSection(active);
-        setIsFullWidth(active === "stack" || active === "projects");
+        if (isHomePage) {
+          setActiveSection(active);
+          setIsFullWidth(active === "stack" || active === "projects" || active === "sandbox");
+        }
       },
       { 
         threshold: 0.1, 
@@ -50,23 +82,38 @@ const Navigation = () => {
       }
     );
 
-    const sections = ["home", "about", "expertise", "stack", "projects", "contact"];
-    sections.forEach(id => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
+    const sections = ["home", "about", "expertise", "stack", "projects", "sandbox", "contact"];
+    
+    if (isHomePage) {
+      sections.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) observer.observe(el);
+      });
+    }
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
-      sections.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) observer.unobserve(el);
-      });
+      if (isHomePage) {
+        sections.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) observer.unobserve(el);
+        });
+      }
     };
-  }, []);
+  }, [isHomePage]);
 
   const scrollToSection = (sectionId: string) => {
     setIsMenuOpen(false);
+
+    if (sectionId === "blogs") {
+      navigate("/blogs");
+      return;
+    }
+
+    if (!isHomePage) {
+      navigate(`/#${sectionId}`);
+      return;
+    }
 
     if (sectionId === "home") {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -95,7 +142,9 @@ const Navigation = () => {
     { id: "home", label: "Home" },
     { id: "about", label: "About" },
     { id: "projects", label: "Projects" },
-    { id: "contact", label: "Contact" }
+    { id: "sandbox", label: "Sandbox" },
+    { id: "contact", label: "Contact" },
+    { id: "blogs", label: "Blogs" }
   ];
 
   return (
@@ -110,8 +159,8 @@ const Navigation = () => {
             : "md:left-[30%] md:w-[600px] bg-background/40 border-white/10 shadow-lg"}`}
       >
         {/* Logo */}
-        <div className="flex items-center space-x-2 text-xl font-bold text-accent cursor-pointer" onClick={() => scrollToSection("home")}>
-          <span className="text-2xl">⚛</span> <span className="tracking-tighter">Arnv</span>
+        <div className="flex items-center space-x-2 text-lg font-pixel-square text-accent cursor-pointer" onClick={() => scrollToSection("home")}>
+          <span className="text-xl">⚛</span> <span className="tracking-tighter">Arnv</span>
         </div>
 
         {/* Desktop Links */}
@@ -120,11 +169,11 @@ const Navigation = () => {
             <button
               key={link.id}
               onClick={() => scrollToSection(link.id)}
-              className={`transition-all duration-300 text-sm font-medium hover:text-accent relative group
-                ${activeSection === link.id ? "text-accent" : "text-foreground/70"}`}
+              className={`transition-all duration-300 text-xs font-geist-mono tracking-wider uppercase hover:text-accent relative group
+                ${activeSection === link.id ? "text-accent animate-pulse" : "text-foreground/75"}`}
             >
               {link.label}
-              <span className={`absolute -bottom-1 left-0 w-0 h-0.5 bg-accent transition-all duration-300 group-hover:w-full ${activeSection === link.id ? "w-full" : ""}`} />
+              <span className={`absolute -bottom-1 left-0 w-0 h-[1.5px] bg-accent transition-all duration-300 group-hover:w-full ${activeSection === link.id ? "w-full" : ""}`} />
             </button>
           ))}
         </div>
@@ -165,8 +214,8 @@ const Navigation = () => {
                 <button
                   key={link.id}
                   onClick={() => scrollToSection(link.id)}
-                  className={`text-3xl font-bold tracking-tight transition-colors
-                    ${activeSection === link.id ? "text-accent" : "text-foreground/50"}`}
+                  className={`text-2xl transition-colors tracking-widest uppercase
+                    ${activeSection === link.id ? "text-accent font-pixel-square" : "text-foreground/50 font-geist-mono"}`}
                 >
                   {link.label}
                 </button>

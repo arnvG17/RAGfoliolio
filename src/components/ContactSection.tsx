@@ -50,18 +50,18 @@ const ContactSection = () => {
           >
             <div className="flex items-center justify-center md:justify-start gap-2 mb-6 md:mb-8">
               <span className="text-accent">✦</span>
-              <span className="text-accent font-semibold text-sm tracking-[0.3em] uppercase">
+              <span className="text-accent font-pixel-square text-sm tracking-[0.3em] uppercase">
                 Contact
               </span>
             </div>
 
-            <h2 className="text-4xl sm:text-5xl md:text-[8vw] lg:text-[9vw] font-black mb-8 md:mb-12 tracking-[-0.04em] leading-[0.9] md:leading-[0.8]">
-              <span className="text-white/95">Ready to</span>
+            <h2 className="text-5xl sm:text-7xl md:text-[8vw] lg:text-[9.5vw] font-medium mb-8 md:mb-12 tracking-[-0.07em] leading-[0.8] uppercase select-none">
+              <span className="font-pixel-square text-white/95">Ready to</span>
               <br />
-              <span className="text-accent">execute?</span>
+              <span className="font-pixel-line text-accent drop-shadow-[0_0_15px_rgba(0,255,0,0.25)]">execute?</span>
             </h2>
 
-            <p className="text-white/40 text-base md:text-xl font-light leading-relaxed mb-6 max-w-lg tracking-tight px-4 md:px-0">
+            <p className="text-white/40 text-sm md:text-base font-clash font-light leading-relaxed mb-6 max-w-lg tracking-tight px-4 md:px-0">
               Elevate your digital presence with elite performance and cinematic design.
               Let's build the future together.
             </p>

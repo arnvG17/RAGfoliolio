@@ -108,11 +108,22 @@ const ProjectsSection = () => {
     >
       <div className="max-w-7xl mx-auto">
         {/* Section Header */}
-        <div className="flex items-center justify-center gap-2 mb-10 md:mb-16">
-          <span className="text-accent">✦</span>
-          <span className="text-accent font-semibold text-sm tracking-[0.3em] uppercase">
-            My Projects
-          </span>
+        <div className="relative mb-16 overflow-hidden py-10 w-full flex flex-col items-center">
+          <motion.div 
+            className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-5 font-pixel-square text-6xl sm:text-8xl md:text-[11vw] uppercase tracking-[-0.08em] whitespace-nowrap text-white"
+            initial={{ opacity: 0, scale: 0.9, y: 30 }}
+            whileInView={{ opacity: 0.05, scale: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+          >
+            PROJECTS
+          </motion.div>
+          <div className="flex items-center gap-2 relative z-10">
+            <span className="text-accent text-lg">✦</span>
+            <span className="text-accent font-pixel-square text-sm sm:text-base tracking-[-0.04em] uppercase">
+              Selected Works
+            </span>
+          </div>
         </div>
 
 
@@ -121,46 +132,54 @@ const ProjectsSection = () => {
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
         >
           {projects.map((project, index) => (
-            <Card
+            <motion.div
               key={index}
-              className="bg-card/50 border-border/30 overflow-hidden"
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{ duration: 0.8, delay: index * 0.1, ease: [0.16, 1, 0.3, 1] }}
             >
-              <div className="aspect-video overflow-hidden">
-                <img
-                  src={project.image}
-                  alt={project.title}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-accent text-sm font-medium">
-                    {project.category}
-                  </span>
-                  <span className="text-muted-foreground text-sm">
-                    {project.year}
-                  </span>
+              <Card
+                className="bg-card/50 border-border/30 overflow-hidden group hover:border-white/10 transition-colors"
+              >
+                <div className="aspect-video overflow-hidden relative">
+                  <img
+                    src={project.image}
+                    alt={project.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                 </div>
-                <h3 className="text-xl font-semibold mb-3">
-                  {project.title}
-                </h3>
-                <p className="text-muted-foreground text-sm mb-4 leading-relaxed">
-                  {project.description}
-                </p>
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-accent font-clash text-xs uppercase tracking-wider font-medium">
+                      {project.category}
+                    </span>
+                    <span className="text-muted-foreground font-clash text-xs">
+                      {project.year}
+                    </span>
+                  </div>
+                  <h3 className="text-xl sm:text-2xl font-pixel-square font-medium text-white tracking-[-0.06em] leading-[1.0] mb-3 group-hover:text-accent transition-colors duration-300">
+                    {project.title}
+                  </h3>
+                  <p className="text-muted-foreground font-clash text-xs mb-4 leading-relaxed font-light">
+                    {project.description}
+                  </p>
 
-                {/* View Project Button with Link */}
-                <Button
-                  asChild
-                  variant="ghost"
-                  size="sm"
-                  className="text-accent px-3 py-1 rounded-full font-light tracking-tight"
-                >
-                  <a href={project.link} target="_blank" rel="noopener noreferrer">
-                    View Project <ArrowUpRight className="w-4 h-4 ml-1 inline" />
-                  </a>
-                </Button>
-              </CardContent>
-            </Card>
+                  {/* View Project Button with Link */}
+                  <Button
+                    asChild
+                    variant="ghost"
+                    size="sm"
+                    className="text-accent px-3 py-1 font-clash uppercase tracking-wider text-xs transition-colors hover:text-white"
+                  >
+                    <a href={project.link} target="_blank" rel="noopener noreferrer">
+                      View Project <ArrowUpRight className="w-3 h-3 ml-1 inline animate-pulse" />
+                    </a>
+                  </Button>
+                </CardContent>
+              </Card>
+            </motion.div>
           ))}
         </div>
       </div>

@@ -13,6 +13,8 @@ gsap.registerPlugin(ScrollTrigger);
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import RagManager from "./pages/RagManager";
+import BlogsList from "./pages/BlogsList";
+import GeistPixelBlogPost from "./pages/GeistPixelBlogPost";
 import Navigation from "./components/Navigation";
 import CinematicHero from "./components/CinematicHero";
 import ProjectsSection from "./components/ProjectsSection";
@@ -84,6 +86,8 @@ const App = () => {
             
             <Route path="/rag" element={<RagManager />} />
             <Route path="/rag-manager" element={<RagManager />} />
+            <Route path="/blogs" element={<BlogsList />} />
+            <Route path="/blogs/introducing-geist-pixel" element={<GeistPixelBlogPost />} />
             
             {/* Catch-all route for 404 */}
             <Route path="*" element={<NotFound />} />

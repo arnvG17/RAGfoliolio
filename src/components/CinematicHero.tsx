@@ -2,6 +2,7 @@ import { useEffect, useRef, useCallback, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
+
 import Stack from "./Stack";
 import "./CinematicHero.css";
 
@@ -445,31 +446,31 @@ const CinematicHero = () => {
               {/* Hero Panel */}
               <div className="cinematic-panel cinematic-hero-panel">
                 <div className="cinematic-hero-greeting">
-                  <span className="text-xl">`</span>
+                  <span className="text-xl font-geist-mono">`</span>
                 </div>
 
-                <h1 className="cinematic-hero-headline">
-                  <span className="text-foreground">WireFrame </span>
-                  <span className="text-foreground">to a </span>
+                <h1 className="cinematic-hero-headline leading-[1.25]">
+                  <span className="font-pixel-square text-white">WireFrame </span>
+                  <span className="font-geist-sans text-white/80">to a </span>
                   <br />
-                  <span className="text-accent">Pixel-Perfect </span>
+                  <span className="font-pixel-circle text-accent tracking-tight drop-shadow-[0_0_12px_rgba(0,255,0,0.2)]">Pixel-Perfect </span>
                   <br />
-                  <span className="text-accent">Digital Experience</span>
+                  <span className="font-pixel-line text-accent tracking-wide">Digital Experience</span>
                   <br />
-                  <span className="text-foreground">that Inspire & Engage.</span>
+                  <span className="font-geist-sans text-white/80">that Inspire & Engage.</span>
                 </h1>
 
                 <div className="cinematic-hero-links">
-                  <a href="https://www.linkedin.com/in/arnav-gawandi-2ba6b1324/" target="_blank" rel="noopener noreferrer" className="cinematic-social-link">
+                  <a href="https://www.linkedin.com/in/arnav-gawandi-2ba6b1324/" target="_blank" rel="noopener noreferrer" className="cinematic-social-link font-geist-mono uppercase tracking-wider text-xs">
                     LinkedIn <ArrowUpRight className="w-3 h-3" />
                   </a>
-                  <a href="https://github.com/arnvG17" target="_blank" rel="noopener noreferrer" className="cinematic-social-link">
+                  <a href="https://github.com/arnvG17" target="_blank" rel="noopener noreferrer" className="cinematic-social-link font-geist-mono uppercase tracking-wider text-xs">
                     Github <ArrowUpRight className="w-3 h-3" />
                   </a>
-                  <a href="https://leetcode.com/u/ArnV17/" target="_blank" rel="noopener noreferrer" className="cinematic-social-link">
+                  <a href="https://leetcode.com/u/ArnV17/" target="_blank" rel="noopener noreferrer" className="cinematic-social-link font-geist-mono uppercase tracking-wider text-xs">
                     Leetcode <ArrowUpRight className="w-3 h-3" />
                   </a>
-                  <a href="mailto:arnavog@gmail.com" className="cinematic-social-link">
+                  <a href="mailto:arnavog@gmail.com" className="cinematic-social-link font-geist-mono uppercase tracking-wider text-xs">
                     Gmail <ArrowUpRight className="w-3 h-3" />
                   </a>
                 </div>
@@ -477,31 +478,31 @@ const CinematicHero = () => {
 
               {/* About Panel */}
               <div id="about" className="cinematic-panel cinematic-about-panel">
-                <div className="cinematic-about-badge">
+                <div className="cinematic-about-badge font-geist-mono text-xs uppercase tracking-wider">
                   <span className="text-accent">✦</span>
                   <span className="cinematic-about-label">About Me</span>
                 </div>
 
-                <p className="cinematic-about-text">
+                <p className="cinematic-about-text font-clash font-light leading-relaxed text-white/80">
                   I'm{" "}
-                  <span className="font-medium text-white">Arnav Gawandi</span>, a{" "}
-                  <span className="font-medium text-accent">web designer & developer</span> specializing in{" "}
-                  <span className="font-medium text-white">Web3 development</span> and{" "}
-                  <span className="font-medium text-accent">AI integration</span>. I approach
+                  <span className="font-pixel-square text-white font-medium tracking-[-0.04em]">Arnav Gawandi</span>, a{" "}
+                  <span className="font-pixel-grid text-accent font-medium tracking-[-0.03em]">web designer & developer</span> specializing in{" "}
+                  <span className="font-pixel-triangle text-white font-medium tracking-[-0.03em]">Web3 development</span> and{" "}
+                  <span className="font-pixel-circle text-accent font-medium tracking-[-0.03em]">AI integration</span>. I approach
                   every project as if crafting a{" "}
-                  <span className="font-medium text-white">bespoke home</span>, leveraging{" "}
-                  <span className="font-medium text-accent">agentic workflows</span> to build
+                  <span className="font-pixel-line text-white font-medium tracking-[-0.03em]">bespoke home</span>, leveraging{" "}
+                  <span className="font-pixel-square text-accent font-medium tracking-[-0.03em]">agentic workflows</span> to build
                   intelligent solutions. My goal is to create digital spaces that are{" "}
-                  <span className="font-medium text-white">visually striking</span> yet{" "}
-                  <span className="font-medium text-accent">personal, functional, and welcoming</span>,
-                  a place where your <span className="font-medium text-white">brand truly lives</span>{" "}
+                  <span className="font-pixel-circle text-white font-medium tracking-[-0.03em]">visually striking</span> yet{" "}
+                  <span className="font-pixel-grid text-accent font-medium tracking-[-0.03em]">personal, functional, and welcoming</span>,
+                  a place where your <span className="font-pixel-line text-white font-medium tracking-[-0.03em]">brand truly lives</span>{" "}
                   and connects with its audience.
                 </p>
               </div>
 
               {/* Expertise Panel */}
               <div id="expertise" className="cinematic-panel cinematic-expertise-panel">
-                <div className="cinematic-about-badge">
+                <div className="cinematic-about-badge font-geist-mono text-xs uppercase tracking-wider">
                   <span className="text-accent">✦</span>
                   <span className="cinematic-about-label">Expertise</span>
                 </div>
@@ -527,24 +528,25 @@ const CinematicHero = () => {
                       transform: "rotateX(15deg) translateY(0px) translateZ(10px)",
                       willChange: "transform, opacity",
                     }}
-                    className="w-full max-w-2xl md:max-w-3xl text-center text-3xl md:text-5xl font-bold tracking-tight text-foreground/80 leading-[1.4] uppercase select-none"
+                    className="w-full max-w-2xl md:max-w-3xl text-center text-xl md:text-3xl tracking-tight leading-[1.6] select-none text-white/90"
                   >
-                    EVER SINCE I WAS YOUNG I WANTED TO TURN {" "}
-                    <span className="text-accent font-cursive tracking-normal normal-case px-2 drop-shadow-[0_0_15px_rgba(0,255,0,0.3)]">
-                      Messy and unstructed Data into Structured Workflows
+                    <span className="font-clash text-white/50 tracking-tighter">EVER SINCE I WAS YOUNG I WANTED TO TURN</span>{" "}
+                    <span className="font-pixel-line text-accent px-1 tracking-[-0.04em] drop-shadow-[0_0_8px_rgba(0,255,0,0.3)]">
+                      Messy and unstructured Data into Structured Workflows
                     </span>{" "}
-                    & COGNITIVE ARCHITECTURES.  INTO  {" "}
-                    <span className="text-white font-serif-italic tracking-normal normal-case px-1">
+                    <span className="font-clash text-white/50 tracking-tighter">& COGNITIVE ARCHITECTURES. INTO</span>{" "}
+                    <span className="font-pixel-circle text-white px-1 tracking-[-0.03em]">
                       autonomous AI agents
                     </span>{" "}
-                    THAT REASON, PLAN, AND EXECUTE COMPLEX TASKS. INTEGRATING{" "}
-                    <span className="text-accent font-cursive tracking-normal normal-case px-2 drop-shadow-[0_0_15px_rgba(0,255,0,0.3)]">
+                    <span className="font-clash text-white/50 tracking-tighter">THAT REASON, PLAN, AND EXECUTE COMPLEX TASKS. INTEGRATING</span>{" "}
+                    <span className="font-pixel-triangle text-accent px-1 tracking-[-0.03em] drop-shadow-[0_0_8px_rgba(0,255,0,0.3)]">
                       RAG Pipelines
                     </span>
-                    , SEMANTIC SEARCH, AND SELF-HEALING LOOPS WITH HIGH-PERFORMANCE{" "}
-                    <span className="text-white font-serif-italic tracking-normal normal-case px-1">
+                    <span className="font-clash text-white/50 tracking-tighter">, SEMANTIC SEARCH, AND SELF-HEALING LOOPS WITH HIGH-PERFORMANCE</span>{" "}
+                    <span className="font-pixel-square text-white px-1 tracking-[-0.03em]">
                       full-stack systems
-                    </span>.
+                    </span>
+                    <span className="font-clash text-white/50 tracking-tighter">.</span>
                   </div>
                 </div>
               </div>

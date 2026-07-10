@@ -1,4 +1,55 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Dancing+Script:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Dancing+Script:wght@600;700&family=Instrument+Serif:ital,wght@0,400;1,400&display=swap');
+
+/* Geist Sans & Mono Fonts */
+@font-face {
+  font-family: 'Geist Sans';
+  src: url('https://unpkg.com/geist@1.7.2/dist/fonts/geist-sans/Geist-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('https://unpkg.com/geist@1.7.2/dist/fonts/geist-mono/GeistMono-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Geist Pixel Font Family Variants */
+@font-face {
+  font-family: 'Geist Pixel Square';
+  src: url('https://unpkg.com/geist@1.7.2/dist/fonts/geist-pixel/GeistPixel-Square.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Pixel Grid';
+  src: url('https://unpkg.com/geist@1.7.2/dist/fonts/geist-pixel/GeistPixel-Grid.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Pixel Circle';
+  src: url('https://unpkg.com/geist@1.7.2/dist/fonts/geist-pixel/GeistPixel-Circle.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Pixel Triangle';
+  src: url('https://unpkg.com/geist@1.7.2/dist/fonts/geist-pixel/GeistPixel-Triangle.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Pixel Line';
+  src: url('https://unpkg.com/geist@1.7.2/dist/fonts/geist-pixel/GeistPixel-Line.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
 
 @tailwind base;
 @tailwind components;
@@ -255,6 +306,17 @@ All colors MUST be HSL.
 
 .font-serif-italic {
   font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  text-transform: none !important;
+}
+
+.font-instrument {
+  font-family: 'Instrument Serif', serif;
+  text-transform: none !important;
+}
+
+.font-instrument-italic {
+  font-family: 'Instrument Serif', serif;
   font-style: italic;
   text-transform: none !important;
 }

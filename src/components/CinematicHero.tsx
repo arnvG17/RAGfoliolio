@@ -76,7 +76,7 @@ const CinematicHero = () => {
     const sw = iw * scale;
     const sh = ih * scale;
     const sx = (cw - sw) / 2;
-    const sy = isMobile ? (ch * 0.30) : (ch - sh) / 2;
+    const sy = (ch - sh) / 2;
 
     ctx.clearRect(0, 0, cw, ch);
     ctx.filter = 'none';
@@ -178,28 +178,14 @@ const CinematicHero = () => {
     const trigger = ScrollTrigger.create({
       trigger: sectionRef.current,
       start: "top top",
-      end: isMobile ? "bottom bottom" : "+=800%",
-      pin: !isMobile,
+      end: "+=800%",
+      pin: true,
       scrub: 1.2,
       anticipatePin: 1,
       invalidateOnRefresh: true,
       fastScrollEnd: true,
       onUpdate: (self) => {
         const p = self.progress;
-
-        if (isMobile) {
-          targetFrameRef.current = p * (TOTAL_FRAMES - 1);
-
-          const canvasContainer = document.querySelector(".cinematic-right") as HTMLElement;
-
-          if (p < 0.75) {
-            if (canvasContainer) canvasContainer.style.opacity = "1";
-          } else {
-            const fadeP = (p - 0.75) / 0.25;
-            if (canvasContainer) canvasContainer.style.opacity = String(1 - fadeP);
-          }
-          return;
-        }
 
         // Broadcast scroll progress to RaceTrackStack on desktop to prevent dual ScrollTrigger conflicts
         window.dispatchEvent(new CustomEvent("stack-scroll", { detail: { progress: p } }));
@@ -393,7 +379,6 @@ const CinematicHero = () => {
         }
       },
       onLeave: () => {
-        if (isMobile) return;
         const hero = sectionRef.current;
         if (hero) {
           hero.style.visibility = "hidden";
@@ -413,7 +398,6 @@ const CinematicHero = () => {
         if (hz) hz.style.transform = "none";
       },
       onEnterBack: () => {
-        if (isMobile) return;
         const hero = sectionRef.current;
         if (hero) {
           hero.style.visibility = "visible";

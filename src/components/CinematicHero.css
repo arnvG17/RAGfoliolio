@@ -249,15 +249,15 @@
 /* ─── Responsive ─── */
 @media (max-width: 900px) {
   .cinematic-section {
-    height: 500vh; /* Extremely long for sticky scroll animation */
-    overflow: visible; /* Must be visible for sticky to work */
+    height: 100vh;
+    overflow: hidden;
   }
 
   .cinematic-horizontal {
-    width: 100vw;
+    width: 200vw;
     display: flex;
-    flex-direction: column;
-    height: 100%;
+    flex-direction: row;
+    height: 100vh;
     will-change: transform;
   }
 
@@ -265,34 +265,46 @@
     width: 100vw;
     height: 100vh;
     flex-shrink: 0;
+    position: relative;
   }
 
   .cinematic-h-panel-main {
     display: flex;
-    flex-direction: column;
-    height: 400vh; /* Sequence of HERO, ABOUT, EXPERTISE */
+    position: relative;
+    width: 100vw;
+    height: 100vh;
   }
 
   .cinematic-left {
     width: 100%;
-    height: 100%; /* Spans the full 400vh */
+    height: 100%;
     padding: 0;
     position: relative;
     z-index: 2;
   }
 
   .cinematic-right {
-    position: sticky; /* Sticky is much better for mobile frames */
-    top: 20vh;
+    position: absolute;
+    top: 0;
     left: 0;
     width: 100%;
-    height: 60vh;
+    height: 100vh;
     padding: 0;
     display: flex;
     justify-content: center;
+    align-items: center;
     z-index: 1;
     pointer-events: none;
     background: transparent;
+  }
+
+  .cinematic-canvas-wrapper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65); /* Semi-opaque dark mask */
+    pointer-events: none;
+    z-index: 4;
   }
 
   .cinematic-canvas-wrapper::after {
@@ -305,9 +317,13 @@
   }
 
   .cinematic-left-scroll {
-    position: relative;
-    height: 100%;
-    transform: none !important; /* Let natural scroll handle it */
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    will-change: transform;
   }
 
   .cinematic-panel {
@@ -336,18 +352,16 @@
     margin-bottom: 20px;
   }
 
-
-
   .cinematic-left::after {
     display: none;
   }
 
-  /* Make sure the stack section is at the very bottom of the 500vh */
   .cinematic-h-panel-stack {
+    width: 100vw;
     height: 100vh;
     background: transparent;
   }
-  /* Disable multiply on mobile to ensure car visibility on dark backgrounds */
+
   .cinematic-canvas {
     mix-blend-mode: normal;
   }

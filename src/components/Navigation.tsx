@@ -190,45 +190,80 @@ const Navigation = () => {
           {/* Mobile Menu Toggle */}
           <button 
             className="md:hidden flex items-center justify-center w-10 h-10 rounded-full bg-white/5 border border-white/10 text-foreground"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            onClick={() => setIsMenuOpen(true)}
           >
-            {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            <Menu size={20} />
           </button>
         </div>
       </nav>
 
-      {/* Mobile Menu Overlay */}
+      {/* Mobile Sidebar Navigation */}
       <AnimatePresence>
         {isMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3, ease: "easeOut" }}
-            className="fixed inset-0 z-[90] md:hidden bg-background/95 backdrop-blur-2xl flex flex-col items-center justify-center pt-20"
-          >
-            <div className="flex flex-col items-center gap-8 w-full px-12">
-              {navLinks.map((link) => (
-                <button
-                  key={link.id}
-                  onClick={() => scrollToSection(link.id)}
-                  className={`text-2xl transition-colors tracking-normal
-                    ${activeSection === link.id ? "text-accent font-pixel-square" : "text-foreground/50"}`}
+          <>
+            {/* Dark Backdrop Overlay */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              className="fixed inset-0 z-[90] md:hidden bg-black/60 backdrop-blur-sm"
+              onClick={() => setIsMenuOpen(false)}
+            />
+
+            {/* Sliding Sidebar Drawer */}
+            <motion.div
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", damping: 25, stiffness: 200 }}
+              className="fixed top-0 right-0 h-full w-[300px] z-[100] md:hidden bg-background/95 backdrop-blur-2xl border-l border-white/10 p-6 flex flex-col justify-between shadow-2xl"
+            >
+              <div>
+                {/* Header inside Sidebar */}
+                <div className="flex items-center justify-between mb-12 mt-2">
+                  <div className="flex items-center space-x-2 cursor-pointer" onClick={() => scrollToSection("home")}>
+                    <span className="text-xl text-accent">⚛</span>
+                    <span className="text-2xl text-white/90 tracking-normal">arnv</span>
+                  </div>
+                  <button 
+                    className="flex items-center justify-center w-10 h-10 rounded-full bg-white/5 border border-white/10 text-foreground hover:bg-white/10 transition-colors"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    <X size={20} />
+                  </button>
+                </div>
+
+                {/* Vertical Navigation Links */}
+                <div className="flex flex-col gap-5">
+                  {navLinks.map((link) => (
+                    <button
+                      key={link.id}
+                      onClick={() => scrollToSection(link.id)}
+                      className={`text-left text-xl transition-all duration-300 py-3 border-b border-white/5 hover:text-accent flex items-center justify-between group
+                        ${activeSection === link.id ? "text-accent font-pixel-square" : "text-foreground/70"}`}
+                    >
+                      <span>{link.label}</span>
+                      <span className="text-xs opacity-0 group-hover:opacity-100 transition-opacity text-accent">➔</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Sidebar Footer */}
+              <div className="flex flex-col gap-4 pb-8">
+                <div className="h-px w-full bg-white/10 my-4" />
+                <Button
+                  asChild
+                  className="w-full h-12 rounded-full bg-accent text-accent-foreground hover:bg-accent/90 transition-all font-medium"
                 >
-                  {link.label}
-                </button>
-              ))}
-              <div className="h-px w-full bg-white/10 mt-4" />
-              <Button
-                asChild
-                className="w-full h-14 rounded-2xl text-lg bg-accent text-accent-foreground"
-              >
-                <a href="/Arnav_Gawandi_Resume.pdf" download onClick={() => setIsMenuOpen(false)}>
-                  Download Resume
-                </a>
-              </Button>
-            </div>
-          </motion.div>
+                  <a href="/Arnav_Gawandi_Resume.pdf" download onClick={() => setIsMenuOpen(false)}>
+                    Download Resume
+                  </a>
+                </Button>
+              </div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </>

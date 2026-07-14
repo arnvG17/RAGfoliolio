@@ -335,10 +335,23 @@
     background: transparent;
   }
 
+  .cinematic-hero-panel {
+    align-items: center;
+    text-align: center;
+  }
+
+  .cinematic-hero-greeting {
+    justify-content: center;
+  }
+
   .cinematic-hero-headline {
     font-size: clamp(2.3rem, 9.5vw, 3.4rem);
-    text-align: left;
+    text-align: center;
     margin-top: -40px;
+  }
+
+  .cinematic-hero-links {
+    justify-content: center;
   }
 
   .cinematic-about-text {

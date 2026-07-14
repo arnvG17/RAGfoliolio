@@ -50,6 +50,25 @@ const ProjectsSection = () => {
   }, [isHoveringInteractive, scaleSpring]);
 
   const projects = [
+
+    {
+      title: "Building Zizou AI-Coding Harness",
+      category: "AI Harness",
+      year: "2026",
+      description:
+        " A local LLM Compatible  AI coding harness for the IDE ",
+      image: "/image.png",
+      link: "https://zizou.arnv.in/",
+    },
+    {
+      title: "AI Driven Machine Learning Playground",
+      category: "ML Playground",
+      year: "2025",
+      description:
+        "A ML Playground for everyone who want to Learn Ai-Assited Machine Learing and Get Intuitive Visualizers  ",
+      image: "/image copy.png",
+      link: "https://forge.mainframe.arnv.in/",
+    },
     {
       title: "Lakeside-Podcasting App",
       category: "Podcasting App",
@@ -57,7 +76,7 @@ const ProjectsSection = () => {
       description:
         "A Video Conference and Recording app for Podcasters and Educators, with cloud-storage and real-time transcriptions",
       image: "/Screenshot 2026-01-18 214311.png",
-      link: "https://lakeside-beta.vercel.app/",
+      link: "https://lakeside.arnv.in /",
     },
     {
       title: "The Noting App",
@@ -66,7 +85,7 @@ const ProjectsSection = () => {
       description:
         "AI-Based Notes summarizer with Inbuilt RAG chatbot and Quiz",
       image: "/Screenshot 2025-12-24 183856.png",
-      link: "https://thenotingapp.vercel.app/",
+      link: "https://thenotingapp.arnv.in/",
     },
     {
       title: "Konkanai AgroTourism",
@@ -109,7 +128,7 @@ const ProjectsSection = () => {
       <div className="max-w-7xl mx-auto">
         {/* Section Header */}
         <div className="relative mb-16 overflow-hidden py-10 w-full flex flex-col items-center">
-          <motion.div 
+          <motion.div
             className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-5 font-pixel-square text-6xl sm:text-8xl md:text-[11vw] uppercase tracking-[-0.08em] whitespace-nowrap text-white"
             initial={{ opacity: 0, scale: 0.9, y: 30 }}
             whileInView={{ opacity: 0.05, scale: 1, y: 0 }}

@@ -166,7 +166,7 @@ const CinematicHero = () => {
     rafRef.current = requestAnimationFrame(animate);
 
     const isMobile = window.innerWidth <= 900;
-    
+
     // Desktop Scroll Progress Milestones
     const STACK_START = 0.25;          // Hero to About text scroll completes
     const STACK_DRIVE_START = 0.35;    // Tech stack slides into view
@@ -432,7 +432,7 @@ const CinematicHero = () => {
               <div className="cinematic-panel cinematic-hero-panel">
                 <div className="cinematic-hero-greeting">
                   <span className="font-pixel-circle-italic text-accent text-sm tracking-widest opacity-70 animate-fluid-float-reverse" style={{ animationDelay: '0.5s' }}>
-                    full-stack · AI · web3
+
                   </span>
                 </div>
 
@@ -468,7 +468,7 @@ const CinematicHero = () => {
               {/* About Panel */}
               <div id="about" className="cinematic-panel cinematic-about-panel">
                 <div className="cinematic-about-badge relative mb-6 overflow-hidden py-10 w-full flex flex-col items-center">
-                  <motion.div 
+                  <motion.div
                     className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-5 font-pixel-square text-6xl sm:text-8xl md:text-[11vw] uppercase tracking-[-0.08em] whitespace-nowrap text-white"
                     initial={{ opacity: 0, scale: 0.9, y: 30 }}
                     whileInView={{ opacity: 0.05, scale: 1, y: 0 }}
@@ -505,7 +505,7 @@ const CinematicHero = () => {
               {/* Expertise Panel */}
               <div id="expertise" className="cinematic-panel cinematic-expertise-panel">
                 <div className="cinematic-about-badge relative mb-6 overflow-hidden py-10 w-full flex flex-col items-center">
-                  <motion.div 
+                  <motion.div
                     className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-5 font-pixel-square text-6xl sm:text-8xl md:text-[11vw] uppercase tracking-[-0.08em] whitespace-nowrap text-white"
                     initial={{ opacity: 0, scale: 0.9, y: 30 }}
                     whileInView={{ opacity: 0.05, scale: 1, y: 0 }}

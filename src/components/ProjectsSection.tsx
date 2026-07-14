@@ -111,8 +111,8 @@ const ProjectsSection = () => {
       category: "Portfolio",
       year: "2025",
       description: " ",
-      image: "/Screenshot 2025-12-24 183856.png",
-      link: "https://thenotingapp.vercel.app/",
+      image: "image copy 2.png",
+      link: "https:/arnv.in ",
     },
   ];
 

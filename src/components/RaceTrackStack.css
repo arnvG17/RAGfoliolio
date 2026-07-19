@@ -36,14 +36,7 @@
 
 /* ─── Glowing Neon Background Orbs ─── */
 .rt-glow-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(150px);
-  opacity: 0.12;
-  pointer-events: none;
-  z-index: 0;
-  mix-blend-mode: screen;
-  will-change: transform;
+  display: none !important;
 }
 
 .rt-orb-1 {
@@ -111,18 +104,8 @@
 }
 
 .rt-turn-marker.active circle {
-  animation: rt-marker-glow 1s infinite alternate;
-}
-
-@keyframes rt-marker-glow {
-  0% {
-    stroke-width: 2px;
-    filter: drop-shadow(0 0 2px var(--accent-color, #e10600));
-  }
-  100% {
-    stroke-width: 3.5px;
-    filter: drop-shadow(0 0 8px var(--accent-color, #e10600));
-  }
+  stroke-width: 3.5px !important;
+  stroke: var(--accent-color, #e10600) !important;
 }
 
 .rt-drs-box {
@@ -247,116 +230,119 @@
   transition: border-color 0.4s ease, box-shadow 0.4s ease;
 }
 
-/*.rt-square-card style*/
-.rt-square-card {
+/* ─── Telemetry Card Styles ─── */
+.rt-telemetry-card {
   position: absolute !important;
-  width: 180px !important;
-  height: 180px !important;
-  aspect-ratio: 1/1 !important;
-  min-height: 0 !important;
-  max-width: none !important;
+  width: 360px !important;
+  height: 320px !important;
   display: flex !important;
   flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  text-align: center !important;
-  padding: 24px 16px 16px 16px !important;
+  padding: 24px 22px 22px 22px !important;
   box-sizing: border-box !important;
-  border-radius: 18px !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  background: rgba(15, 15, 20, 0.45) !important;
-  backdrop-filter: blur(16px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3) !important;
+  border-radius: 12px !important; /* iOS-like sharper corners */
+  border: 2px solid #222226 !important; /* Thick dark solid border for inactive */
+  background: #09090b !important; /* Solid dark background */
+  backdrop-filter: none !important; /* Disable glassmorphism */
+  -webkit-backdrop-filter: none !important; /* Disable glassmorphism */
+  box-shadow: 4px 4px 0px #1c1c22 !important; /* Flat neobrutalist offset shadow */
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease !important;
+  overflow: hidden !important;
 }
 
 @media (max-width: 900px) {
-  .rt-square-card {
-    width: 150px !important;
-    height: 150px !important;
-    padding: 20px 12px 12px 12px !important;
+  .rt-telemetry-card {
+    width: 300px !important;
+    height: 260px !important;
+    padding: 20px 16px 16px 16px !important;
+    border-width: 2px !important;
   }
 }
 
-.rt-square-card.active {
-  border-color: rgba(255, 255, 255, 0.3) !important;
-  background: rgba(25, 25, 30, 0.6) !important;
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 255, 255, 0.15), inset 0 1px 1px rgba(255, 255, 255, 0.2) !important;
+.rt-telemetry-card.active {
+  border-color: #ffffff !important; /* High contrast solid white border */
+  background: #0f0f12 !important; /* Solid dark grey active background */
+  box-shadow: 6px 6px 0px var(--accent-color, #ffffff) !important; /* Accent-colored solid flat shadow */
   z-index: 100 !important;
 }
 
 /* iOS window control dots on top left */
 .rt-ios-header {
   position: absolute;
-  top: 10px;
-  left: 12px;
+  top: 12px;
+  left: 14px;
   display: flex;
-  gap: 4px;
+  gap: 6px;
 }
 
 .rt-ios-dot {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
+  background: #27272a;
+  border: 1px solid #3f3f46;
 }
 
-.rt-square-card.active .rt-ios-dot {
-  background: rgba(255, 255, 255, 0.4);
+.rt-telemetry-card.active .rt-ios-dot {
+  background: #52525b;
+  border-color: #71717a;
 }
 
-.rt-square-layout {
+.rt-telemetry-layout {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
+  justify-content: space-between;
   width: 100%;
   height: 100%;
+  margin-top: 6px;
+  gap: 12px;
 }
 
-.rt-square-icon-box {
-  width: 60px;
-  height: 60px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+@media (max-width: 900px) {
+  .rt-telemetry-layout {
+    gap: 8px;
+  }
+}
+
+.rt-telemetry-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.rt-telemetry-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  border: 2px solid #27272a;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.2);
-  transition: all 0.3s ease;
+  background: #18181b;
+  transition: all 0.25s ease;
+  flex-shrink: 0;
 }
 
-.rt-square-card.active .rt-square-icon-box {
-  border-color: rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.05);
+@media (max-width: 900px) {
+  .rt-telemetry-icon-box {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    border-width: 1.5px;
+  }
 }
 
-.rt-square-tech-name {
-  font-family: 'Clash Display', system-ui, -apple-system, sans-serif;
-  font-size: 15px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.6);
-  margin: 0;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-  transition: color 0.3s ease;
-}
-
-.rt-square-card.active .rt-square-tech-name {
-  color: #ffffff;
+.rt-telemetry-card.active .rt-telemetry-icon-box {
+  border-color: var(--accent-color, #ffffff);
+  background: #1d1d24;
 }
 
 .rt-card-border-glow {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 80px;
-  background: linear-gradient(180deg, var(--accent-color, transparent) -100%, transparent 100%);
-  opacity: 0.08;
-  pointer-events: none;
+  display: none !important; /* Hide gradient border glow completely */
 }
+
+
+
 
 /* ─── Telemetry 2-Column Flex Layout ─── */
 .rt-telemetry-layout {
@@ -464,33 +450,34 @@
 
 .rt-bar-bg {
   width: 100%;
-  height: 4px;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 2px;
+  height: 6px;
+  background: #18181b;
+  border: 1px solid #27272a;
+  border-radius: 0px; /* Flat, sharp neobrutal look */
   overflow: hidden;
 }
 
 .rt-bar-fill {
   height: 100%;
-  border-radius: 2px;
+  border-radius: 0px; /* Sharp corners */
   transition: width 0.6s cubic-bezier(0.1, 0.76, 0.55, 0.94), background-color 0.4s ease;
 }
 
 /* ─── Card Footer ─── */
 .rt-card-footer {
-  border-top: 1px solid rgba(255, 255, 255, 0.04);
-  padding-top: 8px;
+  border-top: 1.5px solid #27272a; /* Thick solid separator line */
+  padding-top: 10px;
   display: flex;
   justify-content: space-between;
   font-family: monospace;
-  font-size: 8px;
-  color: rgba(255, 255, 255, 0.35);
+  font-size: 9px;
+  color: #71717a;
   letter-spacing: 0.05em;
   margin-top: 6px;
 }
 
 .rt-stat-pill {
-  color: rgba(255, 255, 255, 0.35);
+  color: #71717a;
 }
 
 /* ─── Responsive Adjustments ─── */
@@ -547,7 +534,7 @@
   }
 }
 
-/* ─── Desktop Side-by-Side 70:30 Layout ─── */
+/* ─── Desktop Side-by-Side 62:38 Layout ─── */
 @media (min-width: 901px) {
   .rt-flex-layout {
     flex-direction: row;
@@ -556,8 +543,8 @@
   }
 
   .rt-track-pane {
-    flex: 0 0 70%;
-    width: 70%;
+    flex: 0 0 62%;
+    width: 62%;
     height: 100%;
     display: flex;
     align-items: center;
@@ -571,13 +558,23 @@
   }
 
   .rt-details-pane {
-    flex: 0 0 30%;
-    width: 30%;
+    flex: 0 0 38%;
+    width: 38%;
     height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding-right: 40px;
+    padding-right: 20px;
     box-sizing: border-box;
   }
+}
+
+/* Disable all SVG glows and filters for neobrutalist/flat design */
+circle[filter="url(#node-glow)"],
+g[filter="url(#node-glow)"] {
+  display: none !important;
+}
+
+svg * {
+  filter: none !important;
 }

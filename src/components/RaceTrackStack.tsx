@@ -566,8 +566,8 @@ const RaceTrackStack: React.FC = () => {
         {/* Telemetry Dashboard Card - Spans Full Width */}
         <div className="rt-details-pane">
           <CardSwap
-            width={isMobile ? 150 : 180}
-            height={isMobile ? 150 : 180}
+            width={isMobile ? 300 : 360}
+            height={isMobile ? 260 : 320}
             cardDistance={isMobile ? 4 : -6}
             verticalDistance={isMobile ? 4 : 8}
             activeIndex={activeIdx}
@@ -579,7 +579,8 @@ const RaceTrackStack: React.FC = () => {
               return (
                 <Card
                   key={tech.id}
-                  className={`rt-square-card ${isCurrent ? 'active' : ''}`}
+                  className={`rt-telemetry-card ${isCurrent ? 'active' : ''}`}
+                  style={{ '--accent-color': '#ffffff' } as React.CSSProperties}
                 >
                   {/* iOS-style Top Window Header with 3 Dots */}
                   <div className="rt-ios-header">
@@ -587,12 +588,53 @@ const RaceTrackStack: React.FC = () => {
                     <div className="rt-ios-dot" />
                     <div className="rt-ios-dot" />
                   </div>
+
+                  {/* Top glowing edge */}
+                  <div className="rt-card-border-glow" />
                   
-                  <div className="rt-square-layout">
-                    <div className="rt-square-icon-box">
-                      <ActiveIcon size={36} color={isCurrent ? '#ffffff' : 'rgba(255, 255, 255, 0.4)'} />
+                  <div className="rt-telemetry-layout">
+                    {/* Header: Icon & Title Info */}
+                    <div className="rt-telemetry-header">
+                      <div className="rt-telemetry-icon-box">
+                        <ActiveIcon size={26} color={isCurrent ? '#ffffff' : 'rgba(255, 255, 255, 0.4)'} />
+                      </div>
+                      <div className="rt-title-box">
+                        <span className="rt-cat-tag">{tech.category}</span>
+                        <h3 className="rt-tech-name">{tech.label}</h3>
+                      </div>
                     </div>
-                    <h3 className="rt-square-tech-name">{tech.label}</h3>
+
+                    {/* Body: Description */}
+                    <p className="rt-tech-desc">{tech.description}</p>
+
+                    {/* Progress Bar (Skill Meter) */}
+                    <div className="rt-meter-area">
+                      <div className="rt-meter-info">
+                        <span className="rt-meter-label">TELEMETRY EFFICIENCY</span>
+                        <span className="rt-meter-val" style={{ color: isCurrent ? '#ffffff' : 'rgba(255, 255, 255, 0.6)' }}>
+                          {tech.proficiency}%
+                        </span>
+                      </div>
+                      <div className="rt-bar-bg">
+                        <div
+                          className="rt-bar-fill"
+                          style={{
+                            width: isCurrent ? `${tech.proficiency}%` : '0%',
+                            backgroundColor: '#ffffff'
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Footer: Latency & Sector Info */}
+                    <div className="rt-card-footer">
+                      <div className="rt-stat-pill">
+                        LATENCY: <span className="text-white font-semibold font-mono">{tech.latency}</span>
+                      </div>
+                      <div className="rt-stat-pill font-mono">
+                        SECTOR: {String(idx + 1).padStart(2, '0')}
+                      </div>
+                    </div>
                   </div>
                 </Card>
               );

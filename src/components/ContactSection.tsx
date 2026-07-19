@@ -52,9 +52,9 @@ const ContactSection = () => {
             {/* CONTACT watermark — same pattern as Projects */}
             <div className="relative mb-6 md:mb-8">
               <motion.div
-                className="absolute inset-0 flex items-center pointer-events-none opacity-[0.04] font-pixel-square text-5xl sm:text-7xl md:text-[9vw] uppercase tracking-[-0.08em] whitespace-nowrap text-white select-none"
+                className="absolute inset-0 flex items-center pointer-events-none opacity-[0.15] font-pixel-square text-5xl sm:text-7xl md:text-[9vw] uppercase tracking-[-0.08em] whitespace-nowrap text-white select-none"
                 initial={{ opacity: 0, scale: 0.9, y: 20 }}
-                whileInView={{ opacity: 0.04, scale: 1, y: 0 }}
+                whileInView={{ opacity: 0.15, scale: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
               >

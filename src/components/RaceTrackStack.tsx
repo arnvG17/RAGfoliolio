@@ -1,3 +1,4 @@
+import RaceView from "./race/RaceView";
 import { useRef, useState, useLayoutEffect } from "react";
 import {
   SiReact,
@@ -82,6 +83,7 @@ const stops = [
     "I build interfaces that bring wallet interactions and AI assistance into web apps.",
   ],
 ] as const;
+const names = stops.map(([, name]) => name);
 const route =
   "M210 490 C46 490 30 301 140 235 L348 104 Q387 78 457 78 H602 C712 78 713 190 621 211 L441 248 C350 268 369 389 480 363 L795 272 C958 220 986 478 816 490 Z";
 
@@ -250,6 +252,7 @@ export default function RaceTrackStack() {
             <button aria-label="Next technology" onClick={() => go(active + 1)}>
               <ArrowRight />
             </button>
+            <RaceView path={road} names={names} />
             {stops.map(([, label], i) => (
               <b key={label} className={i <= active ? "passed" : ""} />
             ))}

@@ -1,0 +1,306 @@
+.track-actions .play-race,
+.track-actions .play-race:hover {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--lime);
+  color: hsl(var(--accent-foreground));
+  border-radius: 30px;
+  border: none;
+  padding: 0 15px;
+  min-height: 44px;
+  font:
+    600 14px "Geist Sans",
+    sans-serif;
+  white-space: nowrap;
+}
+.track-actions .play-race:hover {
+  filter: brightness(1.12);
+}
+@media (max-width: 370px) {
+  .track-actions .play-race {
+    padding: 0 9px;
+  }
+}
+.race-screen canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.race-dialog button {
+  background: #0a100eed;
+  color: white;
+  border-radius: 2em;
+  min-height: 44px;
+  border: 1px solid #fff4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 17px;
+  font:
+    600 14px "Geist Sans",
+    sans-serif;
+  gap: 8px;
+}
+.race-dialog .lap-result button:first-of-type,
+.race-dialog footer button:last-of-type {
+  background: #69ff55;
+  color: #071309;
+  border-color: transparent;
+}
+
+.race-dialog button:hover {
+  border-color: #69ff55;
+}
+.race-dialog {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  background: #070e0e;
+  color: white;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: contain;
+}
+.race-dialog::backdrop {
+  background: black;
+}
+html:has(.race-dialog[open]) {
+  overflow: hidden;
+}
+.race-dialog * {
+  font-family: "Geist Mono", monospace;
+}
+.race-dialog header,
+.race-dialog footer,
+.race-speed,
+.race-advice,
+.race-map,
+.countdown,
+.lap-meter {
+  position: absolute;
+  z-index: 1;
+}
+.race-dialog header,
+.race-dialog footer {
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px max(3vw, env(safe-area-inset-left));
+}
+.race-dialog header {
+  top: 0;
+  background: linear-gradient(#020807eb, transparent);
+  padding-top: max(18px, env(safe-area-inset-top));
+}
+.race-dialog header div {
+  display: grid;
+  margin-right: 24px;
+}
+.race-dialog header div:nth-child(2) {
+  margin-right: auto;
+}
+.race-dialog header button {
+  width: 44px;
+  padding: 0;
+}
+.race-dialog header svg {
+  width: 19px;
+}
+.race-dialog small {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.race-dialog header strong {
+  font:
+    500 clamp(18px, 2.3vw, 36px) "Geist Mono",
+    monospace;
+}
+.lap-meter {
+  top: 0;
+  width: 100%;
+  height: 4px;
+  background: #fff3;
+}
+.lap-meter span {
+  display: block;
+  height: 100%;
+  background: #69ff55;
+}
+.race-map {
+  left: 3vw;
+  top: 110px;
+  width: clamp(115px, 15vw, 225px);
+  background: #06130fbf;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  text-align: center;
+}
+.race-map svg {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.race-dialog footer {
+  bottom: 0;
+  justify-content: center;
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #000b);
+  font-size: 12px;
+}
+.race-speed,
+.race-advice,
+.countdown {
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  text-shadow:
+    0 2px 9px #000,
+    0 1px 3px #000;
+}
+.race-speed {
+  bottom: 65px;
+  font-size: 14px;
+}
+.race-speed b {
+  font:
+    italic 700 clamp(38px, 5vw, 78px) "Geist Sans",
+    sans-serif;
+  letter-spacing: -0.07em;
+}
+.race-advice {
+  top: 20%;
+  border-radius: 32px;
+  background: #05120de8;
+  padding: 9px 16px;
+  color: #d2ff87;
+}
+.race-advice:empty {
+  display: none;
+}
+.countdown {
+  top: 24%;
+  display: grid;
+  font-size: 15px;
+}
+.countdown b,
+.lap-result strong {
+  font:
+    600 clamp(54px, 8vw, 120px) "Geist Sans",
+    sans-serif;
+  letter-spacing: -0.07em;
+}
+.race-dialog footer button {
+  display: none;
+  touch-action: none;
+}
+.lap-result {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 14px;
+  background: #03110de0;
+  z-index: 3;
+}
+.lap-result a {
+  font-size: 11px;
+  color: #ced6ce;
+  padding: 8px;
+}
+.race-dialog button:active {
+  transform: scale(0.94);
+}
+@media (pointer: coarse), (max-width: 760px) {
+  .race-dialog footer span {
+    display: none;
+  }
+  .race-dialog footer button {
+    display: flex;
+    padding: 0;
+    width: clamp(52px, 17vw, 88px);
+    height: 64px;
+    font-size: 14px;
+    text-transform: uppercase;
+  }
+  .race-dialog footer button:nth-child(2) {
+    margin-right: auto;
+  }
+  .race-dialog footer button:nth-child(3) {
+    background: #ae3021;
+  }
+  .race-speed {
+    bottom: 100px;
+  }
+  .race-dialog header {
+    gap: 6px;
+  }
+  .race-dialog header div:first-child {
+    margin-right: auto;
+  }
+  .race-dialog header div:nth-child(2) {
+    display: none;
+  }
+  .race-map {
+    top: 86px;
+    font-size: 10px;
+    padding: 7px;
+    width: 108px;
+  }
+  .race-advice {
+    top: 24%;
+    font-size: 13px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .race-dialog header {
+    padding: 8px 4vw;
+  }
+  .race-map {
+    top: 64px;
+    width: 110px;
+  }
+  .race-speed {
+    bottom: 14px;
+    z-index: 2;
+  }
+  .race-dialog footer {
+    padding: 6px 4vw;
+  }
+  .race-dialog footer button {
+    height: 54px;
+  }
+  .race-dialog footer span {
+    display: none;
+  }
+  .race-advice {
+    top: 13%;
+  }
+  .lap-result {
+    gap: 5px;
+  }
+}
+
+.race-screen {
+  position: absolute;
+  inset: 0;
+}
+
+.race-dialog[open] {
+  touch-action: none;
+}

@@ -23,8 +23,19 @@ const Navigation = ({
   useEffect(() => {
     if (isHomePage && location.hash) {
       const sectionId = location.hash.replace("#", "");
-      if (sectionId === "about" || sectionId === "stack")
-        return jumpToScene(sectionId === "about" ? 0.245 : 0.35);
+      if (sectionId === "about" || sectionId === "stack") {
+        // Pin spacing must be measured before navigating to a scene on first load.
+        let timer: number;
+        const go = () => {
+          timer = window.setTimeout(() => jumpToScene(sectionId === "about" ? 0.245 : 0.35), 300);
+        };
+        if (document.querySelector(".pin-spacer #home")) go();
+        else window.addEventListener("cinematic-ready",go,{once:true});
+        return () => {
+          window.removeEventListener("cinematic-ready",go);
+          window.clearTimeout(timer);
+        };
+      }
       setTimeout(() => {
         const element = document.getElementById(sectionId);
         if (element) {

@@ -1,0 +1,7 @@
+Aston Martin F1 AMR23 2023 by Redgrund
+https://sketchfab.com/3d-models/aston-martin-f1-amr23-2023-f6ba825a43b146a9b669934a4e1fd529
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Adapted for this portfolio with polygon reduction, quantization mesh compression and optimized texture sizes.
+
+Kloofendal 48d Partly Cloudy (Pure Sky) via Poly Haven, CC0
+https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky

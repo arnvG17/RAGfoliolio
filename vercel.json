@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/blogs", "destination": "/index.html" },
+    { "source": "/blogs/introducing-geist-pixel", "destination": "/index.html" }
+  ]
+}

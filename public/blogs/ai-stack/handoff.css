@@ -3,15 +3,15 @@
   width:100%;
   background:#101821;
   color:#edf4ff;
-  font:16px var(--mono);
+  font:16px var(--mono, monospace);
   border-radius:4px;
 }
-.handoff svg text {font-family:var(--mono)}
+.handoff svg text {font-family:var(--mono, monospace)}
 .handoff svg:not(#ghDiagram) text:not([fill]) {fill:#edf4ff}
 .gh-top,.gh-meter {
   display:flex;
   justify-content:space-between;
-  font:14px var(--mono);
+  font:14px var(--mono, monospace);
 }
 .gh-top {text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px}
 .gh-meter {gap:10px;margin:12px 0}
@@ -20,7 +20,7 @@
 .gh-tools {display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}
 #ghExplain h3 {margin:22px 0 10px}
 #ghExplain p {font-size:17px;line-height:1.55;margin:12px 0}
-#ghMath {font:15px/1.65 var(--mono);background:var(--bg);padding:14px;white-space:pre-line;border-left:3px solid var(--blue)}
+#ghMath {font:15px/1.65 var(--mono, monospace);background:var(--bg);padding:14px;white-space:pre-line;border-left:3px solid var(--blue)}
 #ghExplain #ghHint {margin-bottom:0}
 @keyframes signalFlow {to {stroke-dashoffset:-28}}
 @media(prefers-reduced-motion:no-preference) {
@@ -35,9 +35,28 @@
 
 .gh-example {display:grid;grid-template-columns:24% 1fr;align-items:center;gap:5%}
 #ghDigit {image-rendering:pixelated;width:100%;margin:0}
-.gh-result,#ghSlope {font:14px/1.65 var(--mono);margin-top:12px}
+.gh-result,#ghSlope {font:14px/1.65 var(--mono, monospace);margin-top:12px}
 .gh-result div {background:var(--track);height:9px;margin-top:5px}
 .gh-result i {display:block;background:var(--blue);height:100%}
 #ghCurve {margin-bottom:15px}
 #ghSlope {background:var(--bg);padding:12px;border-left:3px solid var(--blue)}
 @media(max-width:550px){.gh-result,#ghSlope{font-size:12px}}
+
+.gh-extra {margin:16px 0}
+.gh-extra summary {cursor:pointer;color:var(--blue);font-weight:600}
+#ghExplain details {margin:10px 0}
+#ghExplain #ghMath {margin:10px 0}
+.gh-pictures {display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.gh-pictures div,.gh-shortcut {display:flex;align-items:center;gap:14px}
+.gh-pictures span {font:14px/1.55 var(--mono, monospace)}
+.gh-pictures canvas,.gh-shortcut canvas {image-rendering:pixelated;width:72px;flex:none;margin:0}
+.gh-shortcut canvas {width:100px}
+.gh-shortcut .controls {margin-top:0}
+#ghInterpret {margin-bottom:0}
+@media(max-width:600px){
+  .gh-pictures div {display:grid;justify-items:start;gap:6px}
+  .gh-pictures span {font-size:12px}
+  .gh-shortcut {flex-wrap:wrap}
+}
+
+.gh-pictures span {overflow-wrap:anywhere}

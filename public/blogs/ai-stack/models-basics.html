@@ -40,7 +40,7 @@
         <div>
           <span class="eyebrow">Layer 04 / Models / 01</span>
           <h1>Start with <em>data.</em></h1>
-          <p class="lede">Can we use a person’s IQ score to estimate their monthly pay?</p>
+          <p class="lede">How much will someone earn? Which digit did you draw? Both questions start with examples.</p>
         </div>
         <div class="chapter-meta">
           <span class="label">Position in the stack</span>
@@ -100,8 +100,8 @@
           </section>
           <section id="part-2">
             <h2>Which line fits best?</h2>
-            <p>Start with three workers. Each dot shows actual pay <strong>(y)</strong>.
-              The line shows predicted pay <strong>(ŷ, or “y-hat”)</strong> at the same IQ.</p>
+            <p>Start with three workers. A blue dot is what someone earned. The line is our guess.
+              Read both at IQ 100.</p>
             <div class="figure">
               <span class="label">Guess = tilt × IQ + starting height</span>
               <script type="application/json" id="wageData">
@@ -204,21 +204,23 @@
               </script>
               <canvas id="regressionPlot" width="700" height="390" aria-label="Three actual pay values with vertical gaps to the prediction line"></canvas>
               <p class="caption">Blue is actual pay. White is the guess. The orange gap shows how far off we are.</p>
+              <p>For the worker at IQ 100, <strong>y</strong> is the pay and <strong>ŷ</strong> (say “y-hat”) is the guess. How far off are we?</p>
               <div id="workerError" class="formula"></div>
               <label for="slope">Tilt · <b id="slopeValue"></b> per IQ point
                 <input id="slope" type="range" min="0" max="14" step="0.01" value="8" /></label>
               <label for="bias">Starting height · <b id="biasValue"></b>
                 <input id="bias" type="range" min="-600" max="600" value="100" /></label>
-              <p>Square each error so high and low guesses can’t cancel out.
-                Average the three squares. That’s our <strong>loss</strong>.</p>
+              <p>One guess is too high. Another is too low. If we add the gaps,
+                they can cancel out. So we multiply each gap by itself.
+                The average of those squares is our <strong>loss</strong>.</p>
               <div class="pay-grid" id="payRows"></div>
               <div class="formula" id="lineLoss" aria-live="polite"></div>
               <div class="controls"><button id="fitLine">Fit these 3</button>
                 <button class="secondary" id="resetLine">Reset</button></div>
               <p class="caption" id="fitNote"></p>
             </div>
-            <p>Finding the straight line with the smallest average squared error
-              is called <strong>linear regression</strong>. Now fit all 935 workers.</p>
+            <p>The line with the lowest loss is our best fit. We call this
+              <strong>linear regression</strong>. Here’s the fit for all 935 workers.</p>
             <div class="figure">
               <canvas id="payFit" width="700" height="400" aria-label="Fitted line and the predicted pay at the chosen IQ"></canvas>
               <label for="myIQ">My IQ · <b id="iqValue">110</b>
@@ -233,10 +235,10 @@
           </section>
           <section id="part-3">
             <h2>Which digit did you draw?</h2>
-            <p>Now we want one of ten answers, 0 through 9. Choosing among
-              several labels is <strong>multiclass classification</strong>.</p>
-            <p>Draw a digit. This model learned from MNIST, a collection of
-              handwritten digits paired with their correct answers.</p>
+            <p>We just guessed an amount. Now we want to pick a label,
+              one of the ten digits. That’s <strong>multiclass classification</strong>.</p>
+            <p>Draw a 7, then draw one with a crossbar. Does the guess change?
+              This model practiced on labeled handwriting called MNIST.</p>
             <div class="figure digit-lab" id="part-4">
               <div class="dl-pair">
                 <div><span class="label">01 / Draw a digit</span>
@@ -257,10 +259,13 @@
               <div id="patternBank"></div>
               <p class="caption">Tap a pattern. Ink on orange adds to its score. Ink on blue lowers it.
                 Longer strips mean stronger matches.</p>
+              <details><summary>See how this pattern responds</summary>
+              <p>Each neuron adds up the clues it sees and a starting value called a bias. ReLU sets any negative total to zero.</p>
               <div class="dl-detail">
                 <canvas id="overlap" width="28" height="28" aria-label="Where your ink adds to or subtracts from the selected neuron's score"></canvas>
                 <div id="neuronMath"></div>
               </div>
+              </details>
               <span class="label">04 / Ten possible answers</span>
               <p class="caption" id="digitLink"></p>
               <div id="digitBars"></div>
@@ -270,10 +275,10 @@
           </section>
           <section id="part-5">
             <h2>What is softmax?</h2>
-            <p>The model combines the patterns into ten scores.
-              <strong>Softmax</strong> turns them into probabilities that add up to 100%.</p>
-            <p>First, turn each score into a positive weight using e raised to that score.
-              Then divide each weight by the sum of all ten.</p>
+            <p>Each digit gets a score. <strong>Softmax</strong> turns those scores
+              into shares of 100%. If everyone ties, each gets 10%.</p>
+            <p>Press <strong>Equal scores</strong>. Then raise the score for 7.
+              Where does its extra share come from?</p>
             <div class="figure digit-lab">
               <span class="label">Experiment / Give 7 a head start</span>
               <label for="boostSeven">Score for 7 · <b id="boostLabel"></b>
@@ -283,13 +288,19 @@
               <div class="formula" id="voteMath"></div>
               <div class="controls"><button id="tieVotes">Equal scores</button>
                 <button class="secondary" id="halfVotes">Give 7 half</button></div>
-              <p class="caption">At equal scores, each gets 10%. Give 7 a weight of 9 and leave the others at 1 each. Now 7 gets 9 out of 18, or 50%.</p>
+              <p class="caption">At half, the 7 gets as much as all nine others together.</p>
+              <details><summary>How does the math work?</summary>
+                <p>Raise e (about 2.72) to each score to get a positive number.
+                  Divide each number by the total. With nine ones and a single
+                  nine, the share for 7 is 9 ÷ 18 = 50%.</p>
+              </details>
             </div>
           </section>
           <section id="part-7">
             <h2 id="part-6">Can it learn the patterns?</h2>
-            <p>Press <strong>Start fresh</strong> to randomize the weights.
-              Then press <strong>Train</strong>. Watch the guesses change as the model sees more examples.</p>
+            <p>A weight tells the model how much a clue counts.
+              Press <strong>Start fresh</strong> to give each weight a random value.
+              Press <strong>Train</strong> and watch which guesses improve.</p>
             <div class="figure digit-lab">
               <span class="label" id="runState"></span>
               <div class="controls">
@@ -330,13 +341,16 @@
               Use <strong>MSE</strong> when a few large misses matter more.
               A miss of 10 instead of 5 doubles the absolute error and
               quadruples the squared error.</p>
-            <p>For a yes-or-no question, like “Is this a 7?”, use
-              <strong>binary cross-entropy</strong>. For one digit out of ten,
-              use <strong>multiclass cross-entropy</strong>. It looks at the
-              probability given to the correct digit.</p>
-            <div class="formula">Loss = −ln(probability of the true digit)<br />10% for 7 → loss ≈ 2.30<br />90% for 7 → loss ≈ 0.11</div>
-            <p>Here 7 is the right answer. The natural logarithm (ln)
-              makes a very confident wrong guess especially costly.</p>
+            <p>What if we drew a 7? We want the model to give 7 a high
+              probability. A guess of 90% earns a smaller penalty than 10%.
+              We call this penalty <strong>cross-entropy</strong>.</p>
+            <details><summary>Which version should I use?</summary>
+              <p>For yes or no, use binary cross-entropy. For one answer out
+                of ten, use multiclass cross-entropy.</p>
+              <div class="formula">Loss = −ln(chance of the right answer)<br />
+                10% → 2.30<br />90% → 0.11</div>
+              <p>The logarithm makes very low guesses for the right answer costly.</p>
+            </details>
             <h3>Which pictures can we learn from?</h3>
             <p>Suppose we have 1,000 labeled pictures. Shuffle them and split
               them before training.</p>
@@ -386,21 +400,23 @@
             <p>Choose <strong>Join the dots</strong>. Our guesses are now
               70, 74, 82 and 86. They average 78, but a different student can
               move the guess by 16 points.</p>
-            <p><strong>Variance</strong> measures how spread out those guesses
-              are around their own average. Square each gap and take the mean.</p>
-            <div class="formula">Variance = (8² + 4² + 4² + 8²) ÷ 4<br />= 40 points²</div>
+            <p>That spread is <strong>variance</strong>. How much does the
+              prediction change when we change the training examples?</p>
+            <details><summary>Where does 40 come from?</summary>
+              <p>Measure each guess’s distance from 78. Square the distances
+                and average them.</p>
+              <div class="formula">(8² + 4² + 4² + 8²) ÷ 4 = 40 points²</div>
+            </details>
             <p>Each line hits its training dots exactly. It also follows the
               ups and downs of individual students. That’s <strong>overfitting</strong>.</p>
             <h3>The bias–variance tradeoff</h3>
-            <p>A more flexible model can reduce bias by following the
-              pattern more closely. It can also raise variance by reacting
-              more to who happened to be in the training group.</p>
-            <p>Try <strong>Smooth curve</strong>. It follows the bend without
-              chasing every dot. Here it has less bias than the straight line
-              and less variance than joining the dots.</p>
+            <p>Try <strong>Smooth curve</strong>. It bends enough to follow
+              the group trend, yet one student’s score moves it less.</p>
+            <p>More flexibility can fix a repeated miss (bias) while making the
+              next guess less stable (variance). That’s the tradeoff.</p>
             <p>In real data we rarely know the true average. Compare models
               on validation data, then check your choice on the test set.</p>
-            <p>How does the network use loss to learn?
+            <p>We gave the network examples. Who decided which strokes mattered?
               <a href="models-neural-networks.html">Follow one handwritten 7</a>.</p>
           </section>
         </article>

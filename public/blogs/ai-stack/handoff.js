@@ -26,42 +26,42 @@
   const fmt=n=>String(+n.toFixed(3)).replace('-','−');
   const pct=p=>(100*p).toFixed(1)+'%';
   const stages=[
-    ['Forward','Start with the top stroke',
-      'Each blue arrow carries one pixel times its weight.',
+    ["Forward","Read the top stroke",
+      "One square is twice as bright as the other. The arrows tell us how much each counts.",
       'A = 1 × 0.5 + 0.5 × 1 = 1',
-      'A sends 1 to the next layer.'],
-    ['Forward','Same pixels, different patterns',
-      'B ignores gray. C counts gray against the pattern.',
+      "A adds up the two clues and sends 1 forward."],
+    ["Forward","Three ways to read the same ink",
+      "B ignores gray. Gray lowers C’s score enough to switch C off.",
       'B = 1 × 1 + 0.5 × 0 = 1\nC = 0.5 − 1 = −0.5 → 0',
-      'ReLU turns C off. Only A and B send a positive signal.'],
-    ['Forward','Which score wins?',
-      'Each digit combines A, B and C with its own weights.',
+      "Only A and B pass a signal on."],
+    ["Forward","The model picks 1",
+      "The same clues count differently for each digit. Right now, 1 has the higher score.",
       'Digit 1: −0.5 + 1.5 + 0 = 1\nDigit 7: 0.5 + 0 + 0 = 0.5',
-      'A sends 1. Its weight into 7 is the slider from the loss graph, here set to 0.5.'],
-    ['Loss','Check the label',
-      'Softmax gives the correct digit, 7, just '+pct(first.p)+'.',
+      "The label on our picture says 7."],
+    ["Loss","How far off are we?",
+      "The correct answer gets only 30.3%. Giving 7 a larger share would lower the loss.",
       'Loss = −ln(probability of 7)\n−ln('+fmt(first.p)+') ≈ '+fmt(first.loss),
-      'This is cross-entropy. The natural log makes the penalty grow sharply when the right answer gets very little probability.'],
-    ['Backward','Find the slope for each score',
-      'For this loss with softmax, subtract the target from the probability. The target is 1 for 7 and 0 for every other digit.',
+      "We’ll trace that penalty back through the arrows."],
+    ["Backward","Start with the two guesses",
+      "A little less support for 1 and a little more for 7 would help.",
       'Digit 1: 0.499 − 0 = +0.499\nDigit 7: 0.303 − 1 = −0.697',
-      'Lower the score for 1. Raise the score for 7.'],
-    ['Backward','Trace both paths back to A',
-      'Multiply each slope by the weight on its arrow. Add the effects.',
+      "A plus sign means turn the score down. A minus sign means turn it up."],
+    ["Backward","Both clues point back to A",
+      "A stronger signal from A hurts the case for 1 and helps the case for 7.",
       'Via 1: +0.499 × (−0.5) ≈ −0.249\nVia 7: −0.697 × 0.5 ≈ −0.349\nSlope at A ≈ '+fmt(dz[0]),
-      'The eight other paths have zero weight here. A stronger signal from A would lower the loss.'],
-    ['Backward','Reach the pixel weights',
-      'A is active, so its slope passes through ReLU. Multiply by each pixel’s brightness.',
+      "Both effects lower the loss, so we add them."],
+    ["Backward","Which weight matters more?",
+      "The white pixel is twice as bright. A small change to its weight has twice the effect.",
       'White: '+fmt(dz[0])+' × 1 = '+fmt(dw[0][0])+'\nGray: '+fmt(dz[0])+' × 0.5 ≈ '+fmt(dw[0][1]),
-      'The white pixel has twice the effect. C is off, so its incoming weights get zero gradient.'],
-    ['Update','Take one step',
-      'Subtract 0.2 times each slope. Here’s the white pixel’s weight into A.',
+      "C stayed off, so its incoming weights get no push this time."],
+    ["Update","Adjust the weights",
+      "A stronger signal helps. Increase the white pixel’s weight from 0.5 to about 0.62.",
       '0.5 − 0.2 × ('+fmt(dw[0][0])+') ≈ '+fmt(nextW[0][0]),
-      'The slope was negative, so the weight goes up. All weights use slopes from the same guess.'],
-    ['Check','Run the same picture again',
-      'The pixels stayed the same. The weights changed.',
+      "Use the same guess to work out all the changes, then apply them together."],
+    ["Check","Try the same 7 again",
+      "The pixels stayed the same. The weights changed.",
       'Probability of 7: '+pct(first.p)+' → '+pct(after.p)+'\nLoss: '+fmt(first.loss)+' → '+fmt(after.loss),
-      'This time 7 wins.']
+      "7 now has the highest score."]
   ];
   // V[1][0] connects A to 7. A = 1 for this picture.
   function probe(weight){
@@ -70,14 +70,8 @@
     const state=forward(W,v);
     return {...state,slope:(state.p-1)*state.h[0]};
   }
-  const image=atob(window.digitLabData.test);
-  const c=$('Digit').getContext('2d');
-  for(let i=0;i<784;i++){
-    const packed=image.charCodeAt(7*392+(i>>1));
-    const n=(i%2?packed&15:packed>>4)*17;
-    c.fillStyle='rgb('+[n,n,n].join(',')+')';
-    c.fillRect(i%28,Math.floor(i/28),1,1);
-  }
+  const pictureBytes=atob(window.digitLabData.test);
+  paintDigit($('Digit'), 7);
   function comparison(id,states){
     $(id).innerHTML=states.map(([label,state])=>
       '<div class="gh-result">'+label+' · P(7) '+pct(state.p)+' · Loss '+fmt(state.loss)+
@@ -86,32 +80,111 @@
   }
   comparison('Compare',[['Guess A',first],['Guess B',probe(3)]]);
   comparison('Results',[['Before',first],['After',after]]);
-  const control=$('Weight');
-  function curve(){
-    const w=Number(control.value), a=probe(w);
-    const X=t=>58+(t+2)*69, Y=t=>260-61*t;
-    const dx=w>4.99?-.01:.01;
-    const delta=probe(w+dx).loss-a.loss;
-    const point=t=>X(t)+','+Y(probe(t).loss);
-    const path=Array.from({length:141},(_,i)=>point(-2+i/20)).join(' ');
-    const tangent=t=>X(t)+','+Y(a.loss+a.slope*(t-w));
-    const tick=(x,y,s)=>'<text x="'+x+'" y="'+y+'" fill="#c2ccdc" text-anchor="middle" font-size="18">'+s+'</text>';
-    let grid='';
-    for(let i=0;i<=3;i++)grid+='<path d="M58 '+Y(i)+'H541" stroke="#354255"/>'+tick(35,Y(i)+6,i);
-    for(let i=-2;i<=5;i++)grid+=tick(X(i),282,i);
-    $('Curve').innerHTML=grid+tick(82,31,'Loss')+tick(305,306,'Weight')+
-      '<polyline points="'+path+'" fill="none" stroke="#91ccff" stroke-width="4"/>'+
-      '<polyline points="'+tangent(Math.max(-2,w-1.3))+' '+tangent(Math.min(5,w+1.3))+'" stroke="#ffa46f" stroke-width="4"/>'+
-      '<path d="M'+X(w)+' 260V'+Y(a.loss)+'" stroke="#ddd" stroke-dasharray="4 5"/>'+
-      '<circle cx="'+X(w)+'" cy="'+Y(a.loss)+'" r="8" fill="#ffb374" stroke="#101821" stroke-width="2"/>';
-    $('Value').textContent=fmt(w);
-    $('Slope').innerHTML='P(7) '+pct(a.p)+' · Loss '+fmt(a.loss)+'<br>Δ loss ÷ Δ weight<br>'+delta.toFixed(5)+' ÷ '+dx+' ≈ '+fmt(delta/dx)+'<br>Slope here: '+fmt(a.slope);
-    $('Down').disabled=w>=5;
+  // The shared cue has strength 1 in both teaching examples.
+  // Only the connection from this clue to 7 changes. The rest stay fixed.
+  function practice(weight) {
+    const seven = probe(weight);
+    const one = forwardForOne(weight);
+    return {
+      seven: seven.p,
+      one: one.probs[0],
+      loss: (seven.loss - Math.log(one.probs[0])) / 2,
+      slope: (seven.slope + one.p) / 2
+    };
   }
-  control.oninput=curve;
-  $('Down').onclick=()=>{const w=Number(control.value);control.value=w-.2*probe(w).slope;curve();};
-  $('Start').onclick=()=>{control.value=.5;curve();};
+  function forwardForOne(weight) {
+    // The second example has a higher fixed score for 1.
+    const oneWeights = W.map(row => row.slice());
+    oneWeights[1][0] = 5 / 3;
+    const rows = V.map(row => row.slice());
+    rows[1][0] = weight;
+    return forward(oneWeights, rows);
+  }
+  function paintDigit(canvas, digit, marked = false) {
+    const context = canvas.getContext("2d");
+    for (let i = 0; i < 784; i++) {
+      const pair = pictureBytes.charCodeAt(digit * 392 + (i >> 1));
+      const level = (i % 2 ? pair & 15 : pair >> 4) * 17;
+      context.fillStyle = "rgb(" + [level,level,level].join(",") + ")";
+      context.fillRect(i % 28, Math.floor(i / 28), 1, 1);
+    }
+    if (marked) {
+      context.fillStyle = "#ffb374";
+      context.fillRect(1, 1, 4, 4);
+    }
+  }
+  paintDigit($("SampleSeven"), 7);
+  paintDigit($("SampleOne"), 1);
+  const control = $("Weight");
+  const startWeight = Number(control.defaultValue);
+  const X = w => 58 + (w + 2) * 69;
+  const Y = loss => 260 - 102 * loss;
+  const line = Array.from({length: 141}, (_, i) => {
+    const w = -2 + i / 20;
+    return X(w) + "," + Y(practice(w).loss);
+  }).join(" ");
+  function curve() {
+    const w = Number(control.value);
+    const current = practice(w);
+    const settled = Math.abs(current.slope) < 0.002;
+    const direction = current.slope < 0 ? "right" : "left";
+    const tangent = t => X(t) + "," + Y(current.loss + current.slope * (t - w));
+    const tick = (x,y,s) => '<text x="'+x+'" y="'+y+'" fill="#c2ccdc" text-anchor="middle" font-size="19">'+s+'</text>';
+    let grid = "";
+    for(let i=0;i<=2;i++) grid+='<path d="M58 '+Y(i)+'H541" stroke="#354255"/>'+tick(35,Y(i)+6,i);
+    for(let i=-2;i<=5;i++) grid+=tick(X(i),282,i);
+    $("Curve").innerHTML = grid+tick(82,30,"Loss")+tick(305,306,"Weight")+
+      '<polyline points="'+line+'" fill="none" stroke="#91ccff" stroke-width="4"/>'+
+      '<polyline points="'+tangent(Math.max(-2,w-1.2))+' '+tangent(Math.min(5,w+1.2))+'" stroke="#ffa46f" stroke-width="4"/>'+
+      '<path d="M'+X(w)+' 260V'+Y(current.loss)+'" stroke="#ddd" stroke-dasharray="4 5"/>'+
+      '<circle cx="'+X(w)+'" cy="'+Y(current.loss)+'" r="8" fill="#ffb374" stroke="#101821" stroke-width="2"/>';
+    $("Value").textContent = fmt(w);
+    $("ReadSeven").textContent = "Chance of 7 on a 7 · "+pct(current.seven);
+    $("ReadOne").textContent = "Chance of 1 on a 1 · "+pct(current.one);
+    $("Slope").textContent = "Average loss "+fmt(current.loss)+" · Slope "+fmt(current.slope);
+    $("Down").disabled = settled;
+    $("Down").textContent = settled ? "Near the bottom" : "Step "+direction+(direction==="right"?" →":" ←");
+    $("Curve").setAttribute("aria-label", $("Slope").textContent + ". " + $("Down").textContent);
+    if (settled) stopDescent();
+    $("Run").disabled = settled;
+  }
+  let descentTimer;
+  function stopDescent() {
+    clearInterval(descentTimer);
+    descentTimer = null;
+    $("Run").textContent = "Watch it learn";
+  }
+  function takeStep() {
+    const weight = Number(control.value);
+    control.value = weight - .2 * practice(weight).slope;
+    curve();
+  }
+  control.oninput = () => { stopDescent(); curve(); };
+  $("Down").onclick = () => { stopDescent(); takeStep(); };
+  $("Run").onclick = () => {
+    if (descentTimer) return stopDescent();
+    $("Run").textContent = "Pause";
+    descentTimer = setInterval(takeStep, 80);
+  };
+  $("Start").onclick = () => {
+    stopDescent();
+    control.value = startWeight;
+    curve();
+  };
   curve();
+
+  let marked = true, digit = 7;
+  function explain() {
+    paintDigit($("Marked"),digit,marked);
+    $("Marked").setAttribute("aria-label", "Handwritten "+digit+(marked?" with a corner mark":" without a mark"));
+    $("Swap").textContent = digit===7 ? "Switch to 1" : "Switch to 7";
+    $("Mark").textContent = marked ? "Hide mark" : "Add mark";
+    const shortcut = marked ? 7 : 1;
+    $("Interpret").textContent = "Stroke reader picks "+digit+". Mark reader picks "+shortcut+".";
+  }
+  $("Swap").onclick=()=>{digit=digit===7?1:7;explain();};
+  $("Mark").onclick=()=>{marked=!marked;explain();};
+  explain();
   let step=0, timer;
   function diagram(){
     const back=step>=4&&step<=6, done=step===8;
@@ -194,6 +267,6 @@
     $('Play').textContent='Pause';
     timer=setInterval(()=>{step++;draw();},8500);
   };
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();stopDescent();}});
   draw();
 })();

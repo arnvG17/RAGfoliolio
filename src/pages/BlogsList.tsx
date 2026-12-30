@@ -3,22 +3,25 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Sun, Moon, ArrowUpRight } from "lucide-react";
 
-interface BlogPost {
-  id: string;
-  slug: string;
-  num: string;
-  title: string;
-  titleSerif: string; // The italic serif part of the title
-  titleNormal: string; // The normal pixel part
-  category: string;
-  readTime: string;
-  date: string;
-  fontClass: string;
-  excerpt: string;
-  speed: string;
-  capacity: string;
-  keywords: { text: string; font: string }[];
-}
+const blogPosts = [
+  {
+    slug: "ai-stack/index.html",
+    title: "The AI Stack",
+    category: "Artificial intelligence",
+    date: "30.12.26",
+    excerpt: "Explore the five layers of AI, from electricity and chips to models and applications. Estimate memory use, train a tiny model, and trace an agent’s tool call across 16 chapters.",
+    keywords: ["machine learning", "inference", "agents"],
+  },
+  ...studyTopics.map(topic => ({ ...topic, date: "Coming soon" })),
+  {
+    slug: "introducing-geist-pixel",
+    title: "Introducing Geist Pixel",
+    category: "Specimen",
+    date: "06.02.26",
+    excerpt: "Today, we're expanding the Geist font family with Geist Pixel. A bitmap-inspired typeface built on the same foundations as Geist Sans and Geist Mono, reinterpreted through a strict pixel grid.",
+    keywords: ["geist pixel", "bitmap", "vercel"],
+  },
+];
 
 const BlogsList = () => {
   const [isLightMode, setIsLightMode] = useState(true);
@@ -26,6 +29,8 @@ const BlogsList = () => {
 
   // Set default theme state on mount
   useEffect(() => {
+    const previousTitle = document.title;
+    document.title = "Archives | Arnav Gawandi";
     const body = document.body;
     // Default to light mode (warm off-white) on mount for the blog
     setIsLightMode(true);
@@ -34,6 +39,7 @@ const BlogsList = () => {
     body.classList.remove("bg-background", "text-foreground", "bg-[#101524]", "text-[#e3e4e6]");
 
     return () => {
+      document.title = previousTitle;
       // Reset body classes when leaving the blog page
       body.classList.remove("bg-[#F8F6F2]", "text-[#1c1d1f]", "bg-[#101524]", "text-[#e3e4e6]");
       document.documentElement.classList.remove("light");
@@ -57,29 +63,6 @@ const BlogsList = () => {
       body.classList.add("bg-[#101524]", "text-[#e3e4e6]");
     }
   };
-
-  const blogPosts: BlogPost[] = [
-    {
-      id: "1",
-      slug: "introducing-geist-pixel",
-      num: "01",
-      title: "Introducing Geist Pixel",
-      titleNormal: "introducing geist",
-      titleSerif: "pixel",
-      category: "specimen",
-      readTime: "4 min",
-      date: "06.02.26",
-      speed: "95MB/s",
-      capacity: "16GB",
-      fontClass: "font-pixel-square",
-      excerpt: "Today, we're expanding the Geist font family with Geist Pixel. A bitmap-inspired typeface built on the same foundations as Geist Sans and Geist Mono, reinterpreted through a strict pixel grid.",
-      keywords: [
-        { text: "Geist Pixel", font: "font-pixel-square" },
-        { text: "Bitmap", font: "font-pixel-grid" },
-        { text: "Vercel", font: "font-pixel-circle" }
-      ]
-    }
-  ];
 
   return (
     <div className={`min-h-screen transition-colors duration-300 relative overflow-hidden paper-grain ${
@@ -141,7 +124,7 @@ const BlogsList = () => {
           </Link>
           
           <div className="font-instrument-italic text-2xl tracking-wide select-none">
-            archives
+            Arnav Gawandi
           </div>
 
           <div className="flex items-center space-x-3">
@@ -174,69 +157,19 @@ const BlogsList = () => {
           <div className="space-y-2">
             <span className="font-pixel-line text-[10px] uppercase tracking-widest block opacity-70">Arnav’s notes //</span>
             
-            {/* Elegant Serif & Pixel Typography Pairing (Image 2 inspired) */}
-            <h1 className="text-5xl sm:text-7xl md:text-8xl font-bold uppercase tracking-tighter leading-none select-none">
-              <span className="font-pixel-square">Study</span>{" "}
-              <span className="font-instrument-italic text-accent italic font-light lowercase text-6xl sm:text-8xl md:text-[6.5rem] relative -top-1 sm:-top-2">
-                room
-              </span>
+            <h1 className="font-pixel-square text-5xl sm:text-7xl md:text-8xl font-bold uppercase tracking-tighter leading-none">
+              Archives
             </h1>
           </div>
           
           <div className="max-w-xs text-xs leading-relaxed opacity-60 border-l border-current pl-4">
-            My notes on how software works, with diagrams, experiments, and examples you can run as you read.
+            My notes on AI, system design, algorithms, music theory, and design.
           </div>
         </div>
       </section>
 
       {/* Main Layout Area */}
       <main className="max-w-7xl mx-auto px-4 py-12">
-        <section aria-labelledby="ai-guide" className="mb-12 border-y border-current">
-          <a
-            href="/blogs/ai-stack/index.html"
-            className="group flex items-center justify-between gap-4 py-7"
-          >
-            <div>
-              <span className="text-xs uppercase tracking-widest opacity-70">
-                Artificial intelligence / 16 chapters
-              </span>
-              <h2 id="ai-guide" className="my-3 text-4xl sm:text-6xl">
-                <span className="font-pixel-square">The AI </span>
-                <span className="font-instrument-italic italic">Stack</span>
-              </h2>
-              <p className="max-w-2xl text-sm leading-relaxed">
-                Follow a prompt from the chips that power a model to the apps that use it.
-                Estimate memory use, train a tiny model, and trace an agent’s tool call.
-              </p>
-            </div>
-            <ArrowUpRight aria-hidden="true" className="size-9 shrink-0 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-          </a>
-          <nav aria-label="AI Stack chapters" className="flex flex-wrap gap-x-6 gap-y-3 border-t border-current py-4 text-xs">
-            {["Energy", "Chips", "Infrastructure", "Models", "Applications"].map((layer, i) => (
-              <a key={layer} className="hover:underline underline-offset-4" href={`/blogs/ai-stack/${layer.toLowerCase()}.html`}>
-                <span className="opacity-60">0{i + 1} / </span>{layer}
-              </a>
-            ))}
-          </nav>
-        </section>
-        <section aria-labelledby="more-topics" className="mb-12">
-          <h2 id="more-topics" className="mb-6 font-pixel-square text-2xl">More topics</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {studyTopics.map(({ slug, title }) => (
-              <Link
-                key={slug}
-                to={`/blogs/${slug}`}
-                className="group flex items-center justify-between gap-3 border border-current p-6 hover:text-accent-blue"
-              >
-                <span className="font-pixel-square text-xl sm:text-2xl">{title}</span>
-                <span className="flex items-center gap-2 font-mono text-xs">
-                  0 notes <ArrowUpRight size={16} aria-hidden="true" />
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-        <h2 className="mb-6 font-pixel-square text-2xl">Design notes</h2>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           
           {/* LEFT SIDEBAR: Vertical running numbers + Dithered Flower (Subtly blended) */}
@@ -270,18 +203,13 @@ const BlogsList = () => {
             </div>
           </div>
 
-          {/* MAIN ARTICLES GRID - Columns 3 to 12 */}
-          <div className="lg:col-span-10 grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="lg:col-span-10 grid min-w-0 grid-cols-1 gap-8">
             {blogPosts.map((post, idx) => {
-              const isFirst = idx === 0;
+              const split = post.title.lastIndexOf(" ");
+              const href = "/blogs/" + post.slug;
+              const isStatic = href.endsWith(".html");
               return (
-                <div 
-                  key={post.id}
-                  className={`border border-current border-opacity-15 p-6 flex flex-col justify-between transition-all duration-300 hover:border-opacity-40 group relative overflow-hidden ${
-                    isFirst ? "md:col-span-2" : ""
-                  }`}
-                >
-                  
+                <article key={post.slug} className="border border-current border-opacity-15 p-4 sm:p-6 flex flex-col justify-between transition-colors hover:border-opacity-40 group">
                   <div>
                     {/* Simplified Metadata Strip (Removed brackets) */}
                     <div className="flex justify-between items-center mb-6 border-b border-current border-opacity-10 pb-3 font-mono text-[9px] opacity-50">
@@ -290,19 +218,19 @@ const BlogsList = () => {
                     </div>
 
                     {/* Headline and Num with Serif Pairing */}
-                    <Link to={`/blogs/${post.slug}`} className="block group mb-3">
-                      <div className="flex items-start justify-between gap-4">
+                    <Link to={href} reloadDocument={isStatic} className="block mb-3">
+                      <div className="flex items-start justify-between gap-3">
                         <h2 className="font-bold uppercase tracking-tight transition-colors group-hover:text-accent-blue leading-none">
-                          <span className={isFirst ? "text-3xl md:text-5xl font-pixel-square" : `text-xl md:text-2xl ${post.fontClass}`}>
-                            {post.titleNormal}
+                          <span className="text-3xl md:text-5xl font-pixel-square">
+                            {split < 0 ? post.title : post.title.slice(0, split)}
                           </span>
-                          {" "}
-                          {/* Pair with Instrument Italic Serif */}
-                          <span className="font-instrument-italic text-accent italic lowercase text-2xl md:text-4xl font-normal ml-1">
-                            {post.titleSerif}
-                          </span>
+                          {split >= 0 && (
+                            <span className="font-instrument-italic text-accent italic lowercase text-3xl md:text-4xl font-normal">
+                              {" "}{post.title.slice(split + 1)}
+                            </span>
+                          )}
                         </h2>
-                        <span className="font-pixel-line text-sm opacity-40 select-none">/{post.num}</span>
+                        <span className="font-pixel-line text-sm opacity-40 select-none">/{String(idx + 1).padStart(2, "0")}</span>
                       </div>
                     </Link>
 
@@ -313,9 +241,9 @@ const BlogsList = () => {
 
                     {/* Keywords */}
                     <div className="flex flex-wrap gap-2 mb-8">
-                      {post.keywords.map((kw, i) => (
-                        <span key={i} className={`text-[10px] ${kw.font} text-accent-blue opacity-85 border-b border-dashed border-accent-blue border-opacity-40`}>
-                          #{kw.text.toLowerCase()}
+                      {post.keywords.map((kw) => (
+                        <span key={kw} className={`text-[10px] font-pixel-square text-accent-blue opacity-85 border-b border-dashed border-accent-blue border-opacity-40`}>
+                          #{kw}
                         </span>
                       ))}
                     </div>
@@ -326,19 +254,19 @@ const BlogsList = () => {
                     
                     <div className="col-span-4 md:col-span-3 border-r border-current border-opacity-15 pr-2 flex flex-col justify-center select-none">
                       <div className="flex items-center gap-1 font-pixel-square text-[10px] leading-none">
-                        <span>☺</span> <span>{post.capacity}</span>
+                        <span>☺</span> <span>16GB</span>
                       </div>
                       <span className="text-[8px] opacity-40 uppercase tracking-widest mt-0.5">CAPACITY</span>
                     </div>
 
-                    <div className="col-span-5 md:col-span-4 border-r border-current border-opacity-15 px-2 flex flex-col justify-center select-none">
-                      <span className="font-pixel-grid text-[10px] leading-none">{post.speed}</span>
+                    <div className="col-span-4 border-r border-current border-opacity-15 px-2 flex flex-col justify-center select-none">
+                      <span className="font-pixel-grid text-[10px] leading-none">95MB/s</span>
                       <span className="text-[8px] opacity-40 uppercase tracking-widest mt-0.5">SPEED</span>
                     </div>
 
-                    <div className="col-span-3 md:col-span-5 flex justify-end items-center pl-2">
+                    <div className="col-span-4 md:col-span-5 flex justify-end items-center pl-2">
                       <Link 
-                        to={`/blogs/${post.slug}`} 
+                        to={href} reloadDocument={isStatic} aria-label={`Read ${post.title}`}
                         className={`flex items-center gap-1 px-3 py-1.5 border border-current transition-colors text-[9px] font-pixel-grid ${
                           isLightMode ? "hover:bg-accent-blue hover:text-white hover:border-accent-blue" : "hover:bg-white hover:text-black"
                         }`}
@@ -349,7 +277,7 @@ const BlogsList = () => {
 
                   </div>
 
-                </div>
+                </article>
               );
             })}
           </div>

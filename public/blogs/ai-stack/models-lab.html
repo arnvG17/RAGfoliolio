@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Model lab | The AI Stack</title>
+    <script src="./appearance.js"></script>
+    <link rel="stylesheet" href="./guide.css" />
+    <script defer src="./interactions.js"></script>
+  <link rel="stylesheet" href="./models-lab.css"><script defer src="./models-lab.js"></script></head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← Archives</a>
+          <a class="brand" href="index.html">The AI Stack</a>
+          <div class="display-options">
+            <button type="button" data-option="crt" aria-pressed="false">CRT</button>
+            <button type="button" data-option="dark" aria-label="Dark mode" aria-pressed="false">☾</button>
+          </div>
+          <div class="navlinks">
+            <a href="index.html">Overview</a><a href="energy.html">Energy</a
+            ><a href="chips.html">Chips</a
+            ><a href="infrastructure.html">Infrastructure</a
+            ><a class="active" aria-current="page" href="models.html">Models</a
+            ><a href="applications.html">Applications</a>
+            <a href="applications-lab.html" title="Qwen 7B walkthrough">Run Through</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Layer 04 / Models</span>
+          <h1>Inside a <em>language model.</em></h1>
+<p class="lede">Follow one prediction from training data to the memory on your machine.</p></div>
+<div class="chapter-meta"><span class="label">Model lab / 08</span><p>4 experiments</p></div></section>
+<div class="article-layout"><aside class="toc" aria-label="Chapter contents"><div class="toc-title label">In this lab</div><a href="#start">Text to tokens</a>
+<a href="#train">Train a model</a>
+<a href="#head">Attention</a>
+<a href="#scale">Weights & cache</a>
+<a href="#post">Post-training</a>
+<a href="#try">Compare models</a><a class="back" href="models.html">Back to Models</a></aside>
+<article class="article"><section id="start">
+<h2>What comes after “the river”?</h2>
+<p>Try to finish <strong>“We sat on the river …”</strong>. Now try <strong>“We watched the river …”</strong>. The last word stayed the same. How much of the sentence does a model need to see to distinguish <em>bank</em> from <em>flow</em>?</p>
+<p>Follow <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI">Andrej Karpathy’s lecture</a> alongside these experiments. Start with a model that sees just one word. Then give a transformer access to the earlier words and inspect the memory cost.</p>
+<h3>Before the first update</h3>
+<p>Web pages contain repeated menus, copied articles and useful prose. <a href="https://huggingface.co/spaces/HuggingFaceFW/blogpost-fineweb-v1">FineWeb’s experiments</a> show how filtering and removing duplicates affect training. Inspect a row in the <a href="https://huggingface.co/datasets/HuggingFaceFW/fineweb">dataset</a>. Which phrases would dominate if the same footer appeared on every page?</p>
+<p>Paste <strong>river</strong>, <strong> river</strong> with a leading space, and <strong>नदी</strong> into <a href="https://tiktokenizer.vercel.app/">Tiktokenizer</a>. Compare IDs under two encodings. A token can cover part of a word or multiple characters. Even the space can change the lookup into the embedding table.</p>
+</section>
+<section id="train"><h2>Train three weights</h2>
+<p>This tiny language model has seen ten pairs that start with “river”. Six end with “bank”, three with “flow” and one with “water”. Each ending has one learned score, called a logit. Softmax turns the scores into probabilities.</p>
+<div class="figure lab">
+<div class="label">01 / One-word context · live training</div>
+<div id="bars"></div>
+<div class="actions"><button id="step">Train 1 step</button><button id="many">Train 20 steps</button><button id="reset">Reset</button></div>
+<p id="loss" aria-live="polite"></p>
+<label>Sampling temperature <output id="tempVal"></output><input id="temp" type="range" min="0.2" max="2" step=".1" value="1"></label>
+<p class="caption">Blue shows the sampling distribution. The vertical ticks mark the observed frequencies. Loss is measured at temperature 1.</p>
+</div>
+<p>Click once. For “bank” the gradient is 0.333 − 0.600. Subtracting this gradient with a learning rate of 1 raises its score by about 0.267. Every step uses all ten examples. The average loss settles above zero because this model cannot distinguish the two sentences.</p>
+<p>After 20 steps, lower the temperature. The largest probability grows, while the learned scores stay fixed. This is an inference setting. For a full training loop, follow <a href="https://github.com/karpathy/llm.c/discussions/481">llm.c’s GPT-2 reproduction</a>. Find the forward pass, loss, backward pass and optimizer update.</p>
+</section>
+<section id="head"><h2>Look back with attention</h2>
+<p>In a transformer, each position has a vector x. Multiplying it by learned matrices produces a query (what to match), a key (what can match) and a value (what to pass on). Each layer has its own projections, reused across positions.</p>
+<div class="figure lab"><div class="label">02 / One causal head · constructed example</div>
+<p>Pick a query word. Each row shows how much that position draws from each column.</p>
+<div id="words" class="actions"></div>
+<div id="heat"></div>
+<label>First entry of W<sub>Q</sub> <output id="qval"></output><input type="range" min="-3" max="3" step=".25" value="2" id="q"></label>
+<div id="math" aria-live="polite"></div>
+<p class="caption">Dashes hide future positions. Each visible row sums to 100% before rounding. These are hand-picked vectors, separate from the model above.</p>
+</div>
+<p>With “river” selected, change the sign of the weight. Notice which earlier word gains influence. Each score is Q · K divided by √2, since this head has two coordinates. Softmax normalizes those scores. The head returns a weighted average of V. An attention percentage alone cannot tell you which word the model will generate.</p>
+<p>Here W<sub>K</sub> is the identity and W<sub>V</sub> swaps coordinates. Real training updates all three matrices through backpropagation when they are unfrozen. The output projection mixes heads, a residual connection adds the result to the running representation, and a feed-forward network further transforms each position. A final vocabulary projection produces logits.</p>
+<p><a href="https://bbycroft.net/llm">Explore the 3D transformer</a> to locate those operations. Then open <a href="https://poloclub.github.io/transformer-explainer/">Transformer Explainer</a> and try the two river prompts on trained GPT-2. Compare the top predictions. Does the model agree with your intuition?</p>
+</section>
+<section id="scale"><h2>Open a real architecture</h2>
+<p>Switch models to compare their published dimensions. Select a component to inspect the matrix shapes. The bars count parameters across the entire model, using input × output order for linear maps.</p>
+<div class="figure lab"><div class="label">03 / Parameter inventory</div>
+<div class="actions" id="models"><button>GPT-2 small</button><button>Llama 3.1 8B</button></div>
+<p id="summary"></p><div id="parts"></div><p id="detail" aria-live="polite"></p>
+<p class="caption">Calculated from <a href="https://huggingface.co/openai-community/gpt2/blob/main/config.json">GPT-2</a> and <a href="https://huggingface.co/NousResearch/Meta-Llama-3.1-8B/blob/main/config.json">Llama 3.1</a> configurations. Counts include normalization parameters and GPT-2 biases. No checkpoint download.</p>
+</div>
+<p>GPT-2 shares its input token table with the vocabulary output. Llama 3.1 8B has separate tables. In Llama, four query heads share one pair of key and value heads. This grouped-query attention reduces the amount of data stored per token. See the architecture section of <a href="https://arxiv.org/abs/2407.21783">The Llama 3 Herd of Models</a>.</p>
+<h3>How much memory does a conversation use?</h3>
+<p>During prefill, the model processes the prompt and saves keys and values at every layer. The last prompt position predicts the first new token. During decoding, feeding that token back adds one more K/V pair per layer. Earlier keys and values remain valid because the causal mask prevents later words from changing earlier states.</p>
+<div class="figure lab"><div class="label">04 / KV cache · selected architecture</div>
+<label>Cached tokens per sequence <output id="lengthVal"></output><input type="range" id="length" min="1" value="4096" max="131072"></label>
+<div class="actions"><button id="next">Decode +1</button><button id="double">Double length</button><button id="clear">Start at 128</button></div>
+<label>Parallel sequences <output id="batchVal"></output><input id="batch" type="range" min="1" max="8" value="1"></label>
+<p id="cost" aria-live="polite"></p><div class="meter" id="mem"></div>
+<p class="caption">Blue represents shared FP16 weights. Coral represents FP16 KV data. Assumes full attention, equal lengths and no prefix sharing. Excludes runtime buffers, allocation overhead and other applications.</p>
+</div>
+<p>Try Llama with 4,096 tokens and one sequence. Each token adds 128 KiB, giving 512 MiB of cache. At 32,768 tokens that grows to 4 GiB. Quantizing weights to four bits does not automatically shrink the cache. On a 16 GB computer, leave room for the operating system and start with a small quantized model and short context in <a href="https://lmstudio.ai/docs/app/basics">LM Studio</a>.</p>
+</section><section id="post"><h2>From completion to conversation</h2>
+<p>Give a base model “Explain why the Moon has phases.” It may continue a list of questions. An instruction-tuned model has learned examples of the assistant’s role. The exact formatting of a conversation also matters.</p>
+<h3>What supplies the learning signal?</h3>
+<p><strong>Supervised fine-tuning.</strong> A demonstration supplies a desired answer. The model learns to predict its tokens given the prompt. In <a href="https://arxiv.org/abs/2203.02155">InstructGPT</a>, human comparisons then trained a reward model. Reinforcement learning used that reward to favor preferred responses. A persuasive answer can still be wrong.</p>
+<p><strong>Verifiable rewards.</strong> For a programming exercise, a test suite can score many attempts without a teacher writing each solution. <a href="https://arxiv.org/abs/2501.12948">DeepSeek-R1</a> distinguishes R1-Zero, which began reinforcement learning from a base model without preliminary SFT, from R1, which added cold-start examples and multiple training stages. A weak test suite can reward a solution that fails on unseen inputs.</p>
+<p><strong>Search at decision time.</strong> Watch <a href="https://www.youtube.com/watch?v=JNrXgpSEEIE">Move 37</a> in game two against Lee Sedol. The <a href="https://www.nature.com/articles/nature16961">AlphaGo paper</a> describes a policy network proposing moves, a value network estimating outcomes and tree search exploring continuations. <a href="https://deepmind.google/blog/10-years-of-alphago/">DeepMind’s retrospective</a> puts the move in context. Go has a clear win condition. For open-ended writing, even defining a good outcome is hard.</p>
+</section>
+<section id="try"><h2>Run a fair comparison</h2>
+<p>Try this prompt three times per model. Record the model ID, chat template if known, temperature, correctness and whether the format holds.</p>
+<blockquote>Give only a JSON array of the even numbers in [7, 2, 0, −4, 2]. Keep duplicates and preserve order.</blockquote>
+<details><summary>Check the answer</summary><p><code>[2, 0, -4, 2]</code>. Check for valid JSON, zero, the negative number and both copies of 2. Extra commentary breaks the requested format.</p></details>
+<p>Compare <a href="https://chatgpt.com/">ChatGPT</a> with an open model in <a href="https://api.together.xyz/playground">Together</a>, <a href="https://huggingface.co/spaces/huggingface/inference-playground">Hugging Face</a> or <a href="https://app.hyperbolic.xyz/">Hyperbolic</a>. Hosted options may require accounts or credits. Model availability varies. For a cleaner experiment, compare base and instruct variants of one family locally in <a href="https://lmstudio.ai/">LM Studio</a>.</p>
+<p>Compare your results with <a href="https://arena.ai/">Arena</a>. Preference rankings aggregate many users’ choices. Your JSON test measures one narrow requirement. Neither score alone predicts how well a model will handle your own workload.</p>
+<h3>Build your own model map</h3>
+<p>Open <a href="https://excalidraw.com/">Excalidraw</a> and sketch one layer from memory. Color learned matrices, temporary activations and cached K/V differently. Compare with the <a href="https://drive.google.com/file/d/1EZh5hNDzxMMy05uLhVryk061QYQGTxiN/view">lecture drawing</a> if accessible. The <a href="https://discord.gg/3zy8kqD9Cp">Eureka Labs invite</a> may expire. For new papers, the <a href="https://buttondown.com/ainews">original AI News archive</a> points to the <a href="https://latent.space/news/">current newsletter</a>.</p>
+</section>
+</article></div><nav class="article-nav" aria-label="Chapter navigation">
+        <a href="models-inference.html"
+          ><span class="label">Previous</span
+          ><b>Inference & running locally</b></a
+        ><a href="applications-agents.html"
+          ><span class="label">Continue reading</span
+          ><b>Agent loops & harnesses</b></a
+        >
+      </nav>
+    </main>
+    <div class="wrap">
+      <footer class="footer">
+        <span>The AI Stack — an illustrated field guide</span
+        ><span>From electricity to intelligence.</span>
+      </footer>
+    </div>
+  </body>
+</html>

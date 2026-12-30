@@ -1,0 +1,18 @@
+.lab {font: 14px/1.6 var(--mono);overflow-wrap:anywhere}
+.lab .actions{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0}
+.lab button, .article summary{cursor:pointer}
+.lab button{background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:8px 12px;font:inherit}
+.lab button:is(:hover,[aria-pressed=true]){background:var(--ink);color:var(--bg)}
+.lab button:disabled{opacity:.5;cursor:default}
+.lab .score,.lab label,#math{display:block;margin-top:22px}
+.lab input[type=range]{width:100%;display:block;margin:14px 0;accent-color:var(--blue)}
+.lab output,.score b,#parts b{float:right}
+.lab .meter{height:13px;background:var(--track);position:relative;margin:6px 0}
+.lab .meter i{display:block;background:var(--blue);height:100%}
+.lab .meter u{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--ink)}
+#mem{background:var(--coral);height:24px}
+#parts button{display:block;width:100%;text-align:left;margin:5px 0}
+#heat{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;text-align:center;align-items:center;font-size:clamp(10px,2.7vw,15px)}
+#heat span{padding:12px 0}
+.article blockquote{border-left:3px solid var(--coral);margin:20px 0;padding:12px 18px;font:18px/1.6 var(--mono)}
+@media(max-width:520px){.article .figure.lab{padding:12px;font-size:12px}.lab button{padding:7px}}

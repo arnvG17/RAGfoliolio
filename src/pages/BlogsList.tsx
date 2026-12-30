@@ -1,3 +1,4 @@
+import { studyTopics } from "./studyTopics";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Sun, Moon, ArrowUpRight } from "lucide-react";
@@ -76,86 +77,6 @@ const BlogsList = () => {
         { text: "Geist Pixel", font: "font-pixel-square" },
         { text: "Bitmap", font: "font-pixel-grid" },
         { text: "Vercel", font: "font-pixel-circle" }
-      ]
-    },
-    {
-      id: "2",
-      slug: "pixelated-brutalism-in-modern-design",
-      num: "02",
-      title: "Pixelated Brutalism in Modern Design",
-      titleNormal: "pixelated",
-      titleSerif: "brutalism",
-      category: "aesthetics",
-      readTime: "3 min",
-      date: "18.02.26",
-      speed: "90MB/s",
-      capacity: "8GB",
-      fontClass: "font-pixel-grid",
-      excerpt: "Why digital products are returning to hard borders, raw grids, and low-res typography. We explore the nostalgia, engineering constraints, and raw visual power of brutalist interfaces.",
-      keywords: [
-        { text: "Brutalism", font: "font-pixel-grid" },
-        { text: "Grids", font: "font-pixel-line" },
-        { text: "Aesthetics", font: "font-pixel-triangle" }
-      ]
-    },
-    {
-      id: "3",
-      slug: "typography-for-ai-interfaces",
-      num: "03",
-      title: "Typography for AI Interfaces",
-      titleNormal: "typography for",
-      titleSerif: "ai flows",
-      category: "ai flows",
-      readTime: "5 min",
-      date: "01.03.26",
-      speed: "80MB/s",
-      capacity: "32GB",
-      fontClass: "font-pixel-circle",
-      excerpt: "As interfaces shift from static pages to dynamic, AI-driven flows, how does our choice of text scale? Aligning pixel-perfect grids with fluid, LLM-generated layouts.",
-      keywords: [
-        { text: "AI Workflows", font: "font-pixel-circle" },
-        { text: "Dynamic", font: "font-pixel-triangle" },
-        { text: "Typography", font: "font-pixel-square" }
-      ]
-    },
-    {
-      id: "4",
-      slug: "crafting-highly-functional-variants",
-      num: "04",
-      title: "Crafting Highly Functional Variants",
-      titleNormal: "highly functional",
-      titleSerif: "variants",
-      category: "engineering",
-      readTime: "4 min",
-      date: "14.03.26",
-      speed: "92MB/s",
-      capacity: "4GB",
-      fontClass: "font-pixel-triangle",
-      excerpt: "Building decorative fonts that don't break in production. How vertical metrics alignment, character sets, and glyph density variants make fonts readable at any viewport size.",
-      keywords: [
-        { text: "Vertical Metrics", font: "font-pixel-triangle" },
-        { text: "Scaling", font: "font-pixel-line" },
-        { text: "Glyphs", font: "font-pixel-grid" }
-      ]
-    },
-    {
-      id: "5",
-      slug: "the-line-style-exploration",
-      num: "05",
-      title: "The Line Style Exploration",
-      titleNormal: "pixel line",
-      titleSerif: "exploration",
-      category: "creative",
-      readTime: "6 min",
-      date: "28.03.26",
-      speed: "99MB/s",
-      capacity: "64GB",
-      fontClass: "font-pixel-line",
-      excerpt: "Using Geist Pixel Line in canvas layouts, terminal prompts, and code displays. How custom vector rendering techniques open up the beauty of line-structured bitmap typography.",
-      keywords: [
-        { text: "Pixel Line", font: "font-pixel-line" },
-        { text: "Canvas", font: "font-pixel-circle" },
-        { text: "Vectors", font: "font-pixel-square" }
       ]
     }
   ];
@@ -297,6 +218,23 @@ const BlogsList = () => {
               </a>
             ))}
           </nav>
+        </section>
+        <section aria-labelledby="more-topics" className="mb-12">
+          <h2 id="more-topics" className="mb-6 font-pixel-square text-2xl">More topics</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {studyTopics.map(({ slug, title }) => (
+              <Link
+                key={slug}
+                to={`/blogs/${slug}`}
+                className="group flex items-center justify-between gap-3 border border-current p-6 hover:text-accent-blue"
+              >
+                <span className="font-pixel-square text-xl sm:text-2xl">{title}</span>
+                <span className="flex items-center gap-2 font-mono text-xs">
+                  0 notes <ArrowUpRight size={16} aria-hidden="true" />
+                </span>
+              </Link>
+            ))}
+          </div>
         </section>
         <h2 className="mb-6 font-pixel-square text-2xl">Design notes</h2>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">

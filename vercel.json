@@ -1,6 +1,10 @@
 {
   "rewrites": [
     { "source": "/blogs", "destination": "/index.html" },
+    { "source": "/blogs/system-design", "destination": "/index.html" },
+    { "source": "/blogs/dsa", "destination": "/index.html" },
+    { "source": "/blogs/music-theory", "destination": "/index.html" },
+    { "source": "/blogs/others", "destination": "/index.html" },
     { "source": "/blogs/introducing-geist-pixel", "destination": "/index.html" }
   ]
 }

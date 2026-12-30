@@ -14,6 +14,8 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import RagManager from "./pages/RagManager";
 import BlogsList from "./pages/BlogsList";
+import StudyTopic from "./pages/StudyTopic";
+import { studyTopics } from "./pages/studyTopics";
 import GeistPixelBlogPost from "./pages/GeistPixelBlogPost";
 import Navigation from "./components/Navigation";
 import CinematicHero from "./components/CinematicHero";
@@ -87,6 +89,9 @@ const App = () => {
             <Route path="/rag" element={<RagManager />} />
             <Route path="/rag-manager" element={<RagManager />} />
             <Route path="/blogs" element={<BlogsList />} />
+            {studyTopics.map(({ slug, title }) => (
+              <Route key={slug} path={`/blogs/${slug}`} element={<StudyTopic title={title} />} />
+            ))}
             <Route path="/blogs/introducing-geist-pixel" element={<GeistPixelBlogPost />} />
             
             {/* Catch-all route for 404 */}

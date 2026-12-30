@@ -126,7 +126,8 @@
   function curve() {
     const w = Number(control.value);
     const current = practice(w);
-    const settled = Math.abs(current.slope) < 0.002;
+    // Stop when the next update would round back to the same slider tick.
+    const settled = Math.abs(current.slope * 0.2) < Number(control.step) / 2;
     const direction = current.slope < 0 ? "right" : "left";
     const tangent = t => X(t) + "," + Y(current.loss + current.slope * (t - w));
     const tick = (x,y,s) => '<text x="'+x+'" y="'+y+'" fill="#c2ccdc" text-anchor="middle" font-size="19">'+s+'</text>';

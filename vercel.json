@@ -1,10 +1,33 @@
 {
+  "redirects": [
+    {
+      "source": "/blogs/system-design",
+      "destination": "/blogs/system-design/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/blogs/dsa",
+      "destination": "/blogs/dsa/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/blogs/music-theory",
+      "destination": "/blogs/music-theory/index.html",
+      "permanent": false
+    }
+  ],
   "rewrites": [
-    { "source": "/blogs", "destination": "/index.html" },
-    { "source": "/blogs/system-design", "destination": "/index.html" },
-    { "source": "/blogs/dsa", "destination": "/index.html" },
-    { "source": "/blogs/music-theory", "destination": "/index.html" },
-    { "source": "/blogs/others", "destination": "/index.html" },
-    { "source": "/blogs/introducing-geist-pixel", "destination": "/index.html" }
+    {
+      "source": "/blogs",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blogs/others",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blogs/introducing-geist-pixel",
+      "destination": "/index.html"
+    }
   ]
 }

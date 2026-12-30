@@ -1,0 +1,115 @@
+.strip {
+  margin: 22px 0 10px;
+  font: 13px var(--mono);
+  color: var(--blue);
+}
+.cells {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 12px 0 24px;
+}
+.cells span {
+  flex: 1;
+  min-width: 38px;
+  padding: 10px 6px;
+  text-align: center;
+  border: 1px solid var(--line);
+  font: 18px var(--pixel);
+}
+.cells .past {
+  opacity: 0.44;
+  text-decoration: line-through;
+}
+.cells .hot,
+.beats [aria-pressed="true"] {
+  color: var(--bg);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.cells .sorted {
+  background: var(--panel);
+}
+.hero-visual .cells {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+}
+.hero-visual .cells span {
+  min-width: 0;
+  padding: 10px 0;
+}
+.piano {
+  position: relative;
+  height: clamp(155px, 21vw, 244px);
+  margin: 32px 0 20px;
+}
+.key {
+  position: absolute;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  padding: 0 0 14px;
+  height: 100%;
+  background: #faf9f4;
+  color: #17181a;
+  border: 1px solid #1c1d1f;
+  font: 16px var(--pixel);
+  border-radius: 0;
+  box-shadow: 0 4px #888;
+  touch-action: manipulation;
+}
+.key.black {
+  height: 59%;
+  background: #202128;
+  z-index: 1;
+  box-shadow: 0 3px #101014;
+}
+.key.chosen {
+  background: #f5b0a9;
+}
+.key.black.chosen {
+  background: #b43b39;
+}
+.key.playing,
+.key:active,
+.beats button.playing {
+  background: var(--coral);
+  transform: translateY(3px);
+  box-shadow: none;
+}
+.key:focus-visible {
+  z-index: 2;
+}
+.beats {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+}
+.beats button {
+  background: var(--bg);
+  color: var(--ink);
+  padding: 14px 0;
+  border: 1px solid var(--line);
+  font: 17px var(--pixel);
+}
+.hero-visual .strip:last-child {
+  margin-bottom: 25px;
+}
+.article pre {
+  white-space: pre;
+  overflow-x: auto;
+}
+#map svg {
+  max-height: 290px;
+}
+@media (max-width: 740px) {
+  .hero-visual .cells span {
+    font-size: 15px;
+  }
+  .cells {
+    gap: 3px;
+  }
+  .key {
+    font-size: 13px;
+  }
+}

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Caching | System Design</title>
+    <script src="../ai-stack/appearance.js"></script>
+    <link rel="stylesheet" href="../ai-stack/guide.css" />
+    <link rel="stylesheet" href="./design.css" />
+    <script defer src="./labs.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← Archives</a>
+          <a class="brand" href="index.html">System Design</a>
+          <div class="display-options">
+            <button type="button" data-option="crt" aria-pressed="false">
+              CRT
+            </button>
+            <button
+              type="button"
+              data-option="dark"
+              aria-label="Dark mode"
+              aria-pressed="false"
+            >
+              ☾
+            </button>
+          </div>
+          <div class="navlinks">
+            <a href="traffic.html">Traffic</a><a href="routing.html">Routing</a
+            ><a href="cache.html" class="active" aria-current="page">Caching</a
+            ><a href="storage.html">Storage</a><a href="queues.html">Queues</a
+            ><a href="retries.html">Retries</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap" data-lab="cache">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Chapter 03 / Caching</span>
+          <h1>How fresh is <em>fresh?</em></h1>
+          <p class="lede">
+            Walk through a cache hit, a stale result and an expired entry using
+            a simulated clock.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Read from a cache</span>
+          <div class="progress-stack">
+            <a
+              class=""
+              href="traffic.html"
+              title="Traffic"
+              aria-label="Traffic"
+            ></a
+            ><a
+              class=""
+              href="routing.html"
+              title="Routing"
+              aria-label="Routing"
+            ></a
+            ><a
+              class="current"
+              href="cache.html"
+              title="Caching"
+              aria-label="Caching"
+            ></a
+            ><a
+              class=""
+              href="storage.html"
+              title="Storage"
+              aria-label="Storage"
+            ></a
+            ><a
+              class=""
+              href="queues.html"
+              title="Queues"
+              aria-label="Queues"
+            ></a
+            ><a
+              class=""
+              href="retries.html"
+              title="Retries"
+              aria-label="Retries"
+            ></a>
+          </div>
+          <a class="jump" href="#lab">Try the experiment ↓</a>
+        </div>
+      </section>
+      <div class="article-layout">
+        <aside class="toc">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#principle">Cache the popular read</a
+          ><a href="#lab">Make the count stale</a
+          ><a href="#result">Decide what can be stale</a
+          ><a href="#practice">Choose a failure policy</a
+          ><a class="back" href="index.html#chapters">All six chapters</a>
+        </aside>
+        <article class="article">
+          <section id="principle">
+            <h2>Cache the popular read</h2>
+            <p>
+              The event page says 12 seats remain. A fan buys one, yet a friend
+              still sees 12. The two people are reading different copies of the
+              same count.
+            </p>
+            <p>
+              Use the event ID as part of the cache key. On a miss, the API
+              reads the primary database and stores the count with a time to
+              live (TTL). A hit avoids that database read until the entry
+              expires. The example uses a fixed 30-second TTL. Reading the entry
+              does not extend it.
+            </p>
+            <pre><code>key = "event:42:available"
+count = cache.get(key)
+if count is missing:
+    count = inventory.count(42)
+    cache.set(key, count, ttl=30)
+return count</code></pre>
+          </section>
+          <section id="lab">
+            <h2>Make the count stale</h2>
+            <p>
+              Read the count, sell one seat, then read again. Advance the clock
+              by 30 seconds and repeat the read. Try invalidating the entry
+              immediately after a sale instead.
+            </p>
+            <div class="figure">
+              <div class="diagram-top">
+                <span>EXPERIMENT / 03</span><span>CACHING</span>
+              </div>
+              <div class="settings"></div>
+              <div id="map"></div>
+              <div class="controls">
+                <button type="button" data-action="0" class="">
+                  Read count</button
+                ><button type="button" data-action="1" class="secondary">
+                  Sell one</button
+                ><button type="button" data-action="2" class="secondary">
+                  +30 seconds</button
+                ><button type="button" data-action="3" class="secondary">
+                  Invalidate</button
+                ><button type="button" data-action="4" class="secondary">
+                  Reset
+                </button>
+              </div>
+              <div class="explain" id="note" aria-live="polite"></div>
+            </div>
+          </section>
+          <section id="result">
+            <h2>Decide what can be stale</h2>
+            <p>
+              A slightly old count can be acceptable on the browse page. A
+              reservation still needs a conditional write to the authoritative
+              store. Even a completely fresh count could change between the time
+              it is displayed and the next click.
+            </p>
+            <p>
+              If 4,000 reads arrive each second and 95% hit the cache, about 200
+              reads per second reach the database in steady state. When a
+              popular key expires, many callers may miss together. Let one
+              caller refresh that key while the others wait briefly or use a
+              permitted stale value.
+            </p>
+          </section>
+          <section id="practice">
+            <h2>Choose a failure policy</h2>
+            <p>
+              If the cache goes offline, sending all 4,000 reads straight to a
+              database sized for 200 can take booking down with it. Limit
+              fallback traffic and temporarily hide the count. Keep the
+              reservation path available.
+            </p>
+          </section>
+          <nav class="article-nav">
+            <a href="routing.html"
+              ><span class="label">Previous</span><b>Routing</b></a
+            ><a href="storage.html"
+              ><span class="label">Next chapter</span><b>Storage</b></a
+            >
+          </nav>
+        </article>
+      </div>
+    </main>
+    <footer class="wrap">
+      <div class="footer">
+        <a href="index.html">System Design / Concert ticketing</a
+        ><a href="index.html#chapters">All six chapters ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hashing | DSA</title>
+    <script src="../ai-stack/appearance.js"></script>
+    <link rel="stylesheet" href="../ai-stack/guide.css" />
+    <link rel="stylesheet" href="../system-design/design.css" />
+    <link rel="stylesheet" href="../study.css" />
+    <script defer src="./labs.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← Archives</a>
+          <a class="brand" href="index.html">DSA</a>
+          <div class="display-options">
+            <button type="button" data-option="crt" aria-pressed="false">
+              CRT
+            </button>
+            <button
+              type="button"
+              data-option="dark"
+              aria-label="Dark mode"
+              aria-pressed="false"
+            >
+              ☾
+            </button>
+          </div>
+          <div class="navlinks">
+            <a href="search.html">Search</a
+            ><a href="pairs.html" class="active" aria-current="page">Hashing</a
+            ><a href="stack.html">Stacks</a><a href="sort.html">Sorting</a
+            ><a href="graph.html">Graphs</a><a href="dp.html">DP</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap" data-lab="pairs">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Chapter 02 / Hashing</span>
+          <h1>Remember what you <em>need.</em></h1>
+          <p class="lede">
+            Find two prices that add up to a budget without checking every pair.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Two sum</span>
+          <div class="progress-stack">
+            <a
+              class=""
+              href="search.html"
+              title="Search"
+              aria-label="Search"
+            ></a
+            ><a
+              class="current"
+              href="pairs.html"
+              title="Hashing"
+              aria-label="Hashing"
+            ></a
+            ><a
+              class=""
+              href="stack.html"
+              title="Stacks"
+              aria-label="Stacks"
+            ></a
+            ><a
+              class=""
+              href="sort.html"
+              title="Sorting"
+              aria-label="Sorting"
+            ></a
+            ><a
+              class=""
+              href="graph.html"
+              title="Graphs"
+              aria-label="Graphs"
+            ></a
+            ><a class="" href="dp.html" title="DP" aria-label="DP"></a>
+          </div>
+          <a class="jump" href="#lab">Try the experiment ↓</a>
+        </div>
+      </section>
+      <div class="article-layout">
+        <aside class="toc">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#principle">Look back once</a><a href="#lab">Pack a basket</a
+          ><a href="#result">What did memory buy?</a
+          ><a href="#practice">Change the question</a
+          ><a class="back" href="index.html#chapters">All six chapters</a>
+        </aside>
+        <article class="article">
+          <section id="principle">
+            <h2>Look back once</h2>
+            <p>
+              You have 12 credits. A snack costs 5. The question to ask is
+              whether you have already seen a snack costing 7. A dictionary can
+              answer that question using a price as its key.
+            </p>
+            <p>
+              Store each seen price and its index. Check for the complement
+              before inserting the current price. That order matters when one
+              item costs exactly half the budget.
+            </p>
+            <pre><code>seen = {}
+for i, price in enumerate(prices):
+    other = budget - price
+    if other in seen: return seen[other], i
+    seen[price] = i
+return None</code></pre>
+          </section>
+          <section id="lab">
+            <h2>Pack a basket</h2>
+            <p>
+              Scan one price at a time. Before each step, work out the missing
+              amount. Switch to a budget of 6 to see why two separate items
+              priced at 3 are needed.
+            </p>
+            <div class="figure">
+              <div class="diagram-top">
+                <span>EXPERIMENT / 02</span><span>HASHING</span>
+              </div>
+              <div class="settings">
+                <label
+                  >Budget<output for="budget"></output
+                  ><input id="budget" type="range" min="4" max="17" value="12"
+                /></label>
+              </div>
+              <div id="map"></div>
+              <div class="controls">
+                <button type="button" data-action="0" class="">
+                  Scan price</button
+                ><button type="button" data-action="1" class="secondary">
+                  Reset
+                </button>
+              </div>
+              <div class="explain" id="note" aria-live="polite"></div>
+            </div>
+          </section>
+          <section id="result">
+            <h2>What did memory buy?</h2>
+            <p>
+              For a budget of 12 and prices [3, 5, 3, 7, 9], the 7 finds the
+              earlier 5. The second 3 replaces the first index in the
+              dictionary. That is fine when any valid pair is acceptable.
+            </p>
+            <p>
+              With expected constant-time dictionary operations, one scan takes
+              expected O(n) time and up to O(n) extra space. A hash collision
+              can slow a lookup. A map still compares keys to distinguish
+              different prices.
+            </p>
+          </section>
+          <section id="practice">
+            <h2>Change the question</h2>
+            <p>
+              If the goal is to count every pair, a single index loses
+              information. Store a frequency per price. For each new item, add
+              the number of earlier complements to the answer, then increase the
+              current price’s count.
+            </p>
+          </section>
+          <nav class="article-nav">
+            <a href="search.html"
+              ><span class="label">Previous</span><b>Search</b></a
+            ><a href="stack.html"
+              ><span class="label">Next chapter</span><b>Stacks</b></a
+            >
+          </nav>
+        </article>
+      </div>
+    </main>
+    <footer class="wrap">
+      <div class="footer">
+        <a href="index.html">DSA / Algorithm lab</a
+        ><a href="index.html#chapters">All six chapters ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sorting | DSA</title>
+    <script src="../ai-stack/appearance.js"></script>
+    <link rel="stylesheet" href="../ai-stack/guide.css" />
+    <link rel="stylesheet" href="../system-design/design.css" />
+    <link rel="stylesheet" href="../study.css" />
+    <script defer src="./labs.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← Archives</a>
+          <a class="brand" href="index.html">DSA</a>
+          <div class="display-options">
+            <button type="button" data-option="crt" aria-pressed="false">
+              CRT
+            </button>
+            <button
+              type="button"
+              data-option="dark"
+              aria-label="Dark mode"
+              aria-pressed="false"
+            >
+              ☾
+            </button>
+          </div>
+          <div class="navlinks">
+            <a href="search.html">Search</a><a href="pairs.html">Hashing</a
+            ><a href="stack.html">Stacks</a
+            ><a href="sort.html" class="active" aria-current="page">Sorting</a
+            ><a href="graph.html">Graphs</a><a href="dp.html">DP</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap" data-lab="sort">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Chapter 04 / Sorting</span>
+          <h1>Make room for one <em>card.</em></h1>
+          <p class="lede">
+            Slide cards into a sorted hand and count how much movement the
+            original order forces.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Insertion sort</span>
+          <div class="progress-stack">
+            <a
+              class=""
+              href="search.html"
+              title="Search"
+              aria-label="Search"
+            ></a
+            ><a
+              class=""
+              href="pairs.html"
+              title="Hashing"
+              aria-label="Hashing"
+            ></a
+            ><a
+              class=""
+              href="stack.html"
+              title="Stacks"
+              aria-label="Stacks"
+            ></a
+            ><a
+              class="current"
+              href="sort.html"
+              title="Sorting"
+              aria-label="Sorting"
+            ></a
+            ><a
+              class=""
+              href="graph.html"
+              title="Graphs"
+              aria-label="Graphs"
+            ></a
+            ><a class="" href="dp.html" title="DP" aria-label="DP"></a>
+          </div>
+          <a class="jump" href="#lab">Try the experiment ↓</a>
+        </div>
+      </section>
+      <div class="article-layout">
+        <aside class="toc">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#principle">Grow a sorted prefix</a
+          ><a href="#lab">Deal the next card</a
+          ><a href="#result">When order helps</a
+          ><a href="#practice">Find the hidden cost</a
+          ><a class="back" href="index.html#chapters">All six chapters</a>
+        </aside>
+        <article class="article">
+          <section id="principle">
+            <h2>Grow a sorted prefix</h2>
+            <p>
+              Deal yourself one card. It is already sorted. Pick up the next
+              card and slide larger cards to the right until the new card fits.
+              Repeat until the deck is empty.
+            </p>
+            <p>
+              At the beginning of pass i, positions before i are sorted. Save
+              the next value in a temporary variable. The shifts create a gap
+              where that value belongs.
+            </p>
+            <pre><code>for i in range(1, len(a)):
+    key, j = a[i], i
+    while j > 0 and a[j-1] > key:
+        a[j] = a[j-1]
+        j -= 1
+    a[j] = key</code></pre>
+          </section>
+          <section id="lab">
+            <h2>Deal the next card</h2>
+            <p>
+              Each step completes one insertion. Compare the shift counter for
+              the same six cards in mixed, sorted and reverse order.
+            </p>
+            <div class="figure">
+              <div class="diagram-top">
+                <span>EXPERIMENT / 04</span><span>SORTING</span>
+              </div>
+              <div class="settings">
+                <label
+                  >Order<select id="choice">
+                    <option>Mixed</option>
+                    <option>Sorted</option>
+                    <option>Reversed</option>
+                  </select></label
+                >
+              </div>
+              <div id="map"></div>
+              <div class="controls">
+                <button type="button" data-action="0" class="">
+                  Insert card</button
+                ><button type="button" data-action="1" class="secondary">
+                  Reset
+                </button>
+              </div>
+              <div class="explain" id="note" aria-live="polite"></div>
+            </div>
+          </section>
+          <section id="result">
+            <h2>When order helps</h2>
+            <p>
+              Sorted cards require no shifts and only one failed comparison per
+              pass. Reverse order needs 1 + 2 + 3 + 4 + 5 = 15 shifts.
+              Generalizing gives n(n − 1)/2, so the worst case is O(n²) while
+              the best case is O(n).
+            </p>
+            <p>
+              The in-place algorithm uses O(1) extra space. Only shifting
+              strictly larger elements keeps equal cards in their original
+              relative order. That property is called stability.
+            </p>
+          </section>
+          <section id="practice">
+            <h2>Find the hidden cost</h2>
+            <p>
+              Binary search can locate the insertion position faster, but the
+              elements still have to move. A faster search alone cannot
+              eliminate the quadratic worst-case movement in a contiguous array.
+            </p>
+          </section>
+          <nav class="article-nav">
+            <a href="stack.html"
+              ><span class="label">Previous</span><b>Stacks</b></a
+            ><a href="graph.html"
+              ><span class="label">Next chapter</span><b>Graphs</b></a
+            >
+          </nav>
+        </article>
+      </div>
+    </main>
+    <footer class="wrap">
+      <div class="footer">
+        <a href="index.html">DSA / Algorithm lab</a
+        ><a href="index.html#chapters">All six chapters ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Intervals | Music Theory</title>
+    <script src="../ai-stack/appearance.js"></script>
+    <link rel="stylesheet" href="../ai-stack/guide.css" />
+    <link rel="stylesheet" href="../system-design/design.css" />
+    <link rel="stylesheet" href="../study.css" />
+    <script defer src="./labs.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← Archives</a>
+          <a class="brand" href="index.html">Music Theory</a>
+          <div class="display-options">
+            <button type="button" data-option="crt" aria-pressed="false">
+              CRT
+            </button>
+            <button
+              type="button"
+              data-option="dark"
+              aria-label="Dark mode"
+              aria-pressed="false"
+            >
+              ☾
+            </button>
+          </div>
+          <div class="navlinks">
+            <a href="pitch.html">Pitch</a
+            ><a href="intervals.html" class="active" aria-current="page"
+              >Intervals</a
+            ><a href="scales.html">Scales</a><a href="chords.html">Chords</a
+            ><a href="inversions.html">Voicing</a
+            ><a href="rhythm.html">Rhythm</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap" data-lab="intervals">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Chapter 02 / Intervals</span>
+          <h1>How far <em>apart?</em></h1>
+          <p class="lede">
+            Compare the sound of two notes played in succession with the same
+            notes played together.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Pitch distance</span>
+          <div class="progress-stack">
+            <a class="" href="pitch.html" title="Pitch" aria-label="Pitch"></a
+            ><a
+              class="current"
+              href="intervals.html"
+              title="Intervals"
+              aria-label="Intervals"
+            ></a
+            ><a
+              class=""
+              href="scales.html"
+              title="Scales"
+              aria-label="Scales"
+            ></a
+            ><a
+              class=""
+              href="chords.html"
+              title="Chords"
+              aria-label="Chords"
+            ></a
+            ><a
+              class=""
+              href="inversions.html"
+              title="Voicing"
+              aria-label="Voicing"
+            ></a
+            ><a
+              class=""
+              href="rhythm.html"
+              title="Rhythm"
+              aria-label="Rhythm"
+            ></a>
+          </div>
+          <a class="jump" href="#lab">Try the experiment ↓</a>
+        </div>
+      </section>
+      <div class="article-layout">
+        <aside class="toc">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#principle">Count letters and steps</a
+          ><a href="#lab">Move the upper note</a
+          ><a href="#result">Two ways to hear distance</a
+          ><a href="#practice">Find the missing step</a
+          ><a class="back" href="index.html#chapters">All six chapters</a>
+        </aside>
+        <article class="article">
+          <section id="principle">
+            <h2>Count letters and steps</h2>
+            <p>
+              The distance between two pitches is an interval. Starting on C,
+              count the steps to E by crossing C♯, D, D♯ and E. Four semitones
+              take you from C to E.
+            </p>
+            <p>
+              C, D, E covers three letter names, so C to E is a third. C to E♭
+              is also a third. Four semitones give the major third and three
+              give the minor third. The letter names matter when spelling an
+              interval.
+            </p>
+            <pre><code>C → E♭   3 semitones   minor third
+C → E    4 semitones   major third
+C → G    7 semitones   perfect fifth</code></pre>
+          </section>
+          <section id="lab">
+            <h2>Move the upper note</h2>
+            <p>
+              Select a major third and play the pair in order. Repeat with a
+              minor third. Then play each pair together and listen for the
+              change while C stays fixed.
+            </p>
+            <div class="figure">
+              <div class="diagram-top">
+                <span>EXPERIMENT / 02</span><span>INTERVALS</span>
+              </div>
+              <div class="settings">
+                <label
+                  >Interval<select id="choice">
+                    <option>Minor second</option>
+                    <option>Major second</option>
+                    <option>Minor third</option>
+                    <option>Major third</option>
+                    <option>Perfect fourth</option>
+                    <option>Perfect fifth</option>
+                    <option>Octave</option>
+                  </select></label
+                >
+              </div>
+              <div id="map"></div>
+              <div class="controls">
+                <button type="button" data-action="0" class="">In order</button
+                ><button type="button" data-action="1" class="secondary">
+                  Together</button
+                ><button type="button" data-action="2" class="secondary">
+                  Reset
+                </button>
+              </div>
+              <div class="explain" id="note" aria-live="polite"></div>
+            </div>
+          </section>
+          <section id="result">
+            <h2>Two ways to hear distance</h2>
+            <p>
+              Playing notes one after another creates a melodic interval.
+              Sounding them together creates a harmonic interval. The distance
+              is identical, but one draws attention to movement and the other to
+              the blend.
+            </p>
+            <p>
+              A perfect fifth spans seven semitones. Its frequency ratio in
+              equal temperament is close to 3 to 2. Try the octave afterward and
+              listen to how the two pitches seem to merge.
+            </p>
+          </section>
+          <section id="practice">
+            <h2>Find the missing step</h2>
+            <p>
+              Hold a C in your voice. Compare the perfect fourth and perfect
+              fifth. The upper notes F and G are a whole step apart. Can you
+              sing that step before playing the second example?
+            </p>
+          </section>
+          <nav class="article-nav">
+            <a href="pitch.html"
+              ><span class="label">Previous</span><b>Pitch</b></a
+            ><a href="scales.html"
+              ><span class="label">Next chapter</span><b>Scales</b></a
+            >
+          </nav>
+        </article>
+      </div>
+    </main>
+    <footer class="wrap">
+      <div class="footer">
+        <a href="index.html">Music Theory / Listening practice</a
+        ><a href="index.html#chapters">All six chapters ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

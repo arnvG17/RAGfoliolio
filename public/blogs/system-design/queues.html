@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Queues | System Design</title>
+    <script src="../ai-stack/appearance.js"></script>
+    <link rel="stylesheet" href="../ai-stack/guide.css" />
+    <link rel="stylesheet" href="./design.css" />
+    <script defer src="./labs.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← Archives</a>
+          <a class="brand" href="index.html">System Design</a>
+          <div class="display-options">
+            <button type="button" data-option="crt" aria-pressed="false">
+              CRT
+            </button>
+            <button
+              type="button"
+              data-option="dark"
+              aria-label="Dark mode"
+              aria-pressed="false"
+            >
+              ☾
+            </button>
+          </div>
+          <div class="navlinks">
+            <a href="traffic.html">Traffic</a><a href="routing.html">Routing</a
+            ><a href="cache.html">Caching</a><a href="storage.html">Storage</a
+            ><a href="queues.html" class="active" aria-current="page">Queues</a
+            ><a href="retries.html">Retries</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap" data-lab="queues">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Chapter 05 / Queues</span>
+          <h1>Can the email <em>wait?</em></h1>
+          <p class="lede">
+            Separate a confirmed booking from ticket delivery and watch a queue
+            grow and drain.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Move work off the request</span>
+          <div class="progress-stack">
+            <a
+              class=""
+              href="traffic.html"
+              title="Traffic"
+              aria-label="Traffic"
+            ></a
+            ><a
+              class=""
+              href="routing.html"
+              title="Routing"
+              aria-label="Routing"
+            ></a
+            ><a
+              class=""
+              href="cache.html"
+              title="Caching"
+              aria-label="Caching"
+            ></a
+            ><a
+              class=""
+              href="storage.html"
+              title="Storage"
+              aria-label="Storage"
+            ></a
+            ><a
+              class="current"
+              href="queues.html"
+              title="Queues"
+              aria-label="Queues"
+            ></a
+            ><a
+              class=""
+              href="retries.html"
+              title="Retries"
+              aria-label="Retries"
+            ></a>
+          </div>
+          <a class="jump" href="#lab">Try the experiment ↓</a>
+        </div>
+      </section>
+      <div class="article-layout">
+        <aside class="toc">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#principle">Close the gap between two writes</a
+          ><a href="#lab">Run the delivery queue</a
+          ><a href="#result">Read the backlog</a
+          ><a href="#practice">Watch the oldest job</a
+          ><a class="back" href="index.html#chapters">All six chapters</a>
+        </aside>
+        <article class="article">
+          <section id="principle">
+            <h2>Close the gap between two writes</h2>
+            <p>
+              The booking has committed. The email provider takes eight seconds
+              to respond. Making a fan wait on that provider adds eight seconds
+              to the confirmation page and gives them a reason to press Buy
+              again.
+            </p>
+            <p>
+              Write the booking and an outbox record in the same database
+              transaction. A separate relay publishes pending events to a queue.
+              This prevents a crash between committing the booking and recording
+              the intent to send the ticket.
+            </p>
+            <pre><code>BEGIN
+  insert booking B17
+  insert outbox event E17 for booking B17
+COMMIT
+return booking B17</code></pre>
+          </section>
+          <section id="lab">
+            <h2>Run the delivery queue</h2>
+            <p>
+              One worker processes five jobs per second. Run a minute with more
+              arrivals than workers can handle. Add workers or pause arrivals,
+              then advance another minute. Jobs here are uniform and workers
+              never fail.
+            </p>
+            <div class="figure">
+              <div class="diagram-top">
+                <span>EXPERIMENT / 05</span><span>QUEUES</span>
+              </div>
+              <div class="settings">
+                <label
+                  >New jobs per second<output for="jobs"></output
+                  ><input
+                    id="jobs"
+                    type="range"
+                    min="0"
+                    max="50"
+                    value="25"
+                    step="1" /></label
+                ><label
+                  >Workers<output for="workers"></output
+                  ><input
+                    id="workers"
+                    type="range"
+                    min="1"
+                    max="12"
+                    value="3"
+                    step="1"
+                /></label>
+              </div>
+              <div id="map"></div>
+              <div class="controls">
+                <button type="button" data-action="0" class="">
+                  +10 seconds</button
+                ><button type="button" data-action="1" class="secondary">
+                  +1 minute</button
+                ><button type="button" data-action="2" class="secondary">
+                  Pause arrivals</button
+                ><button type="button" data-action="3" class="secondary">
+                  Reset
+                </button>
+              </div>
+              <div class="explain" id="note" aria-live="polite"></div>
+            </div>
+          </section>
+          <section id="result">
+            <h2>Read the backlog</h2>
+            <p>
+              At 25 arrivals per second and three workers, the backlog grows by
+              ten jobs each second. After one minute, 600 jobs are waiting.
+              Seven workers process 35 jobs per second. With arrivals unchanged,
+              it takes another minute to clear those 600 jobs.
+            </p>
+            <p>
+              The relay could publish an event and crash before marking it sent.
+              A worker may also send email and fail before acknowledging the
+              message. Pass a stable event ID to a provider that supports
+              deduplication. A local sent flag alone cannot close the crash
+              window around an external call.
+            </p>
+          </section>
+          <section id="practice">
+            <h2>Watch the oldest job</h2>
+            <p>
+              Track queue depth and the age of the oldest pending event. A small
+              queue can still hide one ticket stuck behind repeated failures.
+              Cap retries, isolate failed jobs for inspection and let the buyer
+              retrieve a confirmed ticket directly from their account.
+            </p>
+          </section>
+          <nav class="article-nav">
+            <a href="storage.html"
+              ><span class="label">Previous</span><b>Storage</b></a
+            ><a href="retries.html"
+              ><span class="label">Next chapter</span><b>Retries</b></a
+            >
+          </nav>
+        </article>
+      </div>
+    </main>
+    <footer class="wrap">
+      <div class="footer">
+        <a href="index.html">System Design / Concert ticketing</a
+        ><a href="index.html#chapters">All six chapters ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

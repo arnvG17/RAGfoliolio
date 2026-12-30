@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scales | Music Theory</title>
+    <script src="../ai-stack/appearance.js"></script>
+    <link rel="stylesheet" href="../ai-stack/guide.css" />
+    <link rel="stylesheet" href="../system-design/design.css" />
+    <link rel="stylesheet" href="../study.css" />
+    <script defer src="./labs.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← Archives</a>
+          <a class="brand" href="index.html">Music Theory</a>
+          <div class="display-options">
+            <button type="button" data-option="crt" aria-pressed="false">
+              CRT
+            </button>
+            <button
+              type="button"
+              data-option="dark"
+              aria-label="Dark mode"
+              aria-pressed="false"
+            >
+              ☾
+            </button>
+          </div>
+          <div class="navlinks">
+            <a href="pitch.html">Pitch</a><a href="intervals.html">Intervals</a
+            ><a href="scales.html" class="active" aria-current="page">Scales</a
+            ><a href="chords.html">Chords</a
+            ><a href="inversions.html">Voicing</a
+            ><a href="rhythm.html">Rhythm</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap" data-lab="scales">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Chapter 03 / Scales</span>
+          <h1>Where is <em>home?</em></h1>
+          <p class="lede">
+            Build a scale from steps, then compare two scales that share a
+            starting note.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Major and minor</span>
+          <div class="progress-stack">
+            <a class="" href="pitch.html" title="Pitch" aria-label="Pitch"></a
+            ><a
+              class=""
+              href="intervals.html"
+              title="Intervals"
+              aria-label="Intervals"
+            ></a
+            ><a
+              class="current"
+              href="scales.html"
+              title="Scales"
+              aria-label="Scales"
+            ></a
+            ><a
+              class=""
+              href="chords.html"
+              title="Chords"
+              aria-label="Chords"
+            ></a
+            ><a
+              class=""
+              href="inversions.html"
+              title="Voicing"
+              aria-label="Voicing"
+            ></a
+            ><a
+              class=""
+              href="rhythm.html"
+              title="Rhythm"
+              aria-label="Rhythm"
+            ></a>
+          </div>
+          <a class="jump" href="#lab">Try the experiment ↓</a>
+        </div>
+      </section>
+      <div class="article-layout">
+        <aside class="toc">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#principle">Read the gaps</a
+          ><a href="#lab">Build one degree at a time</a
+          ><a href="#result">Same tonic, different colors</a
+          ><a href="#practice">Try the last step</a
+          ><a class="back" href="index.html#chapters">All six chapters</a>
+        </aside>
+        <article class="article">
+          <section id="principle">
+            <h2>Read the gaps</h2>
+            <p>
+              A scale gives you an ordered collection of pitches. The tonic is
+              the pitch that feels like home in a key. Starting from C, the
+              white keys up to the next C give the C major scale.
+            </p>
+            <p>
+              A whole step spans two semitones. A half step spans one. Follow
+              the major pattern from any starting pitch to build a major scale.
+              Here the keyboard stays on C so you can compare which notes
+              change.
+            </p>
+            <pre><code>Major           W W H W W W H
+Natural minor   W H W W H W W
+W = 2 semitones     H = 1 semitone</code></pre>
+          </section>
+          <section id="lab">
+            <h2>Build one degree at a time</h2>
+            <p>
+              Choose a scale. Advance through its notes and listen for the small
+              steps. Switch scales and compare the third, sixth and seventh
+              degrees.
+            </p>
+            <div class="figure">
+              <div class="diagram-top">
+                <span>EXPERIMENT / 03</span><span>SCALES</span>
+              </div>
+              <div class="settings">
+                <label
+                  >Scale<select id="choice">
+                    <option>C major</option>
+                    <option>C natural minor</option>
+                  </select></label
+                >
+              </div>
+              <div id="map"></div>
+              <div class="controls">
+                <button type="button" data-action="0" class="">Next note</button
+                ><button type="button" data-action="1" class="secondary">
+                  Play scale</button
+                ><button type="button" data-action="2" class="secondary">
+                  Reset
+                </button>
+              </div>
+              <div class="explain" id="note" aria-live="polite"></div>
+            </div>
+          </section>
+          <section id="result">
+            <h2>Same tonic, different colors</h2>
+            <p>
+              C major contains E, A and B where C natural minor has E♭, A♭ and
+              B♭. Both include C, D, F and G. They are parallel scales because
+              the tonic stays the same.
+            </p>
+            <p>
+              A natural minor uses the same notes as C major with A as its
+              tonic. These are relative keys. Which pitch sounds settled depends
+              on musical context as well as the set of notes.
+            </p>
+          </section>
+          <section id="practice">
+            <h2>Try the last step</h2>
+            <p>
+              Compare the final jump to C in each pattern. B rises by a half
+              step. B♭ rises by a whole step. Sing the last C before you play it
+              and notice how strongly you expect it.
+            </p>
+          </section>
+          <nav class="article-nav">
+            <a href="intervals.html"
+              ><span class="label">Previous</span><b>Intervals</b></a
+            ><a href="chords.html"
+              ><span class="label">Next chapter</span><b>Chords</b></a
+            >
+          </nav>
+        </article>
+      </div>
+    </main>
+    <footer class="wrap">
+      <div class="footer">
+        <a href="index.html">Music Theory / Listening practice</a
+        ><a href="index.html#chapters">All six chapters ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

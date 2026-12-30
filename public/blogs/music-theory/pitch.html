@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pitch | Music Theory</title>
+    <script src="../ai-stack/appearance.js"></script>
+    <link rel="stylesheet" href="../ai-stack/guide.css" />
+    <link rel="stylesheet" href="../system-design/design.css" />
+    <link rel="stylesheet" href="../study.css" />
+    <script defer src="./labs.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← Archives</a>
+          <a class="brand" href="index.html">Music Theory</a>
+          <div class="display-options">
+            <button type="button" data-option="crt" aria-pressed="false">
+              CRT
+            </button>
+            <button
+              type="button"
+              data-option="dark"
+              aria-label="Dark mode"
+              aria-pressed="false"
+            >
+              ☾
+            </button>
+          </div>
+          <div class="navlinks">
+            <a href="pitch.html" class="active" aria-current="page">Pitch</a
+            ><a href="intervals.html">Intervals</a
+            ><a href="scales.html">Scales</a><a href="chords.html">Chords</a
+            ><a href="inversions.html">Voicing</a
+            ><a href="rhythm.html">Rhythm</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap" data-lab="pitch">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Chapter 01 / Pitch</span>
+          <h1>What makes a note <em>higher?</em></h1>
+          <p class="lede">
+            Move a pitch up a semitone or an octave and compare the vibration
+            rates.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Sound and frequency</span>
+          <div class="progress-stack">
+            <a
+              class="current"
+              href="pitch.html"
+              title="Pitch"
+              aria-label="Pitch"
+            ></a
+            ><a
+              class=""
+              href="intervals.html"
+              title="Intervals"
+              aria-label="Intervals"
+            ></a
+            ><a
+              class=""
+              href="scales.html"
+              title="Scales"
+              aria-label="Scales"
+            ></a
+            ><a
+              class=""
+              href="chords.html"
+              title="Chords"
+              aria-label="Chords"
+            ></a
+            ><a
+              class=""
+              href="inversions.html"
+              title="Voicing"
+              aria-label="Voicing"
+            ></a
+            ><a
+              class=""
+              href="rhythm.html"
+              title="Rhythm"
+              aria-label="Rhythm"
+            ></a>
+          </div>
+          <a class="jump" href="#lab">Try the experiment ↓</a>
+        </div>
+      </section>
+      <div class="article-layout">
+        <aside class="toc">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#principle">Measure distance by ratio</a
+          ><a href="#lab">Compare two pitches</a
+          ><a href="#result">Name the keys</a
+          ><a href="#practice">Listen without looking</a
+          ><a class="back" href="index.html#chapters">All six chapters</a>
+        </aside>
+        <article class="article">
+          <section id="principle">
+            <h2>Measure distance by ratio</h2>
+            <p>
+              Pluck a string and it vibrates. A repeating motion of 440 cycles
+              per second has a frequency of 440 hertz. With A4 tuned to 440 Hz,
+              doubling that frequency gives A5. Try humming the higher A and
+              notice how closely the notes seem related.
+            </p>
+            <p>
+              In twelve-tone equal temperament, an octave has twelve equal steps
+              called semitones. Equal here means multiplying by the same ratio
+              each time. Adding the same number of hertz would make each step
+              feel smaller as you climbed.
+            </p>
+            <pre><code>A4 = 440 Hz
+A5 = 880 Hz
+frequency = 440 × 2^(semitones / 12)</code></pre>
+          </section>
+          <section id="lab">
+            <h2>Compare two pitches</h2>
+            <p>
+              Play the reference, move the slider, then play the comparison. At
+              +12, the wave fits twice as many cycles into the same time. The
+              drawing shows a simple sine wave.
+            </p>
+            <div class="figure">
+              <div class="diagram-top">
+                <span>EXPERIMENT / 01</span><span>PITCH</span>
+              </div>
+              <div class="settings">
+                <label
+                  >Semitones from A4<output for="offset"></output
+                  ><input id="offset" type="range" min="-12" max="12" value="7"
+                /></label>
+              </div>
+              <div id="map"></div>
+              <div class="controls">
+                <button type="button" data-action="0" class="">
+                  Reference A4</button
+                ><button type="button" data-action="1" class="secondary">
+                  Compare</button
+                ><button type="button" data-action="2" class="secondary">
+                  Reset
+                </button>
+              </div>
+              <div class="explain" id="note" aria-live="polite"></div>
+            </div>
+          </section>
+          <section id="result">
+            <h2>Name the keys</h2>
+            <p>
+              On a piano, move to the closest key on the right, black or white,
+              to go up one semitone. E to F and B to C have no black key between
+              them. C♯ and D♭ share a key in this tuning.
+            </p>
+            <p>
+              The octave number changes at C. Starting on A4, three semitones
+              take you to C5. Twelve bring you to A5. A tone can sound brighter
+              without changing pitch because its mixture of overtones can
+              change.
+            </p>
+          </section>
+          <section id="practice">
+            <h2>Listen without looking</h2>
+            <p>
+              Set the comparison to −12. Play it and the reference with your
+              eyes closed. Sing whichever one sits comfortably in your range.
+              The frequencies differ by a factor of two even if both sound like
+              an A.
+            </p>
+          </section>
+          <nav class="article-nav">
+            <a href="index.html"
+              ><span class="label">Previous</span><b>Overview</b></a
+            ><a href="intervals.html"
+              ><span class="label">Next chapter</span><b>Intervals</b></a
+            >
+          </nav>
+        </article>
+      </div>
+    </main>
+    <footer class="wrap">
+      <div class="footer">
+        <a href="index.html">Music Theory / Listening practice</a
+        ><a href="index.html#chapters">All six chapters ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

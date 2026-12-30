@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Traffic | System Design</title>
+    <script src="../ai-stack/appearance.js"></script>
+    <link rel="stylesheet" href="../ai-stack/guide.css" />
+    <link rel="stylesheet" href="./design.css" />
+    <script defer src="./labs.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← Archives</a>
+          <a class="brand" href="index.html">System Design</a>
+          <div class="display-options">
+            <button type="button" data-option="crt" aria-pressed="false">
+              CRT
+            </button>
+            <button
+              type="button"
+              data-option="dark"
+              aria-label="Dark mode"
+              aria-pressed="false"
+            >
+              ☾
+            </button>
+          </div>
+          <div class="navlinks">
+            <a href="traffic.html" class="active" aria-current="page">Traffic</a
+            ><a href="routing.html">Routing</a><a href="cache.html">Caching</a
+            ><a href="storage.html">Storage</a><a href="queues.html">Queues</a
+            ><a href="retries.html">Retries</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap" data-lab="traffic">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Chapter 01 / Traffic</span>
+          <h1>How big is the <em>rush?</em></h1>
+          <p class="lede">
+            Turn a crowd of fans into requests per second and concurrent work.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Estimate the peak</span>
+          <div class="progress-stack">
+            <a
+              class="current"
+              href="traffic.html"
+              title="Traffic"
+              aria-label="Traffic"
+            ></a
+            ><a
+              class=""
+              href="routing.html"
+              title="Routing"
+              aria-label="Routing"
+            ></a
+            ><a
+              class=""
+              href="cache.html"
+              title="Caching"
+              aria-label="Caching"
+            ></a
+            ><a
+              class=""
+              href="storage.html"
+              title="Storage"
+              aria-label="Storage"
+            ></a
+            ><a
+              class=""
+              href="queues.html"
+              title="Queues"
+              aria-label="Queues"
+            ></a
+            ><a
+              class=""
+              href="retries.html"
+              title="Retries"
+              aria-label="Retries"
+            ></a>
+          </div>
+          <a class="jump" href="#lab">Try the experiment ↓</a>
+        </div>
+      </section>
+      <div class="article-layout">
+        <aside class="toc">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#principle">Count the work</a
+          ><a href="#lab">Size the opening minute</a
+          ><a href="#result">Why the average lies</a
+          ><a href="#practice">Size the entrance</a
+          ><a class="back" href="index.html#chapters">All six chapters</a>
+        </aside>
+        <article class="article">
+          <section id="principle">
+            <h2>Count the work</h2>
+            <p>
+              A sale opens at noon. Sixty thousand fans arrive in the first
+              minute. Each loads the event, opens a seat map and refreshes it
+              twice. That is four reads per fan, even if nobody buys a ticket.
+            </p>
+            <p>
+              Draw a boundary around the service you are sizing. In this
+              example, images and scripts come from a content delivery network.
+              Count only the four reads that reach the application. Model
+              reservations separately because they compete for the same seats.
+            </p>
+            <pre><code>60,000 fans × 4 reads ÷ 60 s = 4,000 reads/s
+4,000 reads/s × 0.15 s = 600 requests in flight</code></pre>
+          </section>
+          <section id="lab">
+            <h2>Size the opening minute</h2>
+            <p>
+              Try shortening the arrival window to ten seconds. Then double the
+              response time. Which change raises the arrival rate, and which
+              only increases the number of requests the service must keep open?
+            </p>
+            <div class="figure">
+              <div class="diagram-top">
+                <span>EXPERIMENT / 01</span><span>TRAFFIC</span>
+              </div>
+              <div class="settings">
+                <label
+                  >Fans<output for="fans"></output
+                  ><input
+                    id="fans"
+                    type="range"
+                    min="1000"
+                    max="120000"
+                    value="60000"
+                    step="1000" /></label
+                ><label
+                  >Arrival window (seconds)<output for="windowSize"></output
+                  ><input
+                    id="windowSize"
+                    type="range"
+                    min="10"
+                    max="120"
+                    value="60"
+                    step="5" /></label
+                ><label
+                  >Mean time (ms)<output for="latency"></output
+                  ><input
+                    id="latency"
+                    type="range"
+                    min="50"
+                    max="500"
+                    value="150"
+                    step="10"
+                /></label>
+              </div>
+              <div id="map"></div>
+              <div class="controls">
+                <button type="button" data-action="0" class="">Reset</button>
+              </div>
+              <div class="explain" id="note" aria-live="polite"></div>
+            </div>
+          </section>
+          <section id="result">
+            <h2>Why the average lies</h2>
+            <p>
+              For a stable service, Little’s law relates average in-flight work
+              to throughput times average time in the system. The calculator
+              estimates the concurrency needed to keep up. If arrivals exceed
+              completions, the waiting line grows and a steady-state estimate
+              stops describing the backlog.
+            </p>
+            <p>
+              Suppose those same 240,000 reads were spread across a day. You
+              would plan for fewer than three reads per second. Even a
+              one-minute average can hide a burst in the first second. Record
+              short windows and track p95 latency, the time by which 95% of
+              requests finish.
+            </p>
+          </section>
+          <section id="practice">
+            <h2>Size the entrance</h2>
+            <p>
+              If demand exceeds capacity, a waiting room can issue a limited
+              number of admission tokens each second. Let fans see their place
+              without repeatedly hitting the booking database. Monitor how long
+              people wait alongside the response time of admitted requests.
+            </p>
+          </section>
+          <nav class="article-nav">
+            <a href="index.html"
+              ><span class="label">Previous</span><b>Overview</b></a
+            ><a href="routing.html"
+              ><span class="label">Next chapter</span><b>Routing</b></a
+            >
+          </nav>
+        </article>
+      </div>
+    </main>
+    <footer class="wrap">
+      <div class="footer">
+        <a href="index.html">System Design / Concert ticketing</a
+        ><a href="index.html#chapters">All six chapters ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DP | DSA</title>
+    <script src="../ai-stack/appearance.js"></script>
+    <link rel="stylesheet" href="../ai-stack/guide.css" />
+    <link rel="stylesheet" href="../system-design/design.css" />
+    <link rel="stylesheet" href="../study.css" />
+    <script defer src="./labs.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← Archives</a>
+          <a class="brand" href="index.html">DSA</a>
+          <div class="display-options">
+            <button type="button" data-option="crt" aria-pressed="false">
+              CRT
+            </button>
+            <button
+              type="button"
+              data-option="dark"
+              aria-label="Dark mode"
+              aria-pressed="false"
+            >
+              ☾
+            </button>
+          </div>
+          <div class="navlinks">
+            <a href="search.html">Search</a><a href="pairs.html">Hashing</a
+            ><a href="stack.html">Stacks</a><a href="sort.html">Sorting</a
+            ><a href="graph.html">Graphs</a
+            ><a href="dp.html" class="active" aria-current="page">DP</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap" data-lab="dp">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Chapter 06 / DP</span>
+          <h1>Count the ways <em>up.</em></h1>
+          <p class="lede">
+            Turn a branching staircase puzzle into a small table of reusable
+            answers.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Dynamic programming</span>
+          <div class="progress-stack">
+            <a
+              class=""
+              href="search.html"
+              title="Search"
+              aria-label="Search"
+            ></a
+            ><a
+              class=""
+              href="pairs.html"
+              title="Hashing"
+              aria-label="Hashing"
+            ></a
+            ><a
+              class=""
+              href="stack.html"
+              title="Stacks"
+              aria-label="Stacks"
+            ></a
+            ><a
+              class=""
+              href="sort.html"
+              title="Sorting"
+              aria-label="Sorting"
+            ></a
+            ><a
+              class=""
+              href="graph.html"
+              title="Graphs"
+              aria-label="Graphs"
+            ></a
+            ><a class="current" href="dp.html" title="DP" aria-label="DP"></a>
+          </div>
+          <a class="jump" href="#lab">Try the experiment ↓</a>
+        </div>
+      </section>
+      <div class="article-layout">
+        <aside class="toc">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#principle">Think about the last move</a
+          ><a href="#lab">Build the table</a
+          ><a href="#result">Why the table works</a
+          ><a href="#practice">Break a step</a
+          ><a class="back" href="index.html#chapters">All six chapters</a>
+        </aside>
+        <article class="article">
+          <section id="principle">
+            <h2>Think about the last move</h2>
+            <p>
+              You can climb one or two steps at a time. How many different
+              sequences land exactly on step six? Listing every route works for
+              a tiny staircase, but many routes share the same prefix.
+            </p>
+            <p>
+              Every route to step i comes from i − 1 or i − 2. These groups
+              cannot overlap because their last moves are different. Add their
+              counts. There is one way to stand at step zero without moving.
+            </p>
+            <pre><code>ways = [1] * (n + 1)
+for i in range(2, n + 1):
+    ways[i] = ways[i-1] + ways[i-2]
+return ways[n]</code></pre>
+          </section>
+          <section id="lab">
+            <h2>Build the table</h2>
+            <p>
+              Start with the two base cases. Fill one cell at a time. Change the
+              staircase height and see which two cells supply each new answer.
+            </p>
+            <div class="figure">
+              <div class="diagram-top">
+                <span>EXPERIMENT / 06</span><span>DP</span>
+              </div>
+              <div class="settings">
+                <label
+                  >Steps<output for="height"></output
+                  ><input id="height" type="range" min="2" max="10" value="6"
+                /></label>
+              </div>
+              <div id="map"></div>
+              <div class="controls">
+                <button type="button" data-action="0" class="">Fill cell</button
+                ><button type="button" data-action="1" class="secondary">
+                  Block step 3</button
+                ><button type="button" data-action="2" class="secondary">
+                  Reset
+                </button>
+              </div>
+              <div class="explain" id="note" aria-live="polite"></div>
+            </div>
+          </section>
+          <section id="result">
+            <h2>Why the table works</h2>
+            <p>
+              For four steps the five routes are 1111, 112, 121, 211 and 22. The
+              three routes ending in a one are 1111, 121 and 211. The other two
+              end in a two. Step six has 13 routes.
+            </p>
+            <p>
+              Each state takes one addition, giving O(n) additions and O(n)
+              table entries. If you only need the final count, retain two
+              previous values. The values themselves grow, so large exact counts
+              still need more bits.
+            </p>
+          </section>
+          <section id="practice">
+            <h2>Break a step</h2>
+            <p>
+              If step three is blocked, set its count to zero. You can still
+              reach step four by jumping from step two. Continue the same
+              recurrence and check that step six now has four routes.
+            </p>
+          </section>
+          <nav class="article-nav">
+            <a href="graph.html"
+              ><span class="label">Previous</span><b>Graphs</b></a
+            ><a href="index.html"
+              ><span class="label">Review</span><b>All chapters</b></a
+            >
+          </nav>
+        </article>
+      </div>
+    </main>
+    <footer class="wrap">
+      <div class="footer">
+        <a href="index.html">DSA / Algorithm lab</a
+        ><a href="index.html#chapters">All six chapters ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

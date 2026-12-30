@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Overview | Music Theory</title>
+    <script src="../ai-stack/appearance.js"></script>
+    <link rel="stylesheet" href="../ai-stack/guide.css" />
+    <link rel="stylesheet" href="../system-design/design.css" />
+    <link rel="stylesheet" href="../study.css" />
+    <script defer src="./labs.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← Archives</a>
+          <a class="brand" href="index.html">Music Theory</a>
+          <div class="display-options">
+            <button type="button" data-option="crt" aria-pressed="false">
+              CRT
+            </button>
+            <button
+              type="button"
+              data-option="dark"
+              aria-label="Dark mode"
+              aria-pressed="false"
+            >
+              ☾
+            </button>
+          </div>
+          <div class="navlinks">
+            <a href="pitch.html">Pitch</a><a href="intervals.html">Intervals</a
+            ><a href="scales.html">Scales</a><a href="chords.html">Chords</a
+            ><a href="inversions.html">Voicing</a
+            ><a href="rhythm.html">Rhythm</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap" data-lab="index">
+      <section class="hero">
+        <div>
+          <span class="eyebrow">Music Theory / An interactive field guide</span>
+          <h1>Same keys.<br />New <em>sound.</em></h1>
+          <p class="lede">
+            Move one finger by a single key. Hear how a major chord becomes
+            minor, then explore pitch, harmony and rhythm at your own pace.
+          </p>
+          <a class="action" href="pitch.html">Start reading</a>
+          <a class="action secondary" href="chords.html#lab">Try a triad ↗</a>
+        </div>
+        <div class="hero-visual">
+          <div class="diagram-top">
+            <span>PLAYABLE KEYBOARD</span><span id="step"></span>
+          </div>
+          <div id="map"></div>
+          <div class="explain" id="note" aria-live="polite"></div>
+          <div class="controls">
+            <button type="button" data-action="0" class="">C major</button
+            ><button type="button" data-action="1" class="secondary">
+              C minor</button
+            ><button type="button" data-action="2" class="secondary">
+              Clear
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="intro">
+        <div>
+          <span class="eyebrow">Listening practice</span>
+          <h2>Start with your ears.</h2>
+        </div>
+        <div>
+          <p>
+            Tap any key to hear it. Compare C major and C minor using the
+            buttons. Watch the middle note move while the outer notes stay in
+            place.
+          </p>
+          <p>
+            All sounds are generated in your browser after you press a control.
+            Start at a comfortable volume. Each lesson also shows the notes or
+            beats visually.
+          </p>
+        </div>
+      </section>
+      <section class="chapter-index" id="chapters">
+        <div class="section-title">
+          <div>
+            <span class="eyebrow">The learning route</span>
+            <h2>From pitch to pulse.</h2>
+          </div>
+          <span class="label">06 chapters / 06 experiments</span>
+        </div>
+        <a class="chapter-row" href="pitch.html"
+          ><span class="index">01</span>
+          <h3>Pitch</h3>
+          <p>
+            Move a pitch up a semitone or an octave and compare the vibration
+            rates.
+          </p>
+          <span class="read">Read ↗</span></a
+        ><a class="chapter-row" href="intervals.html"
+          ><span class="index">02</span>
+          <h3>Intervals</h3>
+          <p>
+            Compare the sound of two notes played in succession with the same
+            notes played together.
+          </p>
+          <span class="read">Read ↗</span></a
+        ><a class="chapter-row" href="scales.html"
+          ><span class="index">03</span>
+          <h3>Scales</h3>
+          <p>
+            Build a scale from steps, then compare two scales that share a
+            starting note.
+          </p>
+          <span class="read">Read ↗</span></a
+        ><a class="chapter-row" href="chords.html"
+          ><span class="index">04</span>
+          <h3>Chords</h3>
+          <p>
+            Turn a major chord into a minor chord while the root and fifth stay
+            still.
+          </p>
+          <span class="read">Read ↗</span></a
+        ><a class="chapter-row" href="inversions.html"
+          ><span class="index">05</span>
+          <h3>Voicing</h3>
+          <p>
+            Keep the same three note names while changing which one sits lowest.
+          </p>
+          <span class="read">Read ↗</span></a
+        ><a class="chapter-row" href="rhythm.html"
+          ><span class="index">06</span>
+          <h3>Rhythm</h3>
+          <p>
+            Place accents on a grid and hear how offbeats change the feel of a
+            steady pulse.
+          </p>
+          <span class="read">Read ↗</span></a
+        >
+      </section>
+    </main>
+    <footer class="wrap">
+      <div class="footer">
+        <a href="index.html">Music Theory / Listening practice</a
+        ><a href="index.html#chapters">All six chapters ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

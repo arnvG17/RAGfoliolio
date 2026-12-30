@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Graphs | DSA</title>
+    <script src="../ai-stack/appearance.js"></script>
+    <link rel="stylesheet" href="../ai-stack/guide.css" />
+    <link rel="stylesheet" href="../system-design/design.css" />
+    <link rel="stylesheet" href="../study.css" />
+    <script defer src="./labs.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← Archives</a>
+          <a class="brand" href="index.html">DSA</a>
+          <div class="display-options">
+            <button type="button" data-option="crt" aria-pressed="false">
+              CRT
+            </button>
+            <button
+              type="button"
+              data-option="dark"
+              aria-label="Dark mode"
+              aria-pressed="false"
+            >
+              ☾
+            </button>
+          </div>
+          <div class="navlinks">
+            <a href="search.html">Search</a><a href="pairs.html">Hashing</a
+            ><a href="stack.html">Stacks</a><a href="sort.html">Sorting</a
+            ><a href="graph.html" class="active" aria-current="page">Graphs</a
+            ><a href="dp.html">DP</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap" data-lab="graph">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Chapter 05 / Graphs</span>
+          <h1>Count the <em>stops.</em></h1>
+          <p class="lede">
+            Explore a transit map one stop at a time and recover a shortest
+            route.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Breadth-first search</span>
+          <div class="progress-stack">
+            <a
+              class=""
+              href="search.html"
+              title="Search"
+              aria-label="Search"
+            ></a
+            ><a
+              class=""
+              href="pairs.html"
+              title="Hashing"
+              aria-label="Hashing"
+            ></a
+            ><a
+              class=""
+              href="stack.html"
+              title="Stacks"
+              aria-label="Stacks"
+            ></a
+            ><a
+              class=""
+              href="sort.html"
+              title="Sorting"
+              aria-label="Sorting"
+            ></a
+            ><a
+              class="current"
+              href="graph.html"
+              title="Graphs"
+              aria-label="Graphs"
+            ></a
+            ><a class="" href="dp.html" title="DP" aria-label="DP"></a>
+          </div>
+          <a class="jump" href="#lab">Try the experiment ↓</a>
+        </div>
+      </section>
+      <div class="article-layout">
+        <aside class="toc">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#principle">Use a first-in, first-out queue</a
+          ><a href="#lab">Ride the network</a
+          ><a href="#result">Follow the breadcrumbs</a
+          ><a href="#practice">When stops take different times</a
+          ><a class="back" href="index.html#chapters">All six chapters</a>
+        </aside>
+        <article class="article">
+          <section id="principle">
+            <h2>Use a first-in, first-out queue</h2>
+            <p>
+              Every station is a vertex. Every direct connection is an edge.
+              Suppose each edge counts as one hop. To find the fewest hops,
+              visit all one-hop neighbors before expanding any two-hop neighbor.
+            </p>
+            <p>
+              Start with A. Whenever you discover a station, mark it immediately
+              and remember the station you came from. Marking at discovery keeps
+              two different routes from adding the same station twice.
+            </p>
+            <pre><code>queue = deque(["A"])
+parent = {"A": None}
+while queue:
+    u = queue.popleft()
+    for v in neighbors[u]:
+        if v not in parent:
+            parent[v] = u
+            queue.append(v)</code></pre>
+          </section>
+          <section id="lab">
+            <h2>Ride the network</h2>
+            <p>
+              Expand the front station. Watch the queue and the discovered
+              stations. Close the B–D connection and see which path reaches F
+              now.
+            </p>
+            <div class="figure">
+              <div class="diagram-top">
+                <span>EXPERIMENT / 05</span><span>GRAPHS</span>
+              </div>
+              <div class="settings">
+                <label
+                  >Connection B–D<select id="choice">
+                    <option>Open</option>
+                    <option>Closed</option>
+                  </select></label
+                >
+              </div>
+              <div id="map"></div>
+              <div class="controls">
+                <button type="button" data-action="0" class="">
+                  Expand station</button
+                ><button type="button" data-action="1" class="secondary">
+                  Reset
+                </button>
+              </div>
+              <div class="explain" id="note" aria-live="polite"></div>
+            </div>
+          </section>
+          <section id="result">
+            <h2>Follow the breadcrumbs</h2>
+            <p>
+              If F came from D, D from B and B from A, reversing the chain gives
+              A → B → D → F. Another route may have the same length. The order
+              of neighbors decides which one you record first.
+            </p>
+            <p>
+              With adjacency lists, each reachable vertex is queued once and
+              each of its edges is inspected. Time is O(V + E) and extra storage
+              is O(V). An unreachable station never gets a parent.
+            </p>
+          </section>
+          <section id="practice">
+            <h2>When stops take different times</h2>
+            <p>
+              The fewest stops may take longer than a route with extra stops.
+              With nonnegative travel times, use Dijkstra’s algorithm and a
+              priority queue ordered by total time so far.
+            </p>
+          </section>
+          <nav class="article-nav">
+            <a href="sort.html"
+              ><span class="label">Previous</span><b>Sorting</b></a
+            ><a href="dp.html"
+              ><span class="label">Next chapter</span><b>DP</b></a
+            >
+          </nav>
+        </article>
+      </div>
+    </main>
+    <footer class="wrap">
+      <div class="footer">
+        <a href="index.html">DSA / Algorithm lab</a
+        ><a href="index.html#chapters">All six chapters ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

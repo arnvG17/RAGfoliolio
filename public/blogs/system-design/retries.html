@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Retries | System Design</title>
+    <script src="../ai-stack/appearance.js"></script>
+    <link rel="stylesheet" href="../ai-stack/guide.css" />
+    <link rel="stylesheet" href="./design.css" />
+    <script defer src="./labs.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← Archives</a>
+          <a class="brand" href="index.html">System Design</a>
+          <div class="display-options">
+            <button type="button" data-option="crt" aria-pressed="false">
+              CRT
+            </button>
+            <button
+              type="button"
+              data-option="dark"
+              aria-label="Dark mode"
+              aria-pressed="false"
+            >
+              ☾
+            </button>
+          </div>
+          <div class="navlinks">
+            <a href="traffic.html">Traffic</a><a href="routing.html">Routing</a
+            ><a href="cache.html">Caching</a><a href="storage.html">Storage</a
+            ><a href="queues.html">Queues</a
+            ><a href="retries.html" class="active" aria-current="page"
+              >Retries</a
+            >
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap" data-lab="retries">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Chapter 06 / Retries</span>
+          <h1>Did it <em>work?</em></h1>
+          <p class="lede">
+            Drop a response after a commit and retry the same operation without
+            creating a second order.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Recover a lost response</span>
+          <div class="progress-stack">
+            <a
+              class=""
+              href="traffic.html"
+              title="Traffic"
+              aria-label="Traffic"
+            ></a
+            ><a
+              class=""
+              href="routing.html"
+              title="Routing"
+              aria-label="Routing"
+            ></a
+            ><a
+              class=""
+              href="cache.html"
+              title="Caching"
+              aria-label="Caching"
+            ></a
+            ><a
+              class=""
+              href="storage.html"
+              title="Storage"
+              aria-label="Storage"
+            ></a
+            ><a
+              class=""
+              href="queues.html"
+              title="Queues"
+              aria-label="Queues"
+            ></a
+            ><a
+              class="current"
+              href="retries.html"
+              title="Retries"
+              aria-label="Retries"
+            ></a>
+          </div>
+          <a class="jump" href="#lab">Try the experiment ↓</a>
+        </div>
+      </section>
+      <div class="article-layout">
+        <aside class="toc">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#principle">Give the operation an identity</a
+          ><a href="#lab">Lose the acknowledgement</a
+          ><a href="#result">Replay the result</a
+          ><a href="#practice">Run the whole sale</a
+          ><a class="back" href="index.html#chapters">All six chapters</a>
+        </aside>
+        <article class="article">
+          <section id="principle">
+            <h2>Give the operation an identity</h2>
+            <p>
+              A customer taps Buy. The server commits order B17 and the
+              connection drops before the response reaches the browser. A
+              timeout tells the browser it has no answer. It says nothing about
+              whether the commit succeeded.
+            </p>
+            <p>
+              Create an idempotency key once for a checkout attempt. Keep it
+              through retries. Scope the key to the authenticated customer and
+              operation. Save a fingerprint of the request and the result
+              alongside the new order in one transaction, protected by a unique
+              key.
+            </p>
+            <pre><code>POST /orders
+Idempotency-Key: checkout-17
+
+{ "event": 42, "quantity": 1 }</code></pre>
+          </section>
+          <section id="lab">
+            <h2>Lose the acknowledgement</h2>
+            <p>
+              This example uses general admission with two tickets left. Submit
+              the first order and lose its response. Then retry with the
+              original key or a new one. Compare the number of orders with the
+              number the buyer intended.
+            </p>
+            <div class="figure">
+              <div class="diagram-top">
+                <span>EXPERIMENT / 06</span><span>RETRIES</span>
+              </div>
+              <div class="settings"></div>
+              <div id="map"></div>
+              <div class="controls">
+                <button type="button" data-action="0" class="">
+                  Buy & drop reply</button
+                ><button type="button" data-action="1" class="secondary">
+                  Retry same key</button
+                ><button type="button" data-action="2" class="secondary">
+                  Retry new key</button
+                ><button type="button" data-action="3" class="secondary">
+                  Reset
+                </button>
+              </div>
+              <div class="explain" id="note" aria-live="polite"></div>
+            </div>
+          </section>
+          <section id="result">
+            <h2>Replay the result</h2>
+            <p>
+              With the same key and matching input, return the stored order.
+              Reject different input under a reused key. If a concurrent request
+              is still processing, wait or report that it is pending. A new key
+              describes a new purchase, so two valid tickets could be issued.
+            </p>
+            <p>
+              Keep records at least as long as the supported retry window. If
+              payment happens outside the database, use a stable operation ID
+              with the provider and reconcile uncertain outcomes before trying
+              again. A database transaction by itself cannot undo an external
+              charge.
+            </p>
+          </section>
+          <section id="practice">
+            <h2>Run the whole sale</h2>
+            <p>
+              Admit a bounded stream of fans. Serve browsing from a cache, claim
+              inventory at the writer, and record the order and outbox event
+              together. Retry an uncertain checkout with its original key. In a
+              rehearsal, disconnect the client after commit and verify one
+              order, one inventory change and one intended delivery.
+            </p>
+          </section>
+          <nav class="article-nav">
+            <a href="queues.html"
+              ><span class="label">Previous</span><b>Queues</b></a
+            ><a href="index.html"
+              ><span class="label">Review</span><b>All chapters</b></a
+            >
+          </nav>
+        </article>
+      </div>
+    </main>
+    <footer class="wrap">
+      <div class="footer">
+        <a href="index.html">System Design / Concert ticketing</a
+        ><a href="index.html#chapters">All six chapters ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

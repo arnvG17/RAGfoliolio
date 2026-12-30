@@ -1355,3 +1355,14 @@ pre code {
     scroll-margin-top: 142px;
   }
 }
+@media (max-width: 620px) {
+  .navlinks a:nth-child(7) {
+    grid-column: 1 / -1;
+  }
+  body:has(.navlinks a:nth-child(7)) :is([id], .article > section) {
+    scroll-margin-top: 166px;
+  }
+}
+@media (min-width: 621px) and (max-width: 1160px) {
+  .navlinks:has(a:nth-child(7)) { gap: 12px; font-size: 11px; }
+}

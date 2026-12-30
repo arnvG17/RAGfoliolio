@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chords | Music Theory</title>
+    <script src="../ai-stack/appearance.js"></script>
+    <link rel="stylesheet" href="../ai-stack/guide.css" />
+    <link rel="stylesheet" href="../system-design/design.css" />
+    <link rel="stylesheet" href="../study.css" />
+    <script defer src="./labs.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← Archives</a>
+          <a class="brand" href="index.html">Music Theory</a>
+          <div class="display-options">
+            <button type="button" data-option="crt" aria-pressed="false">
+              CRT
+            </button>
+            <button
+              type="button"
+              data-option="dark"
+              aria-label="Dark mode"
+              aria-pressed="false"
+            >
+              ☾
+            </button>
+          </div>
+          <div class="navlinks">
+            <a href="pitch.html">Pitch</a><a href="intervals.html">Intervals</a
+            ><a href="scales.html">Scales</a
+            ><a href="chords.html" class="active" aria-current="page">Chords</a
+            ><a href="inversions.html">Voicing</a
+            ><a href="rhythm.html">Rhythm</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap" data-lab="chords">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Chapter 04 / Chords</span>
+          <h1>Change just one <em>note.</em></h1>
+          <p class="lede">
+            Turn a major chord into a minor chord while the root and fifth stay
+            still.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Triads</span>
+          <div class="progress-stack">
+            <a class="" href="pitch.html" title="Pitch" aria-label="Pitch"></a
+            ><a
+              class=""
+              href="intervals.html"
+              title="Intervals"
+              aria-label="Intervals"
+            ></a
+            ><a
+              class=""
+              href="scales.html"
+              title="Scales"
+              aria-label="Scales"
+            ></a
+            ><a
+              class="current"
+              href="chords.html"
+              title="Chords"
+              aria-label="Chords"
+            ></a
+            ><a
+              class=""
+              href="inversions.html"
+              title="Voicing"
+              aria-label="Voicing"
+            ></a
+            ><a
+              class=""
+              href="rhythm.html"
+              title="Rhythm"
+              aria-label="Rhythm"
+            ></a>
+          </div>
+          <a class="jump" href="#lab">Try the experiment ↓</a>
+        </div>
+      </section>
+      <div class="article-layout">
+        <aside class="toc">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#principle">Build from the root</a
+          ><a href="#lab">Change the shape</a
+          ><a href="#result">Listen for the third</a
+          ><a href="#practice">Take one voice away</a
+          ><a class="back" href="index.html#chapters">All six chapters</a>
+        </aside>
+        <article class="article">
+          <section id="principle">
+            <h2>Build from the root</h2>
+            <p>
+              Play C, E and G together. These three notes form a C major triad.
+              Its root is C, its third is E and its fifth is G. Think of the
+              notes as three voices you can follow separately.
+            </p>
+            <p>
+              Count semitones above C. The major triad places the third four
+              semitones above the root. Moving it down one key produces a minor
+              triad. Keep G fixed and listen specifically for the middle pitch.
+            </p>
+            <pre><code>C major       C  E   G    0  4  7
+C minor       C  E♭  G    0  3  7
+C diminished  C  E♭  G♭   0  3  6</code></pre>
+          </section>
+          <section id="lab">
+            <h2>Change the shape</h2>
+            <p>
+              Select a chord quality and play it together. Then separate the
+              notes. Compare minor and diminished to hear what changes when the
+              fifth moves.
+            </p>
+            <div class="figure">
+              <div class="diagram-top">
+                <span>EXPERIMENT / 04</span><span>CHORDS</span>
+              </div>
+              <div class="settings">
+                <label
+                  >Quality<select id="choice">
+                    <option>Major</option>
+                    <option>Minor</option>
+                    <option>Diminished</option>
+                    <option>Augmented</option>
+                  </select></label
+                >
+              </div>
+              <div id="map"></div>
+              <div class="controls">
+                <button type="button" data-action="0" class="">Together</button
+                ><button type="button" data-action="1" class="secondary">
+                  Separate</button
+                ><button type="button" data-action="2" class="secondary">
+                  Reset
+                </button>
+              </div>
+              <div class="explain" id="note" aria-live="polite"></div>
+            </div>
+          </section>
+          <section id="result">
+            <h2>Listen for the third</h2>
+            <p>
+              The third tells you whether the first two examples are major or
+              minor. In the diminished triad, both adjacent intervals are minor
+              thirds. Its outer notes are six semitones apart.
+            </p>
+            <p>
+              An augmented triad stacks two major thirds. Starting on C gives C,
+              E and G♯. The top note shares a piano key with A♭, but the letter
+              G shows that this pitch functions as a raised fifth.
+            </p>
+          </section>
+          <section id="practice">
+            <h2>Take one voice away</h2>
+            <p>
+              Sing the middle note while the chord sounds. Switch to the
+              opposite major or minor quality. Try to move just your voice by
+              the correct half step before playing the new chord.
+            </p>
+          </section>
+          <nav class="article-nav">
+            <a href="scales.html"
+              ><span class="label">Previous</span><b>Scales</b></a
+            ><a href="inversions.html"
+              ><span class="label">Next chapter</span><b>Voicing</b></a
+            >
+          </nav>
+        </article>
+      </div>
+    </main>
+    <footer class="wrap">
+      <div class="footer">
+        <a href="index.html">Music Theory / Listening practice</a
+        ><a href="index.html#chapters">All six chapters ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

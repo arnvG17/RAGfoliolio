@@ -1,13 +1,59 @@
 import { useEffect, useRef, useCallback, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowUpRight } from "lucide-react";
-import { motion } from "framer-motion";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { jumpToScene, useSectionProgress } from "./useSectionProgress";
 
-import Stack from "./Stack";
+import RaceTrackStack from "./RaceTrackStack";
 import "./CinematicHero.css";
 
 gsap.registerPlugin(ScrollTrigger);
+
+const socials = [
+  ["LinkedIn", "https://www.linkedin.com/in/arnav-gawandi-2ba6b1324/"],
+  ["GitHub", "https://github.com/arnvG17"],
+  ["LeetCode", "https://leetcode.com/u/ArnV17/"],
+  ["Email", "mailto:arnavog@gmail.com"],
+];
+
+function Opening() {
+  return <div className="opening-layout">
+      <div className="headline">
+        <div className="micro"><i /> Arnav Gawandi &nbsp; / &nbsp; Web designer & developer</div>
+        <h1>From wireframe<br/><em>to</em> <strong>Pixel-Perfect</strong><br/><em>websites.</em></h1>
+        <div className="hero-actions">
+          <a href="#projects">View projects <ArrowUpRight size={19}/></a>
+          <button onClick={() => jumpToScene(.245)}>About me <ArrowDown size={17}/></button>
+        </div>
+      </div>
+      <div className="social-strip">
+        {socials.map(([name,url])=><a className="micro" href={url} target="_blank" rel="noreferrer" key={url}>{name} <ArrowUpRight size={14}/></a>)}
+      </div>
+    </div>
+}
+
+function Statement({id, title, copy}: {id:string; title:string; copy:string}) {
+  const ref = useRef<HTMLElement>(null);
+  const paragraph = useRef<HTMLParagraphElement>(null);
+  const words = useRef<HTMLElement[]>([]);
+  useEffect(() => { words.current = Array.from(paragraph.current!.querySelectorAll("span")); }, []);
+  useSectionProgress(ref, id === "about" ? .145 : .825, id === "about" ? .245 : .905, (p, reduced) => {
+    const read = reduced ? 1 : Math.min(1, .1 + p * 1.12);
+    paragraph.current!.style.transform = `perspective(950px) translateZ(${(read-1)*115}px)`;
+    words.current.forEach((word,i) => {
+      const opacity = String(.26 + .74 * Math.min(1, Math.max(0, read * words.current.length - i)));
+      if (word.style.opacity !== opacity) word.style.opacity = opacity;
+    });
+  });
+  return <section id={id} ref={ref} className="statement">
+    <div>
+      <h2>✦ {title}</h2>
+      <p ref={paragraph}>{copy.split("|").map((part,j)=>
+        part.trim().split(" ").map((word,i)=><span className={j%2 ? "key-word" : ""} key={j+"-"+i}>{word} </span>)
+      )}</p>
+    </div>
+  </section>
+}
 
 // ─── Frame config ───
 const FRAME_COUNT_1 = 160;
@@ -165,8 +211,6 @@ const CinematicHero = () => {
     window.addEventListener("resize", resizeCanvas);
     rafRef.current = requestAnimationFrame(animate);
 
-    const isMobile = window.innerWidth <= 900;
-
     // Desktop Scroll Progress Milestones
     const STACK_START = 0.25;          // Hero to About text scroll completes
     const STACK_DRIVE_START = 0.35;    // Tech stack slides into view
@@ -186,12 +230,15 @@ const CinematicHero = () => {
       fastScrollEnd: true,
       onUpdate: (self) => {
         const p = self.progress;
+        const mainPanel = sectionRef.current?.querySelector<HTMLElement>(".cinematic-h-panel-main");
+        if (mainPanel && p <= EXPERTISE_SCROLL_END) {
+          mainPanel.style.opacity = "1";
+          const content = document.getElementById("further-content");
+          if (content) content.style.transform = "none";
+        }
 
         // Broadcast scroll progress to RaceTrackStack on desktop to prevent dual ScrollTrigger conflicts
         window.dispatchEvent(new CustomEvent("stack-scroll", { detail: { progress: p } }));
-
-        // Desktop logic: Drive the 3D text crawl on the left panel (Expertise panel)
-        const expText = document.getElementById("expertise-perspective-text");
 
         // --- Scroll Phase Control ---
         if (p <= STACK_START) {
@@ -201,7 +248,7 @@ const CinematicHero = () => {
 
           const leftScroll = document.getElementById("cinematic-left-scroll");
           if (leftScroll) {
-            leftScroll.style.transform = `translate3d(0, -${scrollProgress * window.innerHeight}px, 0)`;
+            leftScroll.style.transform = `translate3d(0, -${Math.min(1, p / .145) * window.innerHeight}px, 0)`;
             leftScroll.style.opacity = "1";
           }
 
@@ -220,7 +267,6 @@ const CinematicHero = () => {
             further.style.pointerEvents = "none";
           }
 
-          if (expText) expText.style.opacity = "0";
         }
         else if (p <= STACK_DRIVE_START) {
           // Phase 2: Horizontal Slide In (Reveal Tech Stack to the Left)
@@ -250,7 +296,6 @@ const CinematicHero = () => {
             further.style.pointerEvents = "none";
           }
 
-          if (expText) expText.style.opacity = "0";
         }
         else if (p <= STACK_DRIVE_END) {
           // Phase 3: Pinned Tech Stack & Coaster Loop
@@ -278,7 +323,6 @@ const CinematicHero = () => {
             further.style.pointerEvents = "none";
           }
 
-          if (expText) expText.style.opacity = "0";
         }
         else if (p <= STACK_BACK_END) {
           // Phase 4: Horizontal Slide Back to the Right (Return to main split screen / About section)
@@ -308,7 +352,6 @@ const CinematicHero = () => {
             further.style.pointerEvents = "none";
           }
 
-          if (expText) expText.style.opacity = "0";
         }
         else if (p <= EXPERTISE_SCROLL_END) {
           // Phase 5: Scroll vertically from About to Expertise (translate -100vh to -200vh)
@@ -317,7 +360,7 @@ const CinematicHero = () => {
 
           const leftScroll = document.getElementById("cinematic-left-scroll");
           if (leftScroll) {
-            leftScroll.style.transform = `translate3d(0, -${window.innerHeight * (1 + scrollProgress)}px, 0)`;
+            leftScroll.style.transform = `translate3d(0, -${window.innerHeight * (1 + Math.min(1, (p - STACK_BACK_END) / .075))}px, 0)`;
             leftScroll.style.opacity = "1";
           }
 
@@ -336,14 +379,7 @@ const CinematicHero = () => {
             further.style.pointerEvents = "none";
           }
 
-          if (expText) {
-            const expP = scrollProgress;
-            const yVal = 400 - (expP * 650);
-            const rotX = 35 - (expP * 23);
-            const opacity = Math.sin(expP * Math.PI);
-            expText.style.transform = `rotateX(${rotX}deg) translateY(${yVal}px) translateZ(10px)`;
-            expText.style.opacity = String(opacity);
-          }
+
         }
         else {
           // Phase 6: Final Exit (Projects section rises, split screen fades out)
@@ -375,7 +411,6 @@ const CinematicHero = () => {
             heroMain.style.opacity = String(1 - iP);
           }
 
-          if (expText) expText.style.opacity = "0";
         }
       },
       onLeave: () => {
@@ -407,6 +442,7 @@ const CinematicHero = () => {
     });
 
     triggerRef.current = trigger;
+    window.dispatchEvent(new Event("cinematic-ready"));
 
     return () => {
       window.removeEventListener("resize", resizeCanvas);
@@ -428,144 +464,9 @@ const CinematicHero = () => {
           <div className="cinematic-left">
             <div id="cinematic-left-scroll" className="cinematic-left-scroll">
 
-              {/* Hero Panel */}
-              <div className="cinematic-panel cinematic-hero-panel">
-                <div className="cinematic-hero-greeting">
-                  <span className="font-pixel-circle-italic text-accent text-sm tracking-widest opacity-70 animate-fluid-float-reverse" style={{ animationDelay: '0.5s' }}>
-
-                  </span>
-                </div>
-
-                <h1 className="cinematic-hero-headline leading-[0.7] animate-fluid-float">
-                  <span className="font-instrument-italic text-white text-[1.1em]">Wireframe </span>
-                  <span className="font-geist-sans text-white/60 font-light">to a </span>
-                  <br className="my-0" />
-                  <span className="font-pixel-square text-accent tracking-tight text-[1.8em]">
-                    Pixel-Perfect{" "}
-                  </span>
-                  <br className="my-0" />
-                  <span className="font-instrument-italic text-white/90">Digital Experience</span>
-                  <br className="my-0" />
-                  <span className="font-pixel-grid text-white/50 text-[0.8em]">that Inspire & Engage.</span>
-                </h1>
-
-                <div className="cinematic-hero-links">
-                  <a href="https://www.linkedin.com/in/arnav-gawandi-2ba6b1324/" target="_blank" rel="noopener noreferrer" className="cinematic-social-link font-geist-mono uppercase tracking-wider text-xs">
-                    LinkedIn <ArrowUpRight className="w-3 h-3" />
-                  </a>
-                  <a href="https://github.com/arnvG17" target="_blank" rel="noopener noreferrer" className="cinematic-social-link font-geist-mono uppercase tracking-wider text-xs">
-                    Github <ArrowUpRight className="w-3 h-3" />
-                  </a>
-                  <a href="https://leetcode.com/u/ArnV17/" target="_blank" rel="noopener noreferrer" className="cinematic-social-link font-geist-mono uppercase tracking-wider text-xs">
-                    Leetcode <ArrowUpRight className="w-3 h-3" />
-                  </a>
-                  <a href="mailto:arnavog@gmail.com" className="cinematic-social-link font-geist-mono uppercase tracking-wider text-xs">
-                    Gmail <ArrowUpRight className="w-3 h-3" />
-                  </a>
-                </div>
-              </div>
-
-              {/* About Panel */}
-              <div id="about" className="cinematic-panel cinematic-about-panel">
-                <div className="cinematic-about-badge relative mb-6 overflow-hidden py-10 w-full flex flex-col items-center">
-                  <motion.div
-                    className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-5 font-pixel-square text-6xl sm:text-8xl md:text-[11vw] uppercase tracking-[-0.08em] whitespace-nowrap text-white"
-                    initial={{ opacity: 0, scale: 0.9, y: 30 }}
-                    whileInView={{ opacity: 0.05, scale: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    ABOUT ME
-                  </motion.div>
-                  <div className="flex items-center gap-3 relative z-10">
-                    <span className="text-accent text-base">✦</span>
-                    <span className="font-instrument-thin-italic text-accent text-3xl sm:text-4xl italic tracking-wide">
-                      personal introduction
-                    </span>
-                  </div>
-                </div>
-
-                <p className="cinematic-about-text leading-relaxed text-white/70">
-                  I’m{" "}
-                  <span className="font-instrument-italic text-white text-[1.15em]">Arnav Gawandi</span>, a{" "}
-                  <span className="font-pixel-circle-italic text-accent italic">web designer & developer</span> specializing in{" "}
-                  <span className="font-instrument-italic text-white/90">Web3 development</span> and{" "}
-                  <span className="font-pixel-circle-italic text-accent italic">AI integration</span>. I approach
-                  every project as if crafting a{" "}
-                  <span className="font-instrument-italic text-white/90">bespoke home</span>, leveraging{" "}
-                  <span className="font-pixel-circle-italic text-accent italic">agentic workflows</span> to build
-                  intelligent solutions. My goal is to create digital spaces that are{" "}
-                  <span className="font-instrument-italic text-white">visually striking</span> yet{" "}
-                  <span className="font-pixel-circle-italic text-accent italic">personal, functional, and welcoming</span>,
-                  a place where your <span className="font-instrument-italic text-white">brand truly lives</span>{" "}
-                  and connects with its audience.
-                </p>
-              </div>
-
-              {/* Expertise Panel */}
-              <div id="expertise" className="cinematic-panel cinematic-expertise-panel">
-                <div className="cinematic-about-badge relative mb-6 overflow-hidden py-10 w-full flex flex-col items-center">
-                  <motion.div
-                    className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-5 font-pixel-square text-6xl sm:text-8xl md:text-[11vw] uppercase tracking-[-0.08em] whitespace-nowrap text-white"
-                    initial={{ opacity: 0, scale: 0.9, y: 30 }}
-                    whileInView={{ opacity: 0.05, scale: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    EXPERTISE
-                  </motion.div>
-                  <div className="flex items-center gap-3 relative z-10">
-                    <span className="text-accent text-base">✦</span>
-                    <span className="font-instrument-thin-italic text-accent text-3xl sm:text-4xl italic tracking-wide">
-                      technical skills
-                    </span>
-                  </div>
-                </div>
-
-                <div
-                  className="expertise-perspective-wrapper"
-                  style={{
-                    transformStyle: "preserve-3d",
-                    perspective: "300px",
-                    width: "100%",
-                    height: "100%",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    overflow: "hidden",
-                    position: "relative",
-                  }}
-                >
-                  <div
-                    id="expertise-perspective-text"
-                    style={{
-                      transformStyle: "preserve-3d",
-                      transform: "rotateX(15deg) translateY(0px) translateZ(10px)",
-                      willChange: "transform, opacity",
-                    }}
-                    className="w-full max-w-2xl md:max-w-3xl text-center text-xl md:text-[1.65rem] tracking-tight leading-[1.7] select-none text-white/90"
-                  >
-                    <span className="font-geist-sans text-white/40 tracking-tighter font-light">Ever since I was young I wanted to turn </span>
-                    <span className="font-instrument-italic text-accent px-1 text-[1.1em] drop-shadow-[0_0_10px_rgba(0,255,0,0.25)]">
-                      messy, unstructured data into structured workflows
-                    </span>{" "}
-                    <span className="font-geist-sans text-white/40 tracking-tighter font-light">& cognitive architectures. Into </span>
-                    <span className="font-pixel-circle-italic text-white px-1 italic">
-                      autonomous AI agents
-                    </span>{" "}
-                    <span className="font-geist-sans text-white/40 tracking-tighter font-light">that reason, plan, and execute complex tasks. Integrating </span>
-                    <span className="font-instrument-italic text-accent px-1 drop-shadow-[0_0_10px_rgba(0,255,0,0.25)]">
-                      RAG Pipelines
-                    </span>
-                    <span className="font-geist-sans text-white/40 tracking-tighter font-light">, semantic search, and self-healing loops with high-performance </span>
-                    <span className="font-pixel-circle-italic text-white px-1 italic">
-                      full-stack systems
-                    </span>
-                    <span className="font-geist-sans text-white/40 tracking-tighter font-light">.</span>
-                  </div>
-                </div>
-              </div>
-
+              <Opening/>
+              <Statement id="about" title="personal introduction" copy="I’m |Arnav Gawandi,| a web designer and developer working with |Web3 and AI.| I start with how people move through a site, then shape the typography, motion and code around |what they need to do.|"/>
+              <Statement id="expertise" title="technical skills" copy="I build |AI agents| that turn scattered data into useful workflows. I use |semantic search| and retrieval-augmented generation to ground answers in your documents, then connect those tools to |full-stack applications.|"/>
             </div>
           </div>
 
@@ -592,8 +493,8 @@ const CinematicHero = () => {
         </div>
 
         {/* ═══ Panel 2: Stack — revealed via horizontal scroll ═══ */}
-        <div id="stack" className="cinematic-h-panel cinematic-h-panel-stack">
-          <Stack />
+        <div className="cinematic-h-panel cinematic-h-panel-stack">
+          <RaceTrackStack />
         </div>
 
       </div>

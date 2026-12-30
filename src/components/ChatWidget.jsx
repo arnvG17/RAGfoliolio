@@ -18,10 +18,10 @@ export default function ChatWidget() {
         onClick={() => setOpen((prev) => !prev)}
         style={{
           position: "fixed",
-          bottom: 24,
-          right: 24,
-          width: 72,
-          height: 72,
+          bottom: 16,
+          right: 16,
+          width: "clamp(46px, 5vw, 60px)",
+          height: "clamp(46px, 5vw, 60px)",
           borderRadius: "50%",
           background: "#22c55e",
           color: "#0a0f0c",
@@ -57,8 +57,8 @@ export default function ChatWidget() {
           style={{
             position: "fixed",
             bottom: 100,
-            right: 24,
-            width: 360,
+            right: 16,
+            width: "min(360px, calc(100vw - 36px))",
             height: "70vh",
             maxHeight: "600px",
             minHeight: "400px",

@@ -28,7 +28,7 @@ const ZenitsuAnimation = () => {
     }
 
     return () => {
-      if (wrapperRef.current) observer.unobserve(wrapperRef.current);
+      observer.disconnect();
     };
   }, []);
 
@@ -43,7 +43,7 @@ const ZenitsuAnimation = () => {
           muted
           loop
           playsInline
-          preload="auto"
+          preload="none"
           onLoadedMetadata={() => setIsLoaded(true)}
         />
         

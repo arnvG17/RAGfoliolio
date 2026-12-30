@@ -1,0 +1,215 @@
+.portfolio {
+  --paper: #0a0b0a;
+  --ink: #f5f6f2;
+  --subtle: #b6bcb8;
+  --tile: #121513;
+  --edge: #2d332e;
+  --lime: #30ff38;
+  --nav: rgb(8 10 9/0.91);
+  background: var(--paper);
+  color: var(--ink);
+}
+.portfolio[data-theme="light"] {
+  --paper: #f5f6ef;
+  --ink: #111912;
+  --subtle: #485349;
+  --tile: #fff;
+  --edge: #cbd2c7;
+  --lime: #087238;
+  --nav: rgb(255 255 252/0.94);
+  --background: 75 28% 95%;
+  --foreground: 135 22% 8%;
+  --accent: 147 87% 23%;
+  --accent-foreground: 0 0% 100%;
+  --border: 130 12% 78%;
+}
+.portfolio nav {
+  background-color: var(--nav);
+  border-color: var(--edge);
+}
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  color: var(--ink);
+  overflow: hidden;
+}
+.theme-toggle svg {
+  position: absolute;
+  transition:
+    transform 0.8s cubic-bezier(0.2, 0.75, 0.18, 1),
+    opacity 0.5s;
+}
+.theme-toggle:hover {
+  color: var(--lime);
+}
+[data-theme="dark"] .theme-toggle svg + svg,
+[data-theme="light"] .theme-toggle svg:first-child {
+  opacity: 0;
+  transform: translateY(32px) rotate(120deg);
+}
+.portfolio .cinematic-section {
+  --lime: inherit;
+  color: var(--ink);
+}
+.portfolio
+  :is(.headline > .micro, .social-strip, .pit-info .micro, .pit-info p) {
+  color: var(--subtle);
+}
+.portfolio .hero-actions a:first-child {
+  color: hsl(var(--accent-foreground));
+}
+.portfolio .hero-actions button:hover svg {
+  transform: translateY(4px);
+}
+.portfolio .social-strip a:hover {
+  color: var(--lime);
+}
+.portfolio .circuit,
+.portfolio #contact {
+  background-color: var(--paper);
+}
+.portfolio .pit {
+  background: none;
+}
+.portfolio .pit-info {
+  color: var(--ink);
+}
+.portfolio .track-plane button {
+  color: #eee;
+}
+.portfolio .track-plane button:is(:hover, [aria-pressed="true"]) {
+  background: #30ff38;
+  color: #08170c;
+}
+.portfolio .track-actions b:not(.passed) {
+  background: var(--edge);
+}
+.portfolio[data-theme="light"] .zenitsu-frame-wrapper {
+  opacity: 0.22;
+  mask-image: linear-gradient(90deg, #000 0%, transparent 55%);
+}
+.portfolio[data-theme="light"] .contact-content [class*="text-white"] {
+  color: var(--ink);
+}
+.portfolio[data-theme="light"] .contact-content a {
+  color: var(--ink);
+  border-color: var(--edge);
+}
+.portfolio[data-theme="light"] .contact-content a svg {
+  stroke: currentColor;
+}
+.portfolio[data-theme="light"] .contact-content a:hover .bg-accent {
+  background: #96f9b1;
+}
+@media (max-width: 900px) {
+  .portfolio[data-theme="light"] .cinematic-left {
+    background-color: rgb(245 246 239 / 0.69);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio .headline {
+    --lag: 100ms;
+  }
+  .portfolio .headline strong,
+  .portfolio .hero-actions {
+    --lag: 220ms;
+  }
+  .portfolio .social-strip,
+  .portfolio .statement {
+    --lag: 180ms;
+  }
+  .portfolio .pit-info {
+    --lag: 180ms;
+  }
+  .portfolio #contact {
+    --lag: 220ms;
+  }
+  .portfolio,
+  .portfolio
+    :is(
+      nav,
+      nav button,
+      nav a,
+      nav span,
+      .cinematic-left,
+      .headline,
+      .headline strong,
+      .micro,
+      .hero-actions a,
+      .hero-actions button,
+      .social-strip,
+      .statement,
+      .statement h2,
+      .key-word,
+      .circuit,
+      .pit h2,
+      .pit-info,
+      .pit-info p,
+      .pit-info h3 svg,
+      .track-actions b,
+      #projects,
+      #projects h2,
+      .work-copy p,
+      #contact,
+      .contact-content span,
+      .contact-content a,
+      .zenitsu-frame-wrapper
+    ) {
+    transition:
+      background-color 0.85s ease var(--lag, 0ms),
+      color 0.75s ease var(--lag, 0ms),
+      border-color 0.75s ease var(--lag, 0ms),
+      box-shadow 0.4s,
+      transform 0.3s;
+  }
+  .portfolio .zenitsu-frame-wrapper {
+    transition: opacity 1s 0.22s;
+  }
+  .portfolio .headline > .micro i {
+    animation: signal 3.5s ease-in-out infinite;
+  }
+  @keyframes signal {
+    50% {
+      box-shadow: 0 0 0 6px transparent;
+      opacity: 0.7;
+    }
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 #36fb6855;
+    }
+  }
+  .portfolio .hero-actions button:hover {
+    transform: translateY(2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio .theme-toggle svg,
+  .portfolio nav,
+  .portfolio nav * {
+    transition: none;
+  }
+}
+
+.portfolio #contact > .from-black {
+  transition: opacity 0.85s;
+}
+.portfolio[data-theme="light"] #contact > .from-black {
+  opacity: 0;
+}
+.portfolio .social-strip a {
+  color: var(--subtle);
+  transition: color 0.8s 0.18s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .work {
+    transition:
+      background-color 0.85s ease var(--lag),
+      border-color 0.8s ease var(--lag),
+      color 0.8s ease var(--lag);
+  }
+}

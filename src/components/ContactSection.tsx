@@ -2,32 +2,12 @@ import { Github, Code, Mail } from "lucide-react";
 import { useScrollAnimation } from "@/hooks/use-scroll-animation";
 import ZenitsuAnimation from "./ZenitsuAnimation";
 import { FlowButton } from "@/components/ui/flow-button";
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion } from "framer-motion";
 
 const ContactSection = () => {
   const headerRef = useScrollAnimation<HTMLDivElement>({ threshold: 0.2 });
   const actionsRef = useScrollAnimation<HTMLDivElement>({ threshold: 0.3 });
   const linksRef = useScrollAnimation<HTMLDivElement>({ threshold: 0.4 });
-  const parallaxRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (parallaxRef.current) {
-      gsap.to(parallaxRef.current, {
-        y: -40,
-        ease: "none",
-        scrollTrigger: {
-          trigger: "#contact",
-          start: "top bottom",
-          end: "bottom top",
-          scrub: true
-        }
-      });
-    }
-  }, []);
-
   return (
     <section id="contact" className="relative min-h-[85vh] flex items-center bg-black overflow-hidden py-24 md:py-48">
       {/* Zenitsu Animation - Fixed to Left Side */}
@@ -38,14 +18,10 @@ const ContactSection = () => {
         <div className="hidden md:block h-full pointer-events-none" />
 
         {/* Right Side: High-End Contact Content */}
-        <div className="flex flex-col items-center md:items-start text-center md:text-left max-w-3xl">
+        <div className="contact-content flex flex-col items-center md:items-start text-center md:text-left max-w-3xl">
           {/* Section Header */}
           <div
-            ref={(el) => {
-              // Combine refs
-              (headerRef.ref.current as any) = el;
-              (parallaxRef.current as any) = el;
-            }}
+            ref={headerRef.ref}
             className={`mb-8 md:mb-12 transition-all duration-1000 ${headerRef.isVisible ? 'animate-pop-in' : 'opacity-0 scale-95 translate-y-12 blur-md'
               }`}
           >

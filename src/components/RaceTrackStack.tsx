@@ -96,7 +96,8 @@ export default function RaceTrackStack() {
   const [active, setActive] = useState(0);
   const reducedIndex = useRef(0);
   const count = stops.length;
-  const [Icon, name, category, description] = stops[active];
+  const [Icon, name, category, description] =
+    stops[Math.min(active, count - 1)];
   useLayoutEffect(() => {
     const path = road.current!;
     const length = path.getTotalLength();
@@ -123,20 +124,29 @@ export default function RaceTrackStack() {
       `translate(${point.x} ${point.y}) rotate(${angle})`,
     );
     plane.current!.style.transform = `rotateX(${reduced ? 37 : 37 + 4 * Math.sin(position * 0.62)}deg) rotateZ(${reduced ? -8 : -14 + position * 2.4}deg)`;
-    setActive(Math.round(position));
+    setActive(
+      position >= count ? count : Math.min(count - 1, Math.round(position)),
+    );
   }
+  // Finish the circuit early enough to hold the game poster before the panel exits.
+  const driveSpan = 0.24;
   useSectionProgress(section, 0.35, 0.65, (p, reduced) =>
-    draw(reduced ? reducedIndex.current : p * (count - 1), reduced),
+    draw(
+      reduced
+        ? reducedIndex.current
+        : Math.min(count, (p * 0.3 * count) / driveSpan),
+      reduced,
+    ),
   );
   function go(index: number) {
-    const i = (index + count) % count;
+    const i = (index + count + 1) % (count + 1);
     reducedIndex.current = i;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) draw(i, true);
-    else jumpToScene(0.35 + (0.3 * i) / (count - 1));
+    else jumpToScene(i === count ? 0.615 : 0.35 + (driveSpan * i) / count);
   }
   return (
     <section ref={section} id="stack" className="circuit">
-      <div className="pit">
+      <div className="pit" aria-hidden={active === count}>
         <h2>✦ my tech stack</h2>
         <div className="track-view">
           <div className="track-grid" aria-hidden="true" />
@@ -252,12 +262,27 @@ export default function RaceTrackStack() {
             <button aria-label="Next technology" onClick={() => go(active + 1)}>
               <ArrowRight />
             </button>
-            <RaceView path={road} names={names} />
+            <button className="race-shortcut" onClick={() => go(count)}>
+              Race preview
+            </button>
             {stops.map(([, label], i) => (
               <b key={label} className={i <= active ? "passed" : ""} />
             ))}
           </div>
         </div>
+      </div>
+      <div className="race-poster" aria-hidden={active !== count}>
+        {active === count && <img src="/tech-circuit.webp" alt="" />}
+        <button className="race-back" onClick={() => go(count - 1)}>
+          <ArrowLeft size={17} /> Tech stack
+        </button>
+        <div className="race-title">
+          <span>Time trial · 1 lap</span>
+          <h3>
+            Tech <em>Circuit</em>
+          </h3>
+        </div>
+        <RaceView path={road} names={names} />
       </div>
     </section>
   );

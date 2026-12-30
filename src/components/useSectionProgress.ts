@@ -2,7 +2,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 export function jumpToScene(progress: number) {
-  const timeline = ScrollTrigger.getAll().find(t => t.trigger === document.getElementById("home"));
+  const timeline = ScrollTrigger.getById("cinematic");
   if (!timeline) {
     window.addEventListener("cinematic-ready", () => jumpToScene(progress), { once: true });
     return;
@@ -21,7 +21,8 @@ export function useSectionProgress(ref: RefObject<HTMLElement>, start:number, en
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let last = -1;
     function update(event?: Event) {
-      const p = (event as CustomEvent)?.detail?.progress ?? 0;
+      const p = (event as CustomEvent)?.detail?.progress ??
+        ScrollTrigger.getById("cinematic")?.progress ?? 0;
       const progress = Math.min(1, Math.max(0, (p-start)/(end-start)));
       if (last === progress || !ref.current) return;
       last = progress;

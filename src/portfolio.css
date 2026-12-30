@@ -332,12 +332,11 @@
   overflow: hidden;
   pointer-events: none;
 }
-.pixel-grain canvas {
+.pixel-grain::before {
+  content: "";
   position: absolute;
   inset: -5%;
-  width: 110%;
-  height: 110%;
-  image-rendering: pixelated;
+  background-image: url("/folio/grain.webp");
 }
 .mobile-grain {
   display: none;
@@ -348,8 +347,8 @@
     display: block;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .pixel-grain canvas {
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
+  .pixel-grain::before {
     animation: grain-shift 0.8s steps(1, end) infinite;
   }
   @keyframes grain-shift {

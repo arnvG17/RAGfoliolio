@@ -1,15 +1,23 @@
-import { useState, useEffect } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import { MessageCircle, X } from "lucide-react";
-import Chatbot from "./Chatbot";
-import { getBackendUrl, DEFAULT_API_BASE } from "../config";
+import { getBackendUrl } from "../config";
+
+const Chatbot = lazy(() => import("./Chatbot"));
 
 export default function ChatWidget() {
   const [open, setOpen] = useState(false);
-  const [apiUrl, setApiUrl] = useState(`${DEFAULT_API_BASE}/rag`);
+  const [apiUrl, setApiUrl] = useState(null);
 
   useEffect(() => {
-    getBackendUrl().then((url) => setApiUrl(`${url}/rag`));
-  }, []);
+    if (!open || apiUrl) return;
+    let cancelled = false;
+    getBackendUrl().then((url) => {
+      if (!cancelled) setApiUrl(`${url}/rag`);
+    });
+    return () => { cancelled = true; };
+  }, [open, apiUrl]);
+
+  const loading = <p role="status" style={{ padding: 16, color: "#fff" }}>Loading chat…</p>;
 
   return (
     <>
@@ -82,49 +90,53 @@ export default function ChatWidget() {
               border: "1px solid #22282f",
             }}
           >
-            <Chatbot
-              apiUrl={apiUrl}
-              title="Ask Arnav AI"
-              placeholder="Ask me about Arnav's projects, skills, or what he's listening to…"
-              // Override the default styles for the widget context
-              customStyles={{
-                container: {
-                  minHeight: "100%",
-                  height: "100%",
-                  maxWidth: "none",
-                  width: "100%",
-                  margin: 0,
-                  border: "none",
-                  borderRadius: 0,
-                  boxShadow: "none",
-                  display: "flex",
-                  flexDirection: "column",
-                },
-                messagesContainer: {
-                  flex: 1,
-                  overflowY: "auto",
-                  overflowX: "hidden",
-                  maxHeight: "none",
-                  // Custom scrollbar styling
-                  scrollbarWidth: "thin",
-                  scrollbarColor: "#22c55e #151a1f",
-                  // Webkit scrollbar styling
-                  WebkitScrollbar: {
-                    width: "6px",
-                  },
-                  WebkitScrollbarTrack: {
-                    background: "#151a1f",
-                  },
-                  WebkitScrollbarThumb: {
-                    background: "#22c55e",
-                    borderRadius: "3px",
-                  },
-                  WebkitScrollbarThumbHover: {
-                    background: "#16a34a",
-                  },
-                }
-              }}
-            />
+            <Suspense fallback={loading}>
+              {apiUrl ? (
+                <Chatbot
+                  apiUrl={apiUrl}
+                  title="Ask Arnav AI"
+                  placeholder="Ask me about Arnav's projects, skills, or what he's listening to…"
+                  // Override the default styles for the widget context
+                  customStyles={{
+                    container: {
+                      minHeight: "100%",
+                      height: "100%",
+                      maxWidth: "none",
+                      width: "100%",
+                      margin: 0,
+                      border: "none",
+                      borderRadius: 0,
+                      boxShadow: "none",
+                      display: "flex",
+                      flexDirection: "column",
+                    },
+                    messagesContainer: {
+                      flex: 1,
+                      overflowY: "auto",
+                      overflowX: "hidden",
+                      maxHeight: "none",
+                      // Custom scrollbar styling
+                      scrollbarWidth: "thin",
+                      scrollbarColor: "#22c55e #151a1f",
+                      // Webkit scrollbar styling
+                      WebkitScrollbar: {
+                        width: "6px",
+                      },
+                      WebkitScrollbarTrack: {
+                        background: "#151a1f",
+                      },
+                      WebkitScrollbarThumb: {
+                        background: "#22c55e",
+                        borderRadius: "3px",
+                      },
+                      WebkitScrollbarThumbHover: {
+                        background: "#16a34a",
+                      },
+                    }
+                  }}
+                />
+              ) : loading}
+            </Suspense>
           </div>
         </div>
       )}

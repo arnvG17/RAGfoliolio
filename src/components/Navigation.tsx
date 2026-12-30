@@ -2,7 +2,7 @@ import { jumpToScene } from "./useSectionProgress";
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Menu, X, Moon, Sun } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { useNavigate, useLocation } from "react-router-dom";
 
 const Navigation = ({
@@ -250,7 +250,7 @@ const Navigation = ({
         {isMenuOpen && (
           <>
             {/* Dark Backdrop Overlay */}
-            <motion.div
+            <m.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -260,7 +260,7 @@ const Navigation = ({
             />
 
             {/* Sliding Sidebar Drawer */}
-            <motion.div
+            <m.div
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
@@ -323,7 +323,7 @@ const Navigation = ({
                   </a>
                 </Button>
               </div>
-            </motion.div>
+            </m.div>
           </>
         )}
       </AnimatePresence>

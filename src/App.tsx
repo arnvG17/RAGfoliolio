@@ -1,7 +1,4 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { LazyMotion, domAnimation } from "framer-motion";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -24,9 +21,7 @@ import ChatWidget from "./components/ChatWidget.jsx";
 import "./font/fonts.css";
 import "./portfolio.css";
 
-const queryClient = new QueryClient();
-
-const App = () => {
+function PortfolioHome() {
   const [light, setLight] = useState(() => {
     try {
       return localStorage.getItem("portfolio-theme") === "light";
@@ -44,75 +39,74 @@ const App = () => {
   }
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({
-      duration: 2.2,
-      wheelMultiplier: 0.8,
-      touchMultiplier: 1.5,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      gestureOrientation: "both",
-      autoRaf: true,
-      anchors: true,
-    });
-    lenis.on("scroll", ScrollTrigger.update);
-    return () => lenis.destroy();
+    const smoothScroll = matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)");
+    let lenis: Lenis | undefined;
+    function updateScrolling() {
+      lenis?.destroy();
+      lenis = undefined;
+      if (!smoothScroll.matches) return;
+      lenis = new Lenis({
+        duration: 1,
+        wheelMultiplier: 0.8,
+        autoRaf: true,
+        anchors: true,
+      });
+      lenis.on("scroll", ScrollTrigger.update);
+    }
+    updateScrolling();
+    smoothScroll.addEventListener("change", updateScrolling);
+    return () => {
+      smoothScroll.removeEventListener("change", updateScrolling);
+      lenis?.destroy();
+    };
   }, []);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Suspense fallback={null}>
-            <Routes>
-              <Route
-                path="/"
-                element={
-                  <div
-                    className="relative portfolio"
-                    data-theme={light ? "light" : "dark"}
-                  >
-                    <div className="portfolio-texture" aria-hidden="true">
-                      <Noise />
-                    </div>
-                    <DitherTrail trailColor={light ? "#087238" : "#D0FBB6"} />
-                    <Navigation light={light} toggleTheme={toggleTheme} />
-                    <main>
-                      <CinematicHero />
-                      <ChatWidget />
-                      <div id="further-content">
-                        <ProjectsSection />
-                        <ContactSection />
-                      </div>
-                    </main>
-                  </div>
-                }
-              />
-
-              <Route path="/rag" element={<RagManager />} />
-              <Route path="/rag-manager" element={<RagManager />} />
-              <Route path="/blogs" element={<BlogsList />} />
-              {studyTopics.map(({ slug, title }) => (
-                <Route
-                  key={slug}
-                  path={`/blogs/${slug}`}
-                  element={<StudyTopic title={title} />}
-                />
-              ))}
-              <Route
-                path="/blogs/introducing-geist-pixel"
-                element={<GeistPixelBlogPost />}
-              />
-
-              {/* Catch-all route for 404 */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
-        </BrowserRouter>
-      </TooltipProvider>
-    </QueryClientProvider>
+    <LazyMotion features={domAnimation}>
+      <div className="relative portfolio" data-theme={light ? "light" : "dark"}>
+        <div className="portfolio-texture" aria-hidden="true">
+          <Noise />
+        </div>
+        <DitherTrail trailColor={light ? "#087238" : "#D0FBB6"} />
+        <Navigation light={light} toggleTheme={toggleTheme} />
+        <main>
+          <CinematicHero />
+          <ChatWidget />
+          <div id="further-content">
+            <ProjectsSection />
+            <ContactSection />
+          </div>
+        </main>
+      </div>
+    </LazyMotion>
   );
-};
+}
+
+const App = () => (
+  <BrowserRouter>
+    <Suspense fallback={null}>
+      <Routes>
+        <Route path="/" element={<PortfolioHome />} />
+        <Route path="/rag" element={<RagManager />} />
+        <Route path="/rag-manager" element={<RagManager />} />
+        <Route path="/blogs" element={<BlogsList />} />
+        {studyTopics.map(({ slug, title }) => (
+          <Route
+            key={slug}
+            path={`/blogs/${slug}`}
+            element={<StudyTopic title={title} />}
+          />
+        ))}
+        <Route
+          path="/blogs/introducing-geist-pixel"
+          element={<GeistPixelBlogPost />}
+        />
+
+        {/* Catch-all route for 404 */}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
+  </BrowserRouter>
+);
 
 export default App;

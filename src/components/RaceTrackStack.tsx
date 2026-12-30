@@ -145,7 +145,7 @@ export default function RaceTrackStack() {
     else jumpToScene(i === count ? 0.615 : 0.35 + (driveSpan * i) / count);
   }
   return (
-    <section ref={section} id="stack" className="circuit">
+    <section ref={section} className="circuit">
       <div className="pit" aria-hidden={active === count}>
         <h2>✦ my tech stack</h2>
         <div className="track-view">

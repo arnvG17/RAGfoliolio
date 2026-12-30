@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Maximize2, Pause, Play, X } from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import "./ProjectsSection.css";
 
 type Project = {
@@ -90,12 +90,14 @@ function ProjectCard({
   project,
   index,
   active,
+  loadPoster,
   select,
   expand,
 }: {
   project: Project;
   index: number;
   active: boolean;
+  loadPoster: boolean;
   select: (id: number | null) => void;
   expand: () => void;
 }) {
@@ -114,7 +116,7 @@ function ProjectCard({
     return () => observer.disconnect();
   }, [active, select]);
   return (
-    <motion.article
+    <m.article
       className="work"
       style={{ "--slot": index % 3 } as React.CSSProperties}
       initial={reduced ? false : { opacity: 0, y: 24 }}
@@ -135,12 +137,14 @@ function ProjectCard({
           hovering.current = false;
         }}
       >
-        <img
-          loading="lazy"
-          decoding="async"
-          src={`/folio/poster-${id}.webp`}
-          alt={title + " website"}
-        />
+        {loadPoster && (
+          <img
+            loading="lazy"
+            decoding="async"
+            src={`/folio/poster-${id}.webp`}
+            alt={title + " website"}
+          />
+        )}
         {active && (
           <video
             ref={video}
@@ -191,16 +195,30 @@ function ProjectCard({
         </h3>
         {description && <p>{description}</p>}
       </div>
-    </motion.article>
+    </m.article>
   );
 }
 
 export default function ProjectsSection() {
   const [active, select] = useState<number | null>(null);
   const [expanded, setExpanded] = useState<Project | null>(null);
+  const [loadPosters, setLoadPosters] = useState(false);
+  const section = useRef<HTMLElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const projectsSection = section.current!;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setLoadPosters(true);
+      observer.disconnect();
+    }, { rootMargin: "600px 0px" });
+    observer.observe(projectsSection);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section id="projects">
+    <section id="projects" ref={section}>
       <h2>✦ selected works</h2>
       <div className="works-grid">
         {projects.map((project, index) => (
@@ -209,6 +227,7 @@ export default function ProjectsSection() {
             project={project}
             index={index}
             active={active === project.id}
+            loadPoster={loadPosters}
             select={select}
             expand={() => {
               select(null);

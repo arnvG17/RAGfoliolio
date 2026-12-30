@@ -2,7 +2,7 @@ import { Github, Code, Mail } from "lucide-react";
 import { useScrollAnimation } from "@/hooks/use-scroll-animation";
 import ZenitsuAnimation from "./ZenitsuAnimation";
 import { FlowButton } from "@/components/ui/flow-button";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 const ContactSection = () => {
   const headerRef = useScrollAnimation<HTMLDivElement>({ threshold: 0.2 });
@@ -27,7 +27,7 @@ const ContactSection = () => {
           >
             {/* CONTACT watermark — same pattern as Projects */}
             <div className="relative mb-6 md:mb-8 w-full flex flex-col items-center justify-center">
-              <motion.div
+              <m.div
                 className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.15] font-pixel-square text-5xl sm:text-7xl md:text-[9vw] uppercase tracking-[-0.08em] whitespace-nowrap text-white select-none"
                 initial={{ opacity: 0, scale: 0.9, y: 20 }}
                 whileInView={{ opacity: 0.15, scale: 1, y: 0 }}
@@ -35,7 +35,7 @@ const ContactSection = () => {
                 transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
               >
                 CONTACT
-              </motion.div>
+              </m.div>
               <div className="relative flex items-center justify-center gap-2 py-6 z-10">
                 <span className="text-accent text-base">✦</span>
                 <span className="font-instrument-thin-italic text-accent text-3xl sm:text-4xl italic tracking-wide">

@@ -1,101 +1,53 @@
-import React, { useRef, useEffect } from "react";
+import { useEffect, useRef } from "react";
 
-interface CursorDitherTrailProps {
-  trailColor?: string; // monochrome colour of dots
-  dotSize?: number; // side length of a pixel square (1‑4px)
-  fadeDuration?: number; // milliseconds for a dot to vanish
-  className?: string;
-}
-
-export function Component({
-  trailColor = "#D0FBB6", // lime by default
+export default function DitherTrail({
+  trailColor = "#D0FBB6",
   dotSize = 4,
   fadeDuration = 600,
-  className = "w-full h-full",
-}: CursorDitherTrailProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
+}) {
+  const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let width = canvas.clientWidth;
-    let height = canvas.clientHeight;
-    canvas.width = width;
-    canvas.height = height;
-
-    // Adjust on resize
-    const onResize = () => {
-      width = canvas.clientWidth;
-      height = canvas.clientHeight;
-      canvas.width = width;
-      canvas.height = height;
-    };
-    window.addEventListener("resize", onResize);
-
-    // Convert hex → rgba once
-    const int = parseInt(trailColor.replace("#", ""), 16);
-    const r = (int >> 16) & 255;
-    const g = (int >> 8) & 255;
-    const b = int & 255;
-
-    // Simple 2×2 Bayer matrix for random‑looking dither threshold
-    const bayer = [0, 2, 3, 1];
-
-    const paintDot = (x: number, y: number) => {
-      // For debug: always paint a fully opaque square so we can verify
-      ctx.fillStyle = `rgba(${r},${g},${b},1)`;
-      ctx.fillRect(x, y, dotSize, dotSize);
-    };;
-
-    let lastTime = performance.now();
-    const fadeStep = () => {
-      const now = performance.now();
-      const delta = now - lastTime;
-      lastTime = now;
-      // Clear with low alpha to fade previous dots
-      const fadeAlpha = delta / fadeDuration;
-      ctx.fillStyle = `rgba(0,0,0,${fadeAlpha})`;
-      ctx.globalCompositeOperation = "destination-out";
-      ctx.fillRect(0, 0, width, height);
-      ctx.globalCompositeOperation = "source-over";
-      requestAnimationFrame(fadeStep);
-    };
-    requestAnimationFrame(fadeStep);
-
-    const onMove = (e: MouseEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      const x = Math.floor((e.clientX - rect.left) / dotSize) * dotSize;
-      const y = Math.floor((e.clientY - rect.top) / dotSize) * dotSize;
-      paintDot(x, y);
-    };
-    window.addEventListener("mousemove", onMove);
-
+    const canvas = ref.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    const dots: { x: number; y: number; time: number }[] = [];
+    function resize() {
+      canvas!.width = innerWidth;
+      canvas!.height = innerHeight;
+      dots.length = 0;
+    }
+    resize();
+    function draw(now: number) {
+      ctx!.clearRect(0, 0, canvas!.width, canvas!.height);
+      while (dots.length && now - dots[0].time > fadeDuration) dots.shift();
+      ctx!.fillStyle = trailColor;
+      for (const dot of dots) {
+        ctx!.globalAlpha = Math.max(
+          0,
+          Math.min(1, 1 - (now - dot.time) / fadeDuration),
+        );
+        ctx!.fillRect(dot.x, dot.y, dotSize, dotSize);
+      }
+      frame = dots.length ? requestAnimationFrame(draw) : 0;
+    }
+    function move(event: PointerEvent) {
+      if (event.pointerType === "touch" || reduced.matches) return;
+      const x = Math.floor(event.clientX / dotSize) * dotSize;
+      const y = Math.floor(event.clientY / dotSize) * dotSize;
+      const previous = dots[dots.length - 1];
+      if (previous?.x === x && previous.y === y) return;
+      dots.push({ x, y, time: performance.now() });
+      if (!frame) frame = requestAnimationFrame(draw);
+    }
+    window.addEventListener("resize", resize);
+    window.addEventListener("pointermove", move, { passive: true });
     return () => {
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("resize", onResize);
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", move);
     };
   }, [trailColor, dotSize, fadeDuration]);
-
-  return <canvas ref={canvasRef} className={className} style={{ zIndex: -1 }} />;
+  return <canvas className="dither-trail" ref={ref} aria-hidden="true" />;
 }
-
-export default Component;
-
-// --------------------------------
-// 21st.dev controls for quick edits
-// --------------------------------
-export const controls = {
-  trailColor: { type: "color", label: "Dot colour", default: "#B6FF8E" },
-  dotSize: { type: "number", label: "Dot size", min: 1, max: 4, step: 1, default: 2 },
-  fadeDuration: {
-    type: "number",
-    label: "Fade (ms)",
-    min: 200,
-    max: 2000,
-    step: 100,
-    default: 600,
-  },
-};

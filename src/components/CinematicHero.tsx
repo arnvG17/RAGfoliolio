@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { jumpToScene, useSectionProgress } from "./useSectionProgress";
 
+import Noise from "./Noise";
 import RaceTrackStack from "./RaceTrackStack";
 import "./CinematicHero.css";
 
@@ -184,17 +185,16 @@ const CinematicHero = () => {
       if (aborted) return;
       setReady(true);
 
-      for (let b = CRITICAL_BATCH; b < FRAME_COUNT_1; b += BG_BATCH) {
-        if (aborted) return;
-        const batch = Array.from({ length: Math.min(BG_BATCH, FRAME_COUNT_1 - b) }, (_, j) => b + j);
+      // Preserve the animation timeline. Only change the download order when
+      // a phone scrolls past images that haven't arrived yet.
+      const pending = Array.from({ length: TOTAL_FRAMES - CRITICAL_BATCH }, (_, i) => i + CRITICAL_BATCH);
+      const phone = matchMedia("(max-width: 900px), (pointer: coarse) and (max-height: 500px)");
+      while (pending.length && !aborted) {
+        const target = Math.round(targetFrameRef.current);
+        const next = phone.matches ? pending.findIndex(index => index >= target) : 0;
+        const batch = pending.splice(Math.max(0, next), BG_BATCH);
         await Promise.all(batch.map(loadImg));
-        await new Promise<void>((r) => { const id = setTimeout(r, BG_DELAY); timeouts.push(id); });
-      }
-
-      for (let b = FRAME_COUNT_1; b < TOTAL_FRAMES; b += BG_BATCH) {
         if (aborted) return;
-        const batch = Array.from({ length: Math.min(BG_BATCH, TOTAL_FRAMES - b) }, (_, j) => b + j);
-        await Promise.all(batch.map(loadImg));
         await new Promise<void>((r) => { const id = setTimeout(r, BG_DELAY); timeouts.push(id); });
       }
     };
@@ -219,7 +219,19 @@ const CinematicHero = () => {
     const EXPERTISE_SCROLL_END = 0.90; // About to Expertise text scroll completes
     const STACK_END = 1.0;             // Next section fully active
 
+    // Keep the same scene when a phone rotation changes the pinned distance.
+    const landscape = matchMedia("(orientation: landscape)");
+    let wasLandscape = landscape.matches;
+    let scene = 0;
     const trigger = ScrollTrigger.create({
+      onRefresh: (self) => {
+        if (wasLandscape === landscape.matches) return;
+        wasLandscape = landscape.matches;
+        if (scene > 0 && scene < 1) {
+          self.scroll(self.start + scene * (self.end - self.start));
+          self.update();
+        }
+      },
       trigger: sectionRef.current,
       start: "top top",
       end: "+=800%",
@@ -230,6 +242,7 @@ const CinematicHero = () => {
       fastScrollEnd: true,
       onUpdate: (self) => {
         const p = self.progress;
+        if (wasLandscape === landscape.matches) scene = p;
         const mainPanel = sectionRef.current?.querySelector<HTMLElement>(".cinematic-h-panel-main");
         if (mainPanel && p <= EXPERTISE_SCROLL_END) {
           mainPanel.style.opacity = "1";
@@ -459,6 +472,7 @@ const CinematicHero = () => {
 
         {/* ═══ Panel 1: Original cinematic split-screen ═══ */}
         <div className="cinematic-h-panel cinematic-h-panel-main">
+          <div className="mobile-grain"><Noise /></div>
 
           {/* ─── LEFT: Seamlessly scrolling text container ─── */}
           <div className="cinematic-left">

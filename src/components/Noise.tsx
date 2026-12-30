@@ -1,68 +1,27 @@
-import { useRef, useEffect } from 'react';
+import { useEffect, useRef } from "react";
 
-const Noise = ({
-  patternSize = 300,
-  patternScaleX = 18,
-  patternScaleY = 100,
-  patternRefreshInterval = 6,
+// Generate the original grayscale pixel field once. CSS shifts the sample
+// instead of reallocating a 4 MB ImageData buffer on every grain update.
+export default function Noise({
   patternAlpha = 55,
-}) => {
-  const grainRef = useRef(null);
-
+}: {
+  patternAlpha?: number;
+}) {
+  const grain = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const canvas = grainRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext('2d', { alpha: true });
+    const ctx = grain.current?.getContext("2d");
     if (!ctx) return;
-
-    let frame = 0;
-    let animationId;
-    const canvasSize = 1024;
-
-    const resize = () => {
-      if (!canvas) return;
-      canvas.width = canvasSize;
-      canvas.height = canvasSize;
-      
-      canvas.style.width = '100vw';
-      canvas.style.height = '100vh';
-    };
-
-    const drawGrain = () => {
-      const imageData = ctx.createImageData(canvasSize, canvasSize);
-      const data = imageData.data;
-      
-      for (let i = 0; i < data.length; i += 4) {
-        const value = Math.random() * 255;
-        data[i] = value;
-        data[i + 1] = value;
-        data[i + 2] = value;
-        data[i + 3] = patternAlpha;
-      }
-      
-      ctx.putImageData(imageData, 0, 0);
-    };
-
-    const loop = () => {
-      if (frame % patternRefreshInterval === 0) {
-        drawGrain();
-      }
-      frame++;
-      animationId = window.requestAnimationFrame(loop);
-    };
-
-    window.addEventListener('resize', resize);
-    resize();
-    loop();
-
-    return () => {
-      window.removeEventListener('resize', resize);
-      window.cancelAnimationFrame(animationId);
-    };
-  }, [patternSize, patternScaleX, patternScaleY, patternRefreshInterval, patternAlpha]);
-
-  return <canvas className="pointer-events-none absolute inset-0 w-full h-full" style={{ imageRendering: 'pixelated', zIndex: -1 }} ref={grainRef} />;
-};
-
-export default Noise;
+    const image = ctx.createImageData(1024, 1024);
+    for (let i = 0; i < image.data.length; i += 4) {
+      const gray = Math.random() * 255;
+      image.data[i] = image.data[i + 1] = image.data[i + 2] = gray;
+      image.data[i + 3] = patternAlpha;
+    }
+    ctx.putImageData(image, 0, 0);
+  }, [patternAlpha]);
+  return (
+    <div className="pixel-grain" aria-hidden="true">
+      <canvas ref={grain} width="1024" height="1024" />
+    </div>
+  );
+}

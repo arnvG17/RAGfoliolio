@@ -106,9 +106,15 @@
 .portfolio[data-theme="light"] .contact-content a:hover .bg-accent {
   background: #96f9b1;
 }
-@media (max-width: 900px) {
-  .portfolio[data-theme="light"] .cinematic-left {
-    background-color: rgb(245 246 239 / 0.69);
+@media (max-width: 900px),
+  (pointer: coarse) and (max-height: 500px) and (max-width: 1024px) {
+  /* The mobile text always sits over the original black-masked footage. */
+  .portfolio .cinematic-h-panel-main {
+    --lime: #30ff38;
+    --subtle: #dedfdd;
+    --accent-foreground: 0 0% 4%;
+    color: #f5f6f2;
+    background: #0a0a0a;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -211,5 +217,225 @@
       background-color 0.85s ease var(--lag),
       border-color 0.8s ease var(--lag),
       color 0.8s ease var(--lag);
+  }
+}
+
+/* Keep the drawing surface aligned with the hero when the viewport rotates. */
+.cinematic-canvas-wrapper .cinematic-canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .portfolio nav {
+    top: 8px;
+    padding-block: 5px;
+  }
+  .portfolio .opening-layout,
+  .portfolio .statement {
+    padding: 68px 5vw 8px;
+  }
+  .portfolio .headline h1 {
+    font-size: 9vh;
+    margin: 2vh 0;
+  }
+  .portfolio .hero-actions a:first-child {
+    padding: 0.65em 1em;
+  }
+  .portfolio .social-strip {
+    padding: 2vh 60px 1vh 0;
+  }
+  .portfolio .statement h2 {
+    margin-bottom: 2vh;
+    font-size: 23px;
+  }
+  .portfolio .statement p {
+    font-size: min(3.2vw, 5.5vh);
+  }
+  .portfolio .cinematic-h-panel-stack .pit {
+    display: grid;
+    grid-template-columns: 54% 46%;
+    gap: 0;
+    padding: 66px 4vw 6px;
+  }
+  .portfolio .pit h2 {
+    font-size: 22px;
+    margin: 0;
+  }
+  .portfolio .pit-info {
+    padding: 0 1vw;
+  }
+  .portfolio .pit-info h3 {
+    margin: 6px 0;
+    font-size: 24px;
+  }
+  .portfolio .pit-info p {
+    min-height: 5.4em;
+    font-size: 13px;
+    line-height: 1.32;
+  }
+  .portfolio .track-view {
+    margin: auto;
+    max-width: 90vh;
+  }
+  .portfolio .track-plane button {
+    transform: translate(-50%, -50%) translateZ(26px) rotateX(-37deg);
+  }
+  .portfolio .track-actions {
+    margin: 6px 48px 0 0;
+  }
+  .portfolio .track-actions button {
+    padding: 6px;
+  }
+  .portfolio .track-actions b {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .portfolio .mobile-drawer {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 78px;
+    z-index: 1001;
+  }
+}
+
+/* Original pixel field behind the typography and circuit. */
+.portfolio {
+  isolation: isolate;
+}
+.portfolio .circuit,
+.portfolio #projects {
+  background: transparent;
+}
+.portfolio-texture,
+.dither-trail {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+.portfolio-texture {
+  z-index: -1;
+  transition: opacity 0.85s;
+}
+.portfolio[data-theme="light"] .portfolio-texture {
+  opacity: 0.32;
+}
+.dither-trail {
+  z-index: 12;
+  width: 100%;
+  height: 100%;
+}
+.pixel-grain,
+.mobile-grain {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pixel-grain canvas {
+  position: absolute;
+  inset: -5%;
+  width: 110%;
+  height: 110%;
+  image-rendering: pixelated;
+}
+.mobile-grain {
+  display: none;
+}
+@media (max-width: 900px),
+  (pointer: coarse) and (max-height: 500px) and (max-width: 1024px) {
+  .mobile-grain {
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pixel-grain canvas {
+    animation: grain-shift 0.8s steps(1, end) infinite;
+  }
+  @keyframes grain-shift {
+    12.5% {
+      transform: translate(-3%, 2%);
+    }
+    25% {
+      transform: translate(2%, 3%);
+    }
+    37.5% {
+      transform: translate(-1%, -2%);
+    }
+    50% {
+      transform: translate(3%, 1%);
+    }
+    62.5% {
+      transform: translate(-2%, 3%);
+    }
+    75% {
+      transform: translate(1%, -3%);
+    }
+    87.5% {
+      transform: translate(3%, 3%);
+    }
+  }
+  .portfolio nav {
+    transition:
+      width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+      left 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+      padding 0.7s,
+      background-color 0.85s,
+      color 0.75s,
+      border-color 0.75s;
+  }
+}
+.portfolio nav[data-expanded="true"] {
+  width: 94%;
+  max-width: 1400px;
+}
+.portfolio nav[data-expanded="false"] {
+  width: 86%;
+}
+@media (min-width: 768px) {
+  .portfolio nav[data-expanded="false"] {
+    width: min(680px, 94vw);
+    padding-inline: 20px;
+  }
+  .portfolio nav[data-expanded="false"] > div:nth-child(2) {
+    gap: 16px;
+  }
+  .portfolio nav[data-expanded="true"] {
+    padding-block: 16px;
+  }
+}
+@media (min-width: 1025px) {
+  .portfolio nav[data-expanded="false"] {
+    left: max(30%, 356px);
+  }
+}
+.statement h2 {
+  position: relative;
+}
+.statement h2::before {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font:
+    500 min(8vw, 14vh)/1 "Geist Pixel Square",
+    monospace;
+  letter-spacing: -0.08em;
+  white-space: nowrap;
+  color: var(--ink);
+  opacity: 0.047;
+  pointer-events: none;
+}
+#about h2::before {
+  content: "ABOUT ME";
+}
+#expertise h2::before {
+  content: "EXPERTISE";
+}
+@media (max-width: 900px) {
+  .statement h2::before {
+    color: #fff;
+    font-size: 14vw;
   }
 }

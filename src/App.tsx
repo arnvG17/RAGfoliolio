@@ -13,6 +13,8 @@ const BlogsList = lazy(() => import("./pages/BlogsList"));
 const StudyTopic = lazy(() => import("./pages/StudyTopic"));
 import { studyTopics } from "./pages/studyTopics";
 const GeistPixelBlogPost = lazy(() => import("./pages/GeistPixelBlogPost"));
+import Noise from "./components/Noise";
+import DitherTrail from "./components/cursor-dither-trail";
 import Navigation from "./components/Navigation";
 import CinematicHero from "./components/CinematicHero";
 import ProjectsSection from "./components/ProjectsSection";
@@ -71,6 +73,10 @@ const App = () => {
                     className="relative portfolio"
                     data-theme={light ? "light" : "dark"}
                   >
+                    <div className="portfolio-texture" aria-hidden="true">
+                      <Noise />
+                    </div>
+                    <DitherTrail trailColor={light ? "#087238" : "#D0FBB6"} />
                     <Navigation light={light} toggleTheme={toggleTheme} />
                     <main>
                       <CinematicHero />

@@ -156,6 +156,7 @@ const Navigation = ({
   return (
     <>
       <nav
+        data-expanded={activeSection === "stack" || activeSection === "projects"}
         className={`fixed top-6 z-[100] transition-all duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)]
           backdrop-blur-xl border rounded-full 
           flex items-center justify-between py-3 px-6 md:px-8
@@ -241,7 +242,8 @@ const Navigation = ({
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="fixed top-0 right-0 h-full w-[300px] z-[100] md:hidden bg-background/95 backdrop-blur-2xl border-l border-white/10 p-6 flex flex-col justify-between shadow-2xl"
+              data-lenis-prevent
+              className="mobile-drawer fixed top-0 right-0 h-full w-[300px] z-[100] md:hidden bg-background/95 backdrop-blur-2xl border-l border-white/10 p-6 flex flex-col justify-between shadow-2xl"
             >
               <div>
                 {/* Header inside Sidebar */}
@@ -257,6 +259,7 @@ const Navigation = ({
                   </div>
                   <button
                     className="flex items-center justify-center w-10 h-10 rounded-full bg-white/5 border border-white/10 text-foreground hover:bg-white/10 transition-colors"
+                    aria-label="Close menu"
                     onClick={() => setIsMenuOpen(false)}
                   >
                     <X size={20} />

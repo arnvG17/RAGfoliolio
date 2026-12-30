@@ -247,7 +247,7 @@
 }
 
 /* ─── Responsive ─── */
-@media (max-width: 900px) {
+@media (max-width: 900px), (pointer: coarse) and (max-height: 500px) and (max-width: 1024px) {
   .cinematic-section {
     height: 100vh;
     overflow: hidden;
@@ -416,7 +416,7 @@
 .statement p{margin:auto;font:500 clamp(23px,min(3vw,5.1vh),60px)/1.22 'Geist Sans',sans-serif;letter-spacing:-.05em;text-wrap:balance}
 .cinematic-h-panel-stack .circuit{width:100%}
 .cinematic-h-panel-stack .pit{display:grid}
-@media(max-width:900px){
+@media (max-width: 900px), (pointer: coarse) and (max-height: 500px) and (max-width: 1024px){
  .opening-layout,.statement{padding:100px 6vw 5vh}
  .headline h1{font-size:min(11vw,10vh)}
  .statement p{font-size:clamp(20px,min(7.2vw,4.2vh),38px)}

@@ -1,0 +1,43 @@
+.handoff svg {
+  display:block;
+  width:100%;
+  background:#101821;
+  color:#edf4ff;
+  font:16px var(--mono);
+  border-radius:4px;
+}
+.handoff svg text {font-family:var(--mono)}
+.handoff svg:not(#ghDiagram) text:not([fill]) {fill:#edf4ff}
+.gh-top,.gh-meter {
+  display:flex;
+  justify-content:space-between;
+  font:14px var(--mono);
+}
+.gh-top {text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px}
+.gh-meter {gap:10px;margin:12px 0}
+.gh-meter span {flex:1;text-align:center;border:1px solid var(--line);padding:9px 0;background:var(--bg)}
+#ghSeven {color:var(--blue);font-weight:600}
+.gh-tools {display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}
+#ghExplain h3 {margin:22px 0 10px}
+#ghExplain p {font-size:17px;line-height:1.55;margin:12px 0}
+#ghMath {font:15px/1.65 var(--mono);background:var(--bg);padding:14px;white-space:pre-line;border-left:3px solid var(--blue)}
+#ghExplain #ghHint {margin-bottom:0}
+@keyframes signalFlow {to {stroke-dashoffset:-28}}
+@media(prefers-reduced-motion:no-preference) {
+  .gh-flow {animation:signalFlow 1.1s linear infinite}
+}
+@media(max-width:600px){
+  .article .figure.handoff {padding:12px}
+  .gh-tools.controls button {padding:8px 7px;font-size:11px}
+  #ghMath {font-size:13px;padding:9px}
+}
+
+
+.gh-example {display:grid;grid-template-columns:24% 1fr;align-items:center;gap:5%}
+#ghDigit {image-rendering:pixelated;width:100%;margin:0}
+.gh-result,#ghSlope {font:14px/1.65 var(--mono);margin-top:12px}
+.gh-result div {background:var(--track);height:9px;margin-top:5px}
+.gh-result i {display:block;background:var(--blue);height:100%}
+#ghCurve {margin-bottom:15px}
+#ghSlope {background:var(--bg);padding:12px;border-left:3px solid var(--blue)}
+@media(max-width:550px){.gh-result,#ghSlope{font-size:12px}}

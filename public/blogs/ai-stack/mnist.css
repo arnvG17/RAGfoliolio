@@ -1,0 +1,60 @@
+.digit-lab {container-type:inline-size}
+.digit-lab .dl-pair {display:grid;grid-template-columns:1fr 1fr;gap:5%}
+.digit-lab canvas {width:100%;margin:0;box-sizing:border-box;image-rendering:pixelated}
+#inkPad {cursor:crosshair;touch-action:none;image-rendering:auto;background:#090909}
+.digit-lab .label {margin:20px 0 10px;letter-spacing:.04em}
+.digit-lab .dl-pair .label {margin-top:0;font-size:clamp(10px,3cqw,14px)}
+.digit-lab .controls {margin:16px 0;flex-wrap:wrap}
+.dl-status {font:500 clamp(14px,3.8cqw,20px)/1.5 var(--mono);padding:12px 0;border-block:1px solid var(--line)}
+#patternBank,#testDigits {display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+#patternBank button,#testDigits button {background:#090909;border:1px solid var(--line);min-width:0;padding:2px;cursor:pointer;color:white}
+#patternBank button[aria-pressed=true],#patternBank button:hover {outline:2px solid var(--blue);outline-offset:1px}
+#patternBank canvas,#testDigits canvas {border:none}
+#patternBank span {display:block;height:5px;background:#8ed7ff}
+.dl-detail {display:grid;grid-template-columns:26% 1fr;gap:15px;align-items:center;margin:18px 0;font:14px/1.6 var(--mono)}
+.dl-row {display:grid;grid-template-columns:1em 4.8em 1fr 5em;align-items:center;gap:6px;font:clamp(11px,3cqw,15px)/2 var(--mono)}
+.dl-row>div {background:var(--track);height:10px}
+.dl-row i {display:block;background:var(--muted);height:100%}
+.dl-row strong,.dl-row span {text-align:right}
+.dl-best i {background:var(--blue)}
+.dl-best {color:var(--blue)}
+#digitBars:before,#voteBars:before {content:"Digit · Raw score · Probability";display:block;font:12px var(--mono);margin:12px 0}
+#testDigits {grid-template-columns:repeat(10,1fr);margin-top:15px}
+#testDigits .dl-error {border:2px solid var(--coral)}
+@container (max-width:410px){
+  #testDigits {grid-template-columns:repeat(5,1fr)}
+  .dl-detail {font-size:12px}
+  .digit-lab .controls button {padding:10px;font-size:13px}
+  .digit-lab .dl-pair .label {min-height:32px}
+}
+
+
+.pay-grid {display:grid;grid-template-columns:repeat(4,1fr);font:clamp(11px,2vw,15px)/2 var(--mono);text-align:right}
+.pay-grid span,.pay-grid b {border-bottom:1px solid var(--track)}
+.pay-grid .pay-focus {color:var(--blue);font-weight:700}
+#part-2 .figure label {display:block;margin-top:14px}
+#part-2 .formula {font-size:clamp(14px,2vw,18px)}
+#lossExample label {display:block;margin-bottom:14px}
+.loss-result {display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.loss-result div {padding:12px;background:var(--bg);border-top:2px solid var(--blue)}
+.loss-result b {display:block;font:16px/2 var(--mono)}
+.split-strip {display:grid;grid-template-columns:8fr 1fr 1fr;gap:3px;text-align:center;font:14px/3 var(--mono)}
+.split-strip span {background:var(--ink);color:var(--bg)}
+.split-strip span:first-child {background:var(--blue)}
+.split-strip span:last-child {background:var(--track);color:var(--ink)}
+#fitStudy button[aria-pressed=false] {color:var(--ink);background:transparent;border-color:var(--line)}
+#practicePlot {width:100%;display:block;margin:20px 0 12px}
+#practicePlot text {fill:var(--ink);font:19px var(--mono)}
+#practicePlot polyline {fill:none;stroke-width:3}
+#practicePlot .fit-line {stroke:var(--blue);stroke-opacity:.8}
+#practicePlot .true-line {stroke:var(--ink);stroke-dasharray:7 6}
+#fitNumbers {margin-top:18px}
+#fitNumbers div {display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--track)}
+#fitNumbers b {font:15px var(--mono)}
+#fitStudy #fitExplanation {margin-bottom:0}
+@media(max-width:550px){
+  .loss-result {grid-template-columns:1fr;gap:6px}
+  .split-strip {font-size:11px}
+  #practicePlot text {font-size:23px}
+  #fitStudy .controls button {font-size:12px;padding:10px}
+}

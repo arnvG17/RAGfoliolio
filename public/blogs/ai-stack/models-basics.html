@@ -7,6 +7,10 @@
     <script src="./appearance.js"></script>
     <link rel="stylesheet" href="./guide.css" />
     <script defer src="./interactions.js"></script>
+    <link rel="stylesheet" href="./mnist.css" />
+    <script defer src="./mnist-data.js"></script>
+    <script defer src="./mnist.js"></script>
+    <script defer src="./validation.js"></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -36,10 +40,7 @@
         <div>
           <span class="eyebrow">Layer 04 / Models / 01</span>
           <h1>Start with <em>data.</em></h1>
-          <p class="lede">
-            Before we build a language model, understand why we collect data and
-            how a machine learns patterns from examples.
-          </p>
+          <p class="lede">Can we use a person’s IQ score to estimate their monthly pay?</p>
         </div>
         <div class="chapter-meta">
           <span class="label">Position in the stack</span>
@@ -70,232 +71,337 @@
               title="Energy"
             ></a>
           </div>
-          <p>8 min read · Part 1 of 7</p>
+          <p>6 min read · Part 1 of 7</p>
         </div>
       </section>
       <div class="article-layout">
         <aside class="toc" aria-label="Chapter contents">
           <div class="toc-title label">In this chapter</div>
-          <a href="#part-1">What is data science?</a
-          ><a href="#part-2">Linear regression: predict a number</a
-          ><a href="#part-3">Linear classification: decide a category</a
-          ><a href="#part-4">Activations and softmax</a
-          ><a href="#part-5">Train, validate, test</a
+          <a href="#part-1">Read the graph</a
+          ><a href="#part-2">Fit a line</a
+          ><a href="#part-3">Classify a digit</a
+          ><a href="#part-5">Softmax</a
+          ><a href="#part-7">Train the model</a
+          ><a href="#testing-validation">Testing and validation</a
+          ><a href="#bias-variance">Bias and variance</a
           ><a class="back" href="models.html">Back to Models</a
           ><a class="back" href="index.html">Back to the stack</a>
         </aside>
         <article class="article">
           <section id="part-1">
-            <h2>What is data science?</h2>
-            <p>
-              Data science begins with collecting, cleaning, examining and
-              interpreting data. It asks questions, identifies patterns,
-              measures uncertainty and translates findings into useful
-              decisions. A dataset is a collection of observations; each
-              observation may contain features, and sometimes a known target or
-              label.
-            </p>
-            <p>
-              For example, record study hours and exam marks. A trend in the
-              data may suggest an association, but association does not prove
-              causation. A model can be used to make predictions about new
-              observations; evaluation tells us how reliable those predictions
-              are.
-            </p>
+            <h2>What can the dots tell us?</h2>
+            <p>Each dot is one of 935 workers in 1980. Read across for IQ and up for monthly pay.</p>
             <div class="figure">
-              <span class="label">From observations to insight</span>
-              <div class="pipeline">
-                <div class="node">
-                  <b>Collect</b><small>Observations</small>
-                </div>
-                <div class="connector" aria-hidden="true">›</div>
-                <div class="node">
-                  <b>Clean</b><small>Prepare features</small>
-                </div>
-                <div class="connector" aria-hidden="true">›</div>
-                <div class="node"><b>Explore</b><small>Patterns</small></div>
-                <div class="connector" aria-hidden="true">›</div>
-                <div class="node"><b>Model</b><small>Predictions</small></div>
-              </div>
-              <p class="caption">
-                Data science combines measurement, interpretation and
-                evaluation.
-              </p>
+              <canvas id="payCloud" width="700" height="400" aria-label="935 workers. Pay tends to rise with IQ, with a wide spread at each score."></canvas>
+              <p class="caption">At IQ 100 alone, 21 workers earned between $400 and $1,699 a month.</p>
             </div>
+            <p>Suppose my score is 110. What would you guess I earned?
+              The dots tend to rise as you go right. Let’s draw a line through that pattern.</p>
           </section>
           <section id="part-2">
-            <h2>Linear regression: predict a number</h2>
-            <p>
-              Linear regression fits a linear relationship between input
-              features and a continuous outcome. With one feature, the rule is a
-              line: y = wx + b. Weight w is the slope; bias b is the intercept.
-              Training chooses values that reduce the difference between
-              predictions and observed targets.
-            </p>
-            <div class="formula">
-              ŷ = wx + b &nbsp;&nbsp; · &nbsp;&nbsp; MSE = average((ŷ − y)²)
-            </div>
-            <p>
-              It is not necessarily a classifier: regression predicts a
-              continuous value, such as price or temperature. The demo lets you
-              try different slopes and offsets against observations.
-            </p>
+            <h2>Which line fits best?</h2>
+            <p>Start with three workers. Each dot shows actual pay <strong>(y)</strong>.
+              The line shows predicted pay <strong>(ŷ, or “y-hat”)</strong> at the same IQ.</p>
             <div class="figure">
-              <span class="label">Fit a line to data</span
-              ><canvas
-                id="regressionPlot"
-                width="640"
-                height="340"
-                aria-label="Scatterplot with adjustable linear regression line"
-              ></canvas>
-              <div class="control-grid">
-                <label for="slope"
-                  >Slope w: <b id="slopeValue">0.80</b
-                  ><input
-                    id="slope"
-                    type="range"
-                    min="0"
-                    max="200"
-                    value="80" /></label
-                ><label for="bias"
-                  >Intercept b: <b id="biasValue">1.00</b
-                  ><input
-                    id="bias"
-                    type="range"
-                    min="-200"
-                    max="400"
-                    value="100"
-                /></label>
-              </div>
-              <div class="readout">
-                <div class="stat">
-                  <small>MODEL</small><b id="lineEquation">y = 0.80x + 1.00</b>
+              <span class="label">Guess = tilt × IQ + starting height</span>
+              <script type="application/json" id="wageData">
+              [
+              [93,769],[119,808],[108,825],[96,650],[74,562],[116,1400],[91,600],[114,1081],[111,1154],[95,1000],
+              [132,930],[102,921],[125,900],[119,1318],[118,1792],[105,958],[109,1360],[72,850],[105,830],[101,471],
+              [123,1275],[113,1615],[95,873],[145,2137],[114,1053],[124,1602],[93,1188],[115,800],[125,1417],[128,635],
+              [103,1000],[98,1424],[108,2668],[129,666],[132,1779],[92,782],[108,1572],[106,1274],[105,714],[123,1081],
+              [108,692],[122,1318],[109,1239],[100,1027],[125,1748],[122,981],[105,770],[94,1154],[102,1155],[109,808],
+              [105,1100],[134,1154],[108,1749],[104,1000],[112,462],[120,769],[124,875],[103,1375],[115,1452],[96,800],
+              [123,1748],[98,1151],[96,840],[89,978],[109,963],[93,619],[82,442],[120,600],[122,1366],[117,1643],
+              [109,1455],[114,2310],[126,1682],[82,1235],[119,855],[104,1072],[115,1040],[97,1000],[105,675],[100,1100],
+              [114,996],[73,732],[96,1200],[113,1694],[106,686],[104,754],[80,857],[104,832],[122,579],[96,672],
+              [95,2500],[105,1076],[94,750],[91,1186],[96,833],[69,650],[110,1250],[111,1122],[110,865],[97,808],
+              [125,1299],[91,903],[86,900],[110,625],[92,1586],[85,962],[120,1539],[106,1110],[112,1282],[91,770],
+              [90,1000],[86,895],[86,1205],[113,750],[111,654],[111,601],[106,600],[98,433],[105,1188],[105,635],
+              [118,1225],[90,1151],[95,865],[112,1031],[120,1049],[123,1000],[103,1105],[121,1924],[90,1346],[125,809],
+              [109,1495],[128,1346],[97,1200],[96,500],[97,1325],[78,900],[112,800],[88,800],[97,1034],[101,980],
+              [106,884],[59,480],[105,923],[119,513],[93,1105],[82,1193],[134,2771],[84,779],[98,950],[118,1394],
+              [113,1495],[100,650],[93,670],[119,1126],[67,450],[111,1028],[106,2404],[127,1899],[113,757],[115,1250],
+              [102,1162],[85,1025],[117,1100],[125,714],[118,1318],[121,1411],[115,2162],[120,1273],[109,1140],[109,578],
+              [85,942],[85,1058],[106,750],[101,1000],[116,951],[91,635],[91,1250],[110,675],[75,400],[94,577],
+              [109,590],[122,923],[102,1250],[122,1100],[105,1130],[113,652],[104,618],[124,962],[110,529],[95,817],
+              [120,962],[105,840],[121,866],[96,2404],[110,1126],[92,1160],[98,723],[109,1778],[118,1903],[97,1010],
+              [95,971],[99,525],[106,525],[117,670],[90,500],[98,1058],[95,550],[115,500],[106,727],[114,865],
+              [92,1081],[119,1304],[85,575],[98,623],[114,515],[84,1273],[108,990],[107,600],[84,1160],[86,500],
+              [88,795],[97,500],[84,740],[117,1250],[110,1014],[104,1250],[110,913],[99,1346],[80,445],[101,265],
+              [117,1250],[108,1607],[69,1452],[109,1391],[85,821],[114,794],[90,500],[107,520],[117,1730],[112,1924],
+              [106,1155],[116,2162],[123,923],[118,1115],[91,449],[103,1500],[114,826],[102,937],[104,978],[112,1031],
+              [107,1272],[117,1136],[110,800],[96,1339],[90,1063],[97,935],[99,808],[99,375],[97,537],[95,1082],
+              [126,930],[109,1155],[86,548],[119,622],[102,841],[105,769],[117,587],[112,1924],[89,1058],[131,417],
+              [114,1202],[98,1154],[124,1070],[125,1202],[100,711],[84,1202],[113,850],[102,1000],[82,490],[112,1000],
+              [111,865],[96,1375],[127,1586],[97,1602],[120,3078],[101,898],[120,906],[99,952],[78,571],[110,445],
+              [94,289],[120,1444],[108,962],[103,1075],[97,909],[106,1250],[99,620],[72,1016],[88,800],[119,1050],
+              [87,1079],[121,654],[112,781],[103,1038],[99,1924],[101,1202],[117,666],[109,905],[73,890],[116,817],
+              [98,812],[104,577],[78,756],[104,1011],[85,1155],[104,1025],[107,1350],[109,1001],[119,796],[96,1230],
+              [93,754],[90,714],[103,1000],[106,2067],[96,912],[114,600],[86,951],[110,711],[87,1151],[89,1000],
+              [106,841],[100,400],[111,1175],[100,1202],[114,1442],[98,538],[89,781],[74,750],[110,841],[130,700],
+              [108,1346],[98,800],[125,1250],[104,1105],[98,475],[104,762],[120,962],[134,721],[92,800],[129,658],
+              [118,1270],[107,1313],[92,824],[118,1442],[108,1400],[119,1038],[109,668],[91,1100],[118,1000],[119,523],
+              [103,1111],[120,962],[122,729],[119,690],[104,1010],[96,600],[83,596],[115,850],[88,670],[96,793],
+              [123,1442],[108,670],[116,876],[109,841],[97,975],[107,1223],[95,910],[109,533],[104,750],[110,1206],
+              [94,745],[103,900],[123,1170],[113,540],[110,550],[100,615],[95,909],[100,769],[108,984],[101,833],
+              [90,879],[115,1027],[114,1000],[84,465],[92,1100],[125,641],[107,1035],[129,1212],[98,950],[108,938],
+              [114,1250],[111,586],[101,693],[99,562],[75,375],[91,673],[113,654],[120,692],[98,1111],[107,1368],
+              [121,1282],[115,1250],[134,1346],[96,1424],[120,854],[105,888],[121,1161],[113,583],[106,1260],[104,947],
+              [80,1850],[117,1575],[126,758],[112,1442],[104,489],[116,1126],[70,1000],[83,500],[84,1200],[82,565],
+              [109,1920],[111,684],[94,774],[96,233],[101,975],[90,1366],[120,2137],[120,700],[108,1200],[99,1161],
+              [80,729],[93,750],[85,1026],[118,1111],[115,625],[119,1200],[94,1541],[109,1154],[104,310],[89,610],
+              [101,1749],[96,1000],[109,350],[94,765],[115,790],[92,818],[71,477],[130,938],[119,2099],[74,350],
+              [104,940],[124,1202],[94,450],[120,1058],[96,1000],[67,318],[69,556],[98,958],[92,995],[109,1600],
+              [100,606],[101,511],[111,1411],[106,1346],[102,1522],[115,1075],[99,1200],[118,1377],[132,874],[108,625],
+              [98,1250],[111,1082],[79,693],[97,727],[99,615],[101,913],[120,884],[97,698],[106,800],[131,812],
+              [93,1000],[79,549],[100,1300],[107,923],[112,1539],[105,721],[114,815],[116,600],[104,1100],[85,1058],
+              [93,962],[100,433],[71,940],[88,1417],[93,1000],[98,500],[110,800],[109,766],[94,750],[77,550],
+              [89,795],[102,723],[113,1039],[103,200],[90,400],[96,575],[97,850],[87,508],[89,1162],[70,1199],
+              [104,1270],[116,350],[85,963],[104,1463],[99,802],[93,642],[114,751],[103,488],[92,1400],[98,940],
+              [114,866],[77,675],[89,375],[93,325],[110,346],[132,1442],[112,560],[99,550],[96,950],[106,684],
+              [128,1322],[95,1634],[80,417],[71,472],[89,666],[127,1679],[114,1039],[102,1250],[88,760],[88,1154],
+              [110,1602],[110,1442],[130,865],[100,705],[101,1000],[89,852],[80,770],[72,1000],[115,1329],[115,1682],
+              [108,577],[93,685],[111,577],[101,1040],[92,1250],[115,600],[76,480],[93,1000],[91,988],[90,478],
+              [84,440],[120,485],[89,705],[104,1550],[107,960],[100,1000],[129,625],[112,1346],[76,961],[97,479],
+              [98,1201],[60,1346],[132,1122],[90,543],[63,450],[110,507],[88,547],[98,586],[61,462],[76,705],
+              [127,1566],[94,1634],[97,1282],[127,556],[109,1200],[89,855],[90,1053],[105,1000],[100,900],[111,1602],
+              [125,508],[124,1500],[107,1682],[110,750],[102,843],[93,409],[81,1004],[99,650],[93,808],[102,2137],
+              [95,761],[98,769],[84,345],[88,495],[109,987],[82,2500],[105,1098],[95,1212],[92,577],[74,390],
+              [123,1500],[86,583],[92,460],[87,945],[117,1442],[112,1333],[119,1500],[103,1333],[74,700],[81,973],
+              [124,2162],[89,797],[88,400],[67,1015],[106,1744],[103,630],[91,445],[101,660],[85,779],[83,377],
+              [70,560],[102,1122],[94,453],[97,1386],[115,1539],[117,1154],[105,962],[113,722],[83,480],[101,808],
+              [113,1442],[88,1091],[93,350],[83,500],[113,1026],[106,577],[106,1333],[114,915],[119,1105],[82,910],
+              [89,1000],[74,1160],[77,1001],[75,713],[97,929],[68,400],[83,1241],[97,1065],[98,403],[102,940],
+              [81,812],[85,700],[86,575],[79,450],[84,621],[74,441],[92,625],[93,726],[69,500],[113,1000],
+              [92,393],[127,600],[109,962],[97,962],[66,865],[109,1154],[109,1386],[104,732],[85,865],[81,700],
+              [87,975],[78,1300],[54,900],[98,829],[98,1000],[105,827],[87,500],[117,1155],[85,950],[82,700],
+              [114,1710],[65,533],[105,2004],[92,890],[107,3078],[111,1539],[73,508],[119,1354],[97,1143],[110,962],
+              [96,1250],[67,990],[102,905],[64,926],[103,1559],[118,1312],[118,923],[118,879],[75,800],[112,1049],
+              [95,550],[119,1190],[94,583],[103,1200],[90,797],[128,1371],[110,360],[84,1270],[97,1832],[102,909],
+              [131,1746],[126,520],[107,808],[108,2137],[92,692],[108,931],[115,812],[111,866],[115,1442],[101,500],
+              [114,1384],[116,528],[90,881],[125,1026],[98,1212],[111,1620],[109,1843],[124,1602],[121,1000],[103,737],
+              [96,1699],[100,1699],[104,1025],[112,1107],[73,625],[101,720],[99,855],[95,1250],[109,1130],[110,900],
+              [98,1924],[112,962],[64,1874],[90,1573],[102,940],[119,900],[96,882],[118,1710],[79,1260],[96,751],
+              [80,1097],[137,1001],[116,1154],[69,1000],[78,1250],[99,857],[92,1211],[113,937],[98,904],[115,872],
+              [96,1200],[117,1261],[96,950],[108,115],[92,673],[95,1084],[94,1058],[115,800],[117,369],[105,1924],
+              [109,855],[87,864],[110,1092],[110,1025],[109,850],[85,673],[105,800],[122,1049],[108,884],[122,800],
+              [79,1200],[105,664],[90,1111],[111,850],[110,1000],[92,875],[131,1202],[104,666],[110,923],[99,788],
+              [86,950],[105,1442],[85,866],[72,625],[86,680],[68,693],[95,875],[116,2308],[96,1196],[85,700],
+              [100,721],[101,1500],[97,1050],[100,801],[96,640],[117,1198],[93,390],[116,889],[106,1076],[98,1127],
+              [103,750],[118,855],[100,525],[96,1104],[67,553],[96,800],[104,1384],[106,425],[62,510],[73,370],
+              [62,596],[76,402],[76,418],[106,1133],[94,681],[81,950],[87,600],[96,661],[75,925],[95,550],
+              [86,606],[86,425],[104,340],[95,692],[116,575],[66,571],[101,817],[96,987],[104,616],[105,1026],
+              [106,808],[101,808],[96,788],[105,850],[106,900],[102,1418],[75,260],[99,662],[90,562],[104,562],
+              [115,357],[118,1009],[108,1442],[76,651],[50,750],[55,754],[73,700],[84,503],[104,937],[92,624],
+              [83,750],[98,900],[70,540],[87,642],[96,400],[80,900],[104,513],[104,894],[96,1282],[89,485],
+              [113,325],[105,769],[84,618],[108,1040],[104,751],[106,380],[83,300],[70,753],[104,1065],[91,1070],
+              [112,1573],[97,650],[99,700],[74,494],[100,890],[86,520],[90,891],[101,570],[109,1444],[98,481],
+              [107,500],[110,1473],[120,803],[97,962],[103,1000],[114,600],[95,450],[93,629],[67,492],[97,1562],
+              [97,357],[83,960],[104,566],[82,481],[113,1442],[93,645],[100,788],[101,644],[100,477],[82,664],
+              [79,520],[102,1202],[77,538],[109,873],[107,1000]
+              ]
+              </script>
+              <canvas id="regressionPlot" width="700" height="390" aria-label="Three actual pay values with vertical gaps to the prediction line"></canvas>
+              <p class="caption">Blue is actual pay. White is the guess. The orange gap shows how far off we are.</p>
+              <div id="workerError" class="formula"></div>
+              <label for="slope">Tilt · <b id="slopeValue"></b> per IQ point
+                <input id="slope" type="range" min="0" max="14" step="0.01" value="8" /></label>
+              <label for="bias">Starting height · <b id="biasValue"></b>
+                <input id="bias" type="range" min="-600" max="600" value="100" /></label>
+              <p>Square each error so high and low guesses can’t cancel out.
+                Average the three squares. That’s our <strong>loss</strong>.</p>
+              <div class="pay-grid" id="payRows"></div>
+              <div class="formula" id="lineLoss" aria-live="polite"></div>
+              <div class="controls"><button id="fitLine">Fit these 3</button>
+                <button class="secondary" id="resetLine">Reset</button></div>
+              <p class="caption" id="fitNote"></p>
+            </div>
+            <p>Finding the straight line with the smallest average squared error
+              is called <strong>linear regression</strong>. Now fit all 935 workers.</p>
+            <div class="figure">
+              <canvas id="payFit" width="700" height="400" aria-label="Fitted line and the predicted pay at the chosen IQ"></canvas>
+              <label for="myIQ">My IQ · <b id="iqValue">110</b>
+                <input id="myIQ" type="range" min="50" max="160" value="110" /></label>
+              <div id="myGuess" class="formula" aria-live="polite"></div>
+              <p class="caption" id="iqNote"></p>
+            </div>
+            <p class="caption">
+              Data from <a href="https://rdrr.io/cran/wooldridge/man/wage2.html">Wooldridge’s
+              wage2 dataset</a> · <a href="https://vincentarelbundock.github.io/Rdatasets/csv/wooldridge/wage2.csv">Download the data</a>.
+            </p>
+          </section>
+          <section id="part-3">
+            <h2>Which digit did you draw?</h2>
+            <p>Now we want one of ten answers, 0 through 9. Choosing among
+              several labels is <strong>multiclass classification</strong>.</p>
+            <p>Draw a digit. This model learned from MNIST, a collection of
+              handwritten digits paired with their correct answers.</p>
+            <div class="figure digit-lab" id="part-4">
+              <div class="dl-pair">
+                <div><span class="label">01 / Draw a digit</span>
+                  <canvas width="280" height="280" id="inkPad" aria-label="Draw one digit here or use the example button below"></canvas>
                 </div>
-                <div class="stat">
-                  <small>MEAN SQUARED ERROR</small><b id="lineLoss">0.00</b>
+                <div><span class="label">02 / 28 × 28 pixels</span>
+                  <canvas width="280" height="280" id="pixelMap" aria-label="Centered grayscale pixels sent to the network"></canvas>
                 </div>
               </div>
               <div class="controls">
-                <button id="fitLine">Fit line</button
-                ><button class="secondary" id="resetLine">Reset</button>
+                <button id="eraseInk">Clear</button>
+                <button class="secondary" id="nextDigit">Next digit</button>
               </div>
-              <p class="caption">
-                Illustrative dataset and ordinary least-squares fit.
-              </p>
-            </div>
-          </section>
-          <section id="part-3">
-            <h2>Linear classification: decide a category</h2>
-            <p>
-              For binary classification, a model can form a weighted sum z = wx
-              + b. A decision threshold converts that score into one of two
-              classes. With two features the boundary is a line; with more
-              features it is a hyperplane. Logistic regression applies the
-              sigmoid function to map the score to a number between zero and
-              one, interpreted as a probability under the model.
-            </p>
-            <p>
-              Classification and regression use related mathematics, but have
-              different targets, loss functions and evaluation metrics.
-            </p>
-            <div class="figure">
-              <span class="label">A linear decision boundary</span
-              ><canvas
-                id="classPlot"
-                width="640"
-                height="310"
-                aria-label="Scatterplot of two classes separated by a line"
-              ></canvas>
-              <div class="control-grid">
-                <label for="boundary"
-                  >Boundary x + y = <b id="boundaryValue">6.0</b
-                  ><input
-                    id="boundary"
-                    type="range"
-                    min="20"
-                    max="100"
-                    value="60"
-                /></label>
+              <div class="dl-status" id="digitGuess" aria-live="polite"></div>
+              <p class="caption">The picture becomes 784 numbers. Black is 0, white is 1, gray is in between.</p>
+              <p class="caption" id="pixelRead"></p>
+              <span class="label">03 / 32 learned patterns</span>
+              <div id="patternBank"></div>
+              <p class="caption">Tap a pattern. Ink on orange adds to its score. Ink on blue lowers it.
+                Longer strips mean stronger matches.</p>
+              <div class="dl-detail">
+                <canvas id="overlap" width="28" height="28" aria-label="Where your ink adds to or subtracts from the selected neuron's score"></canvas>
+                <div id="neuronMath"></div>
               </div>
-              <div class="readout">
-                <div class="stat">
-                  <small>CLASSIFICATION ACCURACY</small
-                  ><b id="classAcc">100%</b>
-                </div>
-              </div>
-              <p class="caption">
-                The slider moves a linear threshold across two groups of
-                illustrative observations.
-              </p>
-            </div>
-          </section>
-          <section id="part-4">
-            <h2>Activations and softmax</h2>
-            <p>
-              Activation functions transform a neuron’s weighted sum. ReLU
-              outputs max(0, z), introducing nonlinearity. Sigmoid maps a real
-              number to a value between zero and one. Softmax converts a vector
-              of logits into nonnegative values summing to one, commonly used
-              for mutually exclusive classes and next-token distributions.
-            </p>
-            <div class="formula">softmax(zᵢ) = exp(zᵢ) / Σⱼ exp(zⱼ)</div>
-            <p>
-              Changing just one logit changes the entire probability
-              distribution. A large score does not necessarily imply the model
-              is correct or well calibrated.
-            </p>
-            <div class="figure">
-              <span class="label">Explore a three-class softmax</span>
-              <div class="control-grid">
-                <label for="logit"
-                  >Class A logit: <b id="logitValue">1.0</b
-                  ><input id="logit" type="range" min="-30" max="50" value="10"
-                /></label>
-              </div>
-              <div class="bars">
-                <div class="barrow">
-                  <span>Class A</span>
-                  <div class="bartrack">
-                    <div class="barfill" id="pA"></div>
-                  </div>
-                  <span class="val" id="pAV"></span>
-                </div>
-                <div class="barrow">
-                  <span>Class B</span>
-                  <div class="bartrack">
-                    <div class="barfill" id="pB"></div>
-                  </div>
-                  <span class="val" id="pBV"></span>
-                </div>
-                <div class="barrow">
-                  <span>Class C</span>
-                  <div class="bartrack">
-                    <div class="barfill" id="pC"></div>
-                  </div>
-                  <span class="val" id="pCV"></span>
-                </div>
-              </div>
-              <p class="caption">
-                Class B and C logits are held at 0.5 and −0.5. Probabilities sum
-                to 1.
-              </p>
+              <span class="label">04 / Ten possible answers</span>
+              <p class="caption" id="digitLink"></p>
+              <div id="digitBars"></div>
+              <p class="caption">The longest bar is the model’s guess. Draw another stroke
+                to see how all ten probabilities change.</p>
             </div>
           </section>
           <section id="part-5">
-            <h2>Train, validate, test</h2>
-            <p>
-              We fit parameters to training examples, compare choices against
-              validation data, and estimate generalization with a held-out test
-              set. Supervised learning uses labeled targets; unsupervised
-              learning examines structure without such targets; self-supervised
-              learning creates targets from the data itself, as next-token
-              prediction does.
-            </p>
-            <p>
-              The transition to neural networks is natural: instead of one
-              linear function, we combine many learned transformations with
-              nonlinear activations.
-            </p>
+            <h2>What is softmax?</h2>
+            <p>The model combines the patterns into ten scores.
+              <strong>Softmax</strong> turns them into probabilities that add up to 100%.</p>
+            <p>First, turn each score into a positive weight using e raised to that score.
+              Then divide each weight by the sum of all ten.</p>
+            <div class="figure digit-lab">
+              <span class="label">Experiment / Give 7 a head start</span>
+              <label for="boostSeven">Score for 7 · <b id="boostLabel"></b>
+                <input id="boostSeven" type="range" min="-2" max="7" step="any" value="2.1972245773362196" />
+              </label>
+              <div id="voteBars"></div>
+              <div class="formula" id="voteMath"></div>
+              <div class="controls"><button id="tieVotes">Equal scores</button>
+                <button class="secondary" id="halfVotes">Give 7 half</button></div>
+              <p class="caption">At equal scores, each gets 10%. Give 7 a weight of 9 and leave the others at 1 each. Now 7 gets 9 out of 18, or 50%.</p>
+            </div>
+          </section>
+          <section id="part-7">
+            <h2 id="part-6">Can it learn the patterns?</h2>
+            <p>Press <strong>Start fresh</strong> to randomize the weights.
+              Then press <strong>Train</strong>. Watch the guesses change as the model sees more examples.</p>
+            <div class="figure digit-lab">
+              <span class="label" id="runState"></span>
+              <div class="controls">
+                <button id="freshNet">Start fresh</button>
+                <button id="oneBatch" class="secondary">One batch</button>
+                <button id="trainNet">Train</button>
+                <button id="restoreNet" class="secondary">Restore trained model</button>
+              </div>
+              <div id="trainStats" class="dl-status"></div>
+              <div id="testDigits"></div>
+              <p class="caption">Each picture shows the network’s guess underneath.
+                A red border means it guessed wrong. Select a picture to inspect it
+                in the drawing pad.</p>
+              <p class="caption">One batch = 20 pictures. Practice uses 1,000 pictures.
+                We check accuracy and loss on 200 others.</p>
+            </div>
+          </section>
+          <section id="testing-validation">
+            <h2>Testing and validation</h2>
+            <p>The network got better at reading the digits it practiced on.
+              How well will it read <em>your</em> handwriting?</p>
+            <h3>What counts as a mistake?</h3>
+            <p>A <strong>loss function</strong> gives a guess a penalty.
+              The closer the guess is to the right answer, the smaller the penalty.</p>
+            <p>Say a delivery took 30 minutes. We guessed 35. That’s a miss
+              of 5 minutes. Drag the guess to 40 and watch what doubles.</p>
+            <div class="figure" id="lossExample">
+              <label for="deliveryGuess">Guess · <b id="deliveryMinutes">35</b> minutes</label>
+              <input type="range" id="deliveryGuess" min="10" max="50" value="35" />
+              <div class="loss-result" aria-live="polite">
+                <div><strong>Absolute error</strong><b id="absoluteMiss"></b></div>
+                <div><strong>Squared error</strong><b id="squaredMiss"></b></div>
+              </div>
+              <p class="caption">Average each column over many deliveries to get
+                mean absolute error (MAE) and mean squared error (MSE).</p>
+            </div>
+            <p>Use <strong>MAE</strong> when each extra minute costs the same.
+              Use <strong>MSE</strong> when a few large misses matter more.
+              A miss of 10 instead of 5 doubles the absolute error and
+              quadruples the squared error.</p>
+            <p>For a yes-or-no question, like “Is this a 7?”, use
+              <strong>binary cross-entropy</strong>. For one digit out of ten,
+              use <strong>multiclass cross-entropy</strong>. It looks at the
+              probability given to the correct digit.</p>
+            <div class="formula">Loss = −ln(probability of the true digit)<br />10% for 7 → loss ≈ 2.30<br />90% for 7 → loss ≈ 0.11</div>
+            <p>Here 7 is the right answer. The natural logarithm (ln)
+              makes a very confident wrong guess especially costly.</p>
+            <h3>Which pictures can we learn from?</h3>
+            <p>Suppose we have 1,000 labeled pictures. Shuffle them and split
+              them before training.</p>
+            <div class="figure">
+              <div class="split-strip" aria-label="800 training, 100 validation and 100 test pictures">
+                <span>800</span><span>100</span><span>100</span>
+              </div>
+              <p><strong>Train on 800.</strong> Use the loss to change the weights.</p>
+              <p><strong>Validate on 100.</strong> Try 16 neurons, then 32.
+                Keep the version with lower validation loss.</p>
+              <p><strong>Test on 100.</strong> Once you’ve made your choices,
+                check the final model on these untouched pictures.</p>
+            </div>
+            <p>If we keep changing the model after seeing the test results,
+              we’re using those pictures for validation too. We’d need fresh
+              ones for a fair final check.</p>
+          </section>
+          <section id="bias-variance">
+            <h2>Bias and variance</h2>
+            <p>Imagine predicting a quiz score from hours of practice.
+              In this made-up example, students who practice for three hours
+              average <strong>78 points</strong>.</p>
+            <p>Train the same model on four different groups of students.
+              Each time, ask it for a prediction at three hours.</p>
+            <div class="figure" id="fitStudy">
+              <span class="label">Four groups · One question</span>
+              <div class="controls" role="group" aria-label="Choose a model">
+                <button data-fit="line" aria-pressed="true">Straight line</button>
+                <button data-fit="curve" aria-pressed="false">Smooth curve</button>
+                <button data-fit="dots" aria-pressed="false">Join the dots</button>
+              </div>
+              <svg id="practicePlot" viewBox="0 0 580 332" role="img" aria-label="Four fitted lines and the true average quiz score by practice time"></svg>
+              <p class="caption">The dashed line shows the true average.
+                The four blue lines show the fits. In this example, only
+                the student at three hours changes between groups.</p>
+              <div id="fitNumbers" aria-live="polite"></div>
+              <p id="fitExplanation"></p>
+            </div>
+            <h3>Does the average guess miss?</h3>
+            <p>Choose <strong>Straight line</strong>. The guesses stay near 70.
+              Their average is 8 points below 78. That repeated miss is
+              <strong>bias</strong>.</p>
+            <div class="formula">Bias = average guess − true average<br />70 − 78 = −8 points</div>
+            <p>The real trend bends. A straight line misses the bend.
+              That’s <strong>underfitting</strong>.</p>
+            <h3>How much do the guesses move?</h3>
+            <p>Choose <strong>Join the dots</strong>. Our guesses are now
+              70, 74, 82 and 86. They average 78, but a different student can
+              move the guess by 16 points.</p>
+            <p><strong>Variance</strong> measures how spread out those guesses
+              are around their own average. Square each gap and take the mean.</p>
+            <div class="formula">Variance = (8² + 4² + 4² + 8²) ÷ 4<br />= 40 points²</div>
+            <p>Each line hits its training dots exactly. It also follows the
+              ups and downs of individual students. That’s <strong>overfitting</strong>.</p>
+            <h3>The bias–variance tradeoff</h3>
+            <p>A more flexible model can reduce bias by following the
+              pattern more closely. It can also raise variance by reacting
+              more to who happened to be in the training group.</p>
+            <p>Try <strong>Smooth curve</strong>. It follows the bend without
+              chasing every dot. Here it has less bias than the straight line
+              and less variance than joining the dots.</p>
+            <p>In real data we rarely know the true average. Compare models
+              on validation data, then check your choice on the test set.</p>
+            <p>How does the network use loss to learn?
+              <a href="models-neural-networks.html">Follow one handwritten 7</a>.</p>
           </section>
         </article>
       </div>

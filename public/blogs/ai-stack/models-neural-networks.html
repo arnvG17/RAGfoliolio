@@ -6,7 +6,9 @@
     <title>Neural networks | The AI Stack</title>
     <script src="./appearance.js"></script>
     <link rel="stylesheet" href="./guide.css" />
-    <script defer src="./interactions.js"></script>
+    <script defer src="./mnist-data.js"></script>
+    <link rel="stylesheet" href="./handoff.css" />
+    <script defer src="./handoff.js"></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -36,11 +38,7 @@
         <div>
           <span class="eyebrow">Layer 04 / Models / 02</span>
           <h1>Make a machine <em>learn.</em></h1>
-          <p class="lede">
-            A neural network is a chain of mathematical operations. Learning
-            changes the numbers in those operations so the network predicts
-            better.
-          </p>
+          <p class="lede">The picture shows a 7. The model picks 1. How does it learn from that mistake?</p>
         </div>
         <div class="chapter-meta">
           <span class="label">Position in the stack</span>
@@ -71,156 +69,143 @@
               title="Energy"
             ></a>
           </div>
-          <p>9 min read · Part 2 of 7</p>
+          <p>4 min read · Part 2 of 7</p>
         </div>
       </section>
       <div class="article-layout">
         <aside class="toc" aria-label="Chapter contents">
           <div class="toc-title label">In this chapter</div>
-          <a href="#part-1">The artificial neuron</a
-          ><a href="#part-2">Why layers and nonlinearity matter</a
-          ><a href="#part-3">Loss, gradients and updates</a
-          ><a href="#part-4">Build a tiny network</a
+          <a href="#part-1">The gradient handoff</a
+          ><a href="#practice">Read the slope</a
+          ><a href="#part-2">Learn a pattern</a
+          ><a href="#part-3">Backpropagation</a
+          ><a href="#part-4">Check the update</a
           ><a class="back" href="models.html">Back to Models</a
           ><a class="back" href="index.html">Back to the stack</a>
         </aside>
         <article class="article">
           <section id="part-1">
-            <h2>The artificial neuron</h2>
-            <p>
-              A neuron computes a weighted sum of its inputs, adds a bias and
-              optionally applies an activation. Each weight controls how much an
-              input contributes. Many neurons can produce a vector of outputs
-              from the same input vector.
-            </p>
-            <div class="formula">a = activation(Wx + b)</div>
-            <div class="figure">
-              <span class="label">One artificial neuron</span>
-              <div class="pipeline">
-                <div class="node">
-                  <b>Inputs x</b><small>Feature values</small>
-                </div>
-                <div class="connector" aria-hidden="true">›</div>
-                <div class="node">
-                  <b>Weights W</b><small>Weighted sum + bias</small>
-                </div>
-                <div class="connector" aria-hidden="true">›</div>
-                <div class="node">
-                  <b>Activation</b><small>Nonlinear function</small>
-                </div>
-                <div class="connector" aria-hidden="true">›</div>
-                <div class="node">
-                  <b>Output a</b><small>Transformed value</small>
-                </div>
+            <h2>The gradient handoff</h2>
+            <p>In the <a href="models-basics.html#part-3">MNIST lab</a>, you saw
+              32 patterns. How did the network find them?</p>
+            <p>Think of all the ways people write 7. Some add a crossbar.
+              Some barely draw the top. A rule for every variation gets messy.</p>
+            <p>We can still tell the model what counts as better.
+              Give it labeled pictures and a <strong>loss function</strong>.
+              The less probability it gives the correct digit, the higher the loss.</p>
+            <div class="figure handoff">
+              <span class="label">One labeled picture · Ten possible digits</span>
+              <div class="gh-example">
+                <canvas id="ghDigit" width="28" height="28" aria-label="An MNIST image labeled 7"></canvas>
+                <div><b>Correct label · 7</b><div id="ghCompare"></div></div>
               </div>
-              <p class="caption">
-                Weights and biases are trainable parameters.
-              </p>
+              <p class="caption">P(7) is the probability given to 7. Guess B puts more weight on the right digit, so its loss is lower.</p>
             </div>
+            <p>That’s the <strong>gradient handoff</strong>. We choose the goal.
+              Training adjusts the weights to reduce the average loss across examples.</p>
+          </section>
+          <section id="practice">
+            <h2>Which way should a weight move?</h2>
+            <p>A weight controls how much a clue counts. Let’s change one weight that helps 7. Keep everything else fixed.</p>
+            <p>Move the weight. Watch how the loss changes for that same 7.</p>
+            <div class="figure handoff">
+              <span class="label">One weight · One picture</span>
+              <svg viewBox="0 0 570 312" id="ghCurve" role="img" aria-label="Loss falls as this weight increases. The orange line shows the slope at the current weight."></svg>
+              <label for="ghWeight">Weight · <b id="ghValue"></b>
+                <input id="ghWeight" type="range" min="-2" max="5" step="0.001" value="0.5" />
+              </label>
+              <div id="ghSlope" aria-live="polite"></div>
+              <div class="controls"><button id="ghDown">Take one step</button>
+                <button id="ghStart" class="secondary">Reset</button></div>
+              <p class="caption">Move the dot. The orange line shows how steep
+                the curve is right there.</p>
+            </div>
+            <h3>What does the slope tell us?</h3>
+            <p>Move a tiny distance to the right. Divide the change in loss by
+              the change in weight. As that distance shrinks to zero, the ratio
+              approaches the <strong>derivative</strong>.</p>
+            <div class="formula">Slope ≈ change in loss ÷ change in weight</div>
+            <p>A negative slope means a small move right lowers the loss.
+              A positive slope means move left. The steeper the slope,
+              the bigger the effect.</p>
+            <p>Find that slope for each weight while holding the others still.
+              Together, those slopes are the <strong>gradient</strong>.</p>
+            <div class="formula">New weight = old weight − step size × slope</div>
+            <p>That’s <strong>gradient descent</strong>. Press <strong>Take one step</strong>
+              above. We use a step size of 0.2, called the learning rate.</p>
           </section>
           <section id="part-2">
-            <h2>Why layers and nonlinearity matter</h2>
-            <p>
-              A dense layer maps one vector into another. Compose multiple
-              linear layers without activations and the network is still a
-              linear transformation. Nonlinear functions allow it to express
-              more complex relationships. A simple network may have an input,
-              two hidden layers with ReLU, and a final output layer.
-            </p>
-            <div class="figure">
-              <span class="label">A small multi-layer network</span>
-              <div class="pipeline">
-                <div class="node"><b>Input</b><small>2 features</small></div>
-                <div class="connector" aria-hidden="true">›</div>
-                <div class="node">
-                  <b>Hidden layer</b><small>8 neurons + ReLU</small>
-                </div>
-                <div class="connector" aria-hidden="true">›</div>
-                <div class="node"><b>Output</b><small>1 prediction</small></div>
-              </div>
-              <p class="caption">
-                Each layer receives the preceding layer’s activations.
-              </p>
+            <h2>How can a weight help spot a 7?</h2>
+            <p>Look at two pixels along the top stroke. One is white (1).
+              One is gray (0.5). We want a stronger signal when both are bright.</p>
+            <p>A <strong>neuron</strong> combines the pixels. Multiply each
+              brightness by its weight, then add the results.</p>
+            <div class="figure handoff">
+              <span class="label">Two pixels feed one neuron</span>
+              <svg viewBox="0 0 540 204" role="img" aria-label="A white pixel times 0.5 gives 0.5. A gray pixel times 1 gives 0.5. Neuron A adds these to get 1.">
+                <defs><marker id="singleTip" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 0 8Z" fill="#92caff"/></marker></defs>
+                <g stroke="#92caff" stroke-width="2.5" fill="none" marker-end="url(#singleTip)">
+                  <path d="M100 49 L331 93"/><path d="M100 155 L331 111"/>
+                  <path d="M418 102 H481"/>
+                </g>
+                <rect x="23" y="19" width="60" height="60" rx="6" fill="#fff"/>
+                <rect x="23" y="125" width="60" height="60" rx="6" fill="#888"/>
+                <circle cx="375" cy="102" r="42" fill="#203147" stroke="#92caff" stroke-width="2"/>
+                <g font-size="21" text-anchor="middle">
+                  <text x="53" y="56" fill="#111">1</text><text x="53" y="162" fill="#fff">0.5</text>
+                  <text x="217" y="41">1 × 0.5 = 0.5</text><text x="217" y="177">0.5 × 1 = 0.5</text>
+                  <text x="375" y="110">A</text><text x="504" y="110">1</text>
+                </g>
+              </svg>
+              <p class="caption">A adds the two contributions. Half plus half
+                makes one. This neuron has no bias.</p>
             </div>
+            <p>Keep a positive sum. Pass on zero for a negative sum.
+              That rule is called <strong>ReLU</strong>. It lets some neurons
+              respond to this drawing while others stay quiet.</p>
           </section>
           <section id="part-3">
-            <h2>Loss, gradients and updates</h2>
-            <p>
-              Define a loss that measures how wrong a prediction is. A gradient
-              tells us the local direction in which a parameter would increase
-              that loss. Gradient descent moves in the opposite direction; the
-              learning rate controls the step size.
-            </p>
-            <div class="formula">W new = W old − learning rate × gradient</div>
-            <p>
-              Backpropagation applies the chain rule to compute derivatives
-              through the network. Optimizers such as Adam use additional state
-              to adapt updates. Training repeats forward pass, loss, backward
-              pass and update over batches of examples and multiple passes
-              through the data.
-            </p>
-            <div class="figure">
-              <span class="label">Train one weight yourself</span>
-              <p>
-                Input = 2. Desired output = 1. Prediction = 2 × weight. Loss = ½
-                × (prediction − target)².
-              </p>
-              <div class="readout">
-                <div class="stat">
-                  <small>CURRENT WEIGHT</small><b id="trainWeight">0.2000</b>
-                </div>
-                <div class="stat">
-                  <small>PREDICTION</small><b id="trainPred">0.4000</b>
-                </div>
-                <div class="stat">
-                  <small>LOSS</small><b id="trainLoss">0.180000</b>
-                </div>
-                <div class="stat">
-                  <small>GRADIENT</small><b id="trainGrad">−1.2000</b>
-                </div>
+            <h2>How does the loss reach that pixel?</h2>
+            <p>We could wiggle each weight and measure the loss again.
+              <strong>Backpropagation</strong> finds all those slopes in
+              one backward pass.</p>
+            <p>Follow the blue arrows to make a guess. Follow the orange ones
+              back to find what to change.</p>
+            <p class="caption">This small example uses two pixels and three neurons.
+              It scores all ten digits. We show the two highest scores. The other eight start at −2 with zero weights.</p>
+            <div class="figure handoff" id="gradientLab">
+              <div class="gh-top"><span id="ghStep"></span><span id="ghPass"></span></div>
+              <svg id="ghDiagram" viewBox="0 0 570 370" role="img" aria-label="Two pixels, three neurons, the two leading digit scores and the loss"></svg>
+              <div class="gh-meter"><span id="ghOne"></span><span id="ghSeven"></span></div>
+              <div class="gh-tools controls">
+                <button id="ghPrev" class="secondary">Back</button>
+                <button id="ghNext">Next</button>
+                <button id="ghPlay" class="secondary">Play</button>
+                <button id="ghReset" class="secondary">Reset</button>
               </div>
-              <div class="control-grid">
-                <label for="rate"
-                  >Learning rate: <b id="rateValue">0.10</b
-                  ><input id="rate" type="range" min="1" max="24" value="10"
-                /></label>
+              <div aria-live="polite" id="ghExplain">
+                <h3 id="ghTitle"></h3>
+                <p id="ghStory"></p>
+                <div id="ghMath"></div>
+                <p id="ghHint"></p>
               </div>
-              <div class="controls">
-                <button id="trainStep">Perform training step</button
-                ><button id="trainReset" class="secondary">Reset</button>
-              </div>
-              <p class="caption">Steps: <span id="steps">0</span></p>
-              <p class="caption">
-                A miniature gradient descent example, not a real language-model
-                run.
-              </p>
             </div>
+            <p><strong>Along a path, multiply.</strong> If one step doubles
+              a change and the next triples it, the result changes six times
+              as much. That’s the chain rule.</p>
+            <p><strong>Where paths meet, add.</strong> A affects more than
+              one digit, so we add the effects of those paths.</p>
           </section>
           <section id="part-4">
-            <h2>Build a tiny network</h2>
-            <p>
-              In a framework such as PyTorch, define the architecture, pass an
-              input through it, choose a loss, and use an optimizer. The
-              framework tracks operations and computes gradients.
-            </p>
-            <pre><code>model = nn.Sequential(
-    nn.Linear(2, 8),
-    nn.ReLU(),
-    nn.Linear(8, 1)
-)
-optimizer = torch.optim.Adam(model.parameters())
-# repeat for batches:
-optimizer.zero_grad()
-predictions = model(inputs)
-loss = criterion(predictions, targets)
-loss.backward()
-optimizer.step()</code></pre>
-            <p>
-              This is illustrative code: supply a dataset, tensors, an
-              appropriate criterion, imports, and training loop to run it. The
-              same basic idea underlies training a transformer with billions of
-              parameters.
-            </p>
+            <h2>Did the update help?</h2>
+            <div class="figure handoff">
+              <span class="label">Same picture · Before and after one update</span>
+              <div id="ghResults"></div>
+            </div>
+            <p>Backpropagation gave us the slopes. Gradient descent used them
+              to change the weights. The model now gives 7 a larger share.</p>
+            <p>That’s one picture. <a href="models-basics.html#part-7">Train on more</a>
+              and check how well it reads handwriting it hasn’t seen.</p>
           </section>
         </article>
       </div>

@@ -102,182 +102,93 @@ function initInteractions() {
     };
     draw();
   }
-  const points = [
-    [0.7, 1.4],
-    [1.4, 2.8],
-    [2.1, 2.5],
-    [3.0, 4.1],
-    [3.6, 4.4],
-    [4.3, 4.9],
-    [5.1, 6.6],
-    [5.8, 6.0],
-    [6.5, 7.5],
-    [7.4, 8.0],
-    [8.2, 9.2],
-    [9.1, 9.6],
-  ];
-  function frame(canvas, maxX = 10, maxY = 11) {
-    const c = canvas.getContext("2d"),
-      W = canvas.width,
-      H = canvas.height,
-      left = 45,
-      right = W - 22,
-      top = 18,
-      bottom = H - 37;
-    const X = (x) => left + (x / maxX) * (right - left),
-      Y = (y) => bottom - (y / maxY) * (bottom - top);
-    c.clearRect(0, 0, W, H);
-    c.strokeStyle = "#3e3e3e";
-    c.fillStyle = "#aaa";
-    c.font = "13px Arial";
-    c.lineWidth = 1;
-    for (let i = 0; i <= maxX; i += 2) {
-      c.beginPath();
-      c.moveTo(X(i), top);
-      c.lineTo(X(i), bottom);
-      c.stroke();
-      c.fillText(i, X(i) - 4, bottom + 18);
+  if ($("wageData")) {
+    const all = JSON.parse($("wageData").textContent);
+    const sample = [[74,562],[100,650],[114,1081]];
+    const num = v => v.toLocaleString("en-US",{maximumFractionDigits:2});
+    const money = v => (v<0?"−":"")+"$"+num(Math.abs(v));
+    function fit(rows) {
+      const avg = col => rows.reduce((a,r)=>a+r[col],0)/rows.length;
+      const x=avg(0), y=avg(1);
+      const w=rows.reduce((a,r)=>a+(r[0]-x)*(r[1]-y),0)/rows.reduce((a,r)=>a+(r[0]-x)**2,0);
+      return [w,y-w*x];
     }
-    for (let i = 0; i <= maxY; i += 2) {
-      c.beginPath();
-      c.moveTo(left, Y(i));
-      c.lineTo(right, Y(i));
-      c.stroke();
-      c.fillText(i, left - 22, Y(i) + 4);
+    const model=fit(all);
+    function plot(id,rows,params,iq) {
+      const canvas=$(id), c=canvas.getContext("2d"), H=canvas.height;
+      const mini=rows===sample;
+      const min=mini?Math.min(0,Math.floor((params[0]*60+params[1])/500)*500):0;
+      const max=mini?Math.max(1500,Math.ceil((params[0]*130+params[1])/500)*500):3200;
+      const X=x=>94+(x-(mini?60:45))*565/(mini?70:115);
+      const Y=y=>H-62-(y-min)*(H-112)/(max-min);
+      const line=(x,y,a,b,color,width=2)=>{
+        c.beginPath(); c.strokeStyle=color;c.lineWidth=width;
+        c.moveTo(x,y);c.lineTo(a,b);c.stroke();
+      };
+      const dot=(x,y,r,color)=>{
+        c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
+      };
+      c.clearRect(0,0,700,H);
+      c.font="23px Arial";c.fillStyle="#eee";c.textAlign="left";
+      c.fillText("Monthly pay · 1980 dollars",94,29);
+      c.textAlign="right";
+      for(let y=min;y<=max;y+=mini?500:1000){
+        c.fillText(money(y),84,Y(y)+7);
+        line(94,Y(y),679,Y(y),"#404040",1);
+      }
+      c.textAlign="center";
+      for(const x of mini?[74,100,114]:[50,70,90,110,130,145,160])c.fillText(x,X(x),H-34);
+      c.fillText("IQ score",375,H-7);
+      c.save();c.beginPath();c.rect(94,42,585,H-98);c.clip();
+      if(params){
+        const [w,b]=params, at=x=>Y(x*w+b);
+        const start=mini?60:50,end=mini?130:145;
+        line(X(start),at(start),X(end),at(end),"#fff",3);
+        if(mini){
+          for(const [x,y] of rows){
+            line(X(x),Y(y),X(x),at(x),"#ffa766",5);
+            dot(X(x),at(x),7,"white");
+          }
+        }else{
+          c.setLineDash([6,5]);
+          line(X(145),at(145),X(160),at(160),"#fff");
+          line(X(iq),Y(0),X(iq),at(iq),"#ffb976");
+          line(94,at(iq),X(iq),at(iq),"#ffb976");
+          c.setLineDash([]);
+        }
+      }
+      for(const [x,y] of rows)dot(X(x),Y(y),mini?9:3.6,mini?"#8ecfff":"#90cfff80");
+      if(iq)dot(X(iq),Y(iq*params[0]+params[1]),10,"#ffb976");
+      c.restore();
     }
-    c.strokeStyle = "#b6b6b6";
-    c.beginPath();
-    c.moveTo(left, top);
-    c.lineTo(left, bottom);
-    c.lineTo(right, bottom);
-    c.stroke();
-    c.fillStyle = "#ccc";
-    c.fillText("x", right - 7, bottom + 31);
-    c.fillText("y", 15, top + 1);
-    return { c, X, Y, left, right, top, bottom };
+    plot("payCloud",all);
+    function draw(w,b,fitted=false){
+      plot("regressionPlot",sample,[w,b]);
+      set("slopeValue",money(w));set("biasValue",money(b));
+      const squares=sample.map(([x,y])=>(y-x*w-b)**2);
+      const total=squares.reduce((a,b)=>a+b,0);
+      const guess=w*100+b;
+      set("workerError","y − ŷ = $650 − "+(guess<0?"("+money(guess)+")":money(guess))+" = "+money(650-guess));
+      $("payRows").innerHTML="<b>IQ</b><b>Pay</b><b>Guess</b><b>Gap²</b>"+sample.map(([x,y],i)=>
+        [x,y,num(w*x+b),num(squares[i])].map(n=>'<span class="'+(i===1?'pay-focus':'')+'">'+n+'</span>').join("")
+      ).join("");
+      set("lineLoss","Loss = ("+squares.map(num).join(" + ")+") ÷ 3 ≈ "+num(total/3));
+      set("fitNote",fitted?"Best fit for these three dots. The line can miss every dot and still have the lowest loss.":"Try to lower the loss. Then press Fit these 3.");
+    }
+    watch(["slope","bias"],()=>draw(+$("slope").value,+$("bias").value));
+    function change(w,b,fitted){
+      $("slope").value=w;$("bias").value=b;draw(w,b,fitted);
+    }
+    $("fitLine").onclick=()=>change(...fit(sample),true);
+    $("resetLine").onclick=()=>change(8,100,false);
+    watch(["myIQ"],()=>{
+      const x=+$("myIQ").value;
+      plot("payFit",all,model,x);
+      set("iqValue",x);
+      set("myGuess","ŷ ≈ "+model[0].toFixed(4)+" × "+x+" + "+num(model[1])+" ≈ "+money(Math.round(model[0]*x+model[1]))+" / month");
+      set("iqNote",x>145?"No worker here scored above 145. The dashed line extends the pattern beyond the data, so this guess is less reliable.":"Follow the orange guide up to the line, then left to read the estimate. Individual pay varies widely.");
+    });
   }
-  watch(["slope", "bias"], () => {
-    let w = +$("slope").value / 100,
-      b = +$("bias").value / 100;
-    const f = frame($("regressionPlot"));
-    const { c, X, Y, left, right, top, bottom } = f;
-    c.save();
-    c.beginPath();
-    c.rect(left, top, right - left, bottom - top);
-    c.clip();
-    c.strokeStyle = "#888";
-    c.setLineDash([5, 5]);
-    points.forEach(([x, y]) => {
-      c.beginPath();
-      c.moveTo(X(x), Y(y));
-      c.lineTo(X(x), Y(w * x + b));
-      c.stroke();
-    });
-    c.setLineDash([]);
-    c.strokeStyle = "#f5f5f5";
-    c.lineWidth = 2.5;
-    c.beginPath();
-    c.moveTo(X(0), Y(b));
-    c.lineTo(X(10), Y(w * 10 + b));
-    c.stroke();
-    c.fillStyle = "#bbb";
-    points.forEach(([x, y]) => {
-      c.beginPath();
-      c.arc(X(x), Y(y), 5, 0, Math.PI * 2);
-      c.fill();
-    });
-    c.restore();
-    set("slopeValue", w.toFixed(2));
-    set("biasValue", b.toFixed(2));
-    set(
-      "lineEquation",
-      "y = " +
-        w.toFixed(2) +
-        "x " +
-        (b < 0 ? "− " : "+ ") +
-        Math.abs(b).toFixed(2),
-    );
-    set(
-      "lineLoss",
-      (
-        points.reduce((s, [x, y]) => s + (w * x + b - y) ** 2, 0) /
-        points.length
-      ).toFixed(3),
-    );
-  });
-  if ($("fitLine")) {
-    $("fitLine").onclick = () => {
-      const n = points.length,
-        mx = points.reduce((s, p) => s + p[0], 0) / n,
-        my = points.reduce((s, p) => s + p[1], 0) / n,
-        w =
-          points.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0) /
-          points.reduce((s, p) => s + (p[0] - mx) ** 2, 0);
-      $("slope").value = Math.round(w * 100);
-      $("bias").value = Math.round((my - w * mx) * 100);
-      $("slope").dispatchEvent(new Event("input"));
-    };
-    $("resetLine").onclick = () => {
-      $("slope").value = 80;
-      $("bias").value = 100;
-      $("slope").dispatchEvent(new Event("input"));
-    };
-  }
-  const classData = [
-    [0.8, 1.3, 0],
-    [2, 2.2, 0],
-    [1.5, 3.1, 0],
-    [3.8, 1.1, 0],
-    [2.9, 2.8, 0],
-    [4.3, 1.7, 0],
-    [4.2, 4.4, 1],
-    [5.1, 2.9, 1],
-    [6.2, 4.1, 1],
-    [7.4, 5.3, 1],
-    [4.9, 6.2, 1],
-    [3.8, 6, 1],
-  ];
-  watch(["boundary"], () => {
-    const b = +$("boundary").value / 10;
-    const { c, X, Y, left, right, top, bottom } = frame($("classPlot"), 10, 10);
-    c.save();
-    c.beginPath();
-    c.rect(left, top, right - left, bottom - top);
-    c.clip();
-    c.strokeStyle = "#dfdfdf";
-    c.lineWidth = 2;
-    c.beginPath();
-    c.moveTo(X(0), Y(b));
-    c.lineTo(X(b), Y(0));
-    c.stroke();
-    classData.forEach(([x, y, k]) => {
-      c.fillStyle = k ? "#efefed" : "#818181";
-      c.beginPath();
-      if (k) c.rect(X(x) - 5, Y(y) - 5, 10, 10);
-      else c.arc(X(x), Y(y), 5, 0, Math.PI * 2);
-      c.fill();
-    });
-    c.restore();
-    set("boundaryValue", b.toFixed(1));
-    set(
-      "classAcc",
-      Math.round(
-        (100 * classData.filter(([x, y, k]) => +(x + y >= b) === k).length) /
-          classData.length,
-      ) + "%",
-    );
-  });
-  watch(["logit"], () => {
-    const z = +$("logit").value / 10,
-      exp = [z, 0.5, -0.5].map(Math.exp),
-      sum = exp.reduce((a, b) => a + b, 0);
-    set("logitValue", z.toFixed(1));
-    ["A", "B", "C"].forEach((v, i) => {
-      const p = (100 * exp[i]) / sum;
-      $("p" + v).style.width = p + "%";
-      set("p" + v + "V", p.toFixed(1) + "%");
-    });
-  });
   if ($("traceNext")) {
     const trace = [
       ["USER", "What is 17 × 23?"],

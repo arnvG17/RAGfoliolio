@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Chips | The AI Stack</title>
+    <script src="./appearance.js"></script>
     <link rel="stylesheet" href="./guide.css" />
     <script defer src="./interactions.js"></script>
   </head>
@@ -12,13 +13,12 @@
     <header>
       <div class="wrap">
         <nav class="nav" aria-label="Main navigation">
-          <a class="back" href="/blogs">← All blogs</a
-          ><a class="brand" href="index.html"
-            ><span class="brandmark" aria-hidden="true"
-              ><i></i><i></i><i></i><i></i><i></i
-            ></span>
-            The AI Stack</a
-          >
+          <a class="back" href="/blogs">← Archives</a>
+          <a class="brand" href="index.html">The AI Stack</a>
+          <div class="display-options">
+            <button type="button" data-option="crt" aria-pressed="false">CRT</button>
+            <button type="button" data-option="dark" aria-label="Dark mode" aria-pressed="false">☾</button>
+          </div>
           <div class="navlinks">
             <a href="index.html">Overview</a><a href="energy.html">Energy</a
             ><a class="active" aria-current="page" href="chips.html">Chips</a
@@ -33,7 +33,7 @@
       <section class="article-hero">
         <div>
           <span class="eyebrow">Layer 02 / Chips</span>
-          <h1>How silicon does the math.</h1>
+          <h1>How silicon does the <em>math.</em></h1>
           <p class="lede">
             Models are made of numbers; chips turn those numbers and matrix
             operations into computation.

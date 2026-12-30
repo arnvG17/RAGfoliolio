@@ -5,6 +5,14 @@ import { Sun, Moon, ArrowUpRight } from "lucide-react";
 
 const blogPosts = [
   {
+    slug: "consciousness/index.html",
+    title: "Consciousness",
+    category: "Indian philosophy",
+    date: "Pradeep Gawandi",
+    excerpt: "Who am I? Follow a single thread from the cosmos to the workings of the mind in nine illustrated chapters. Read the Sanskrit and Marathi passages or replay the original presentation.",
+    keywords: ["consciousness", "Upanishads", "yoga"],
+  },
+  {
     slug: "ai-stack/index.html",
     title: "The AI Stack",
     category: "Artificial intelligence",
@@ -245,7 +253,7 @@ const BlogsList = () => {
                     <Link to={href} reloadDocument={isStatic} className="block mb-3">
                       <div className="flex items-start justify-between gap-3">
                         <h2 className="font-bold uppercase tracking-tight transition-colors group-hover:text-accent-blue leading-none">
-                          <span className="text-3xl md:text-5xl font-pixel-square">
+                          <span className={post.title === "Consciousness" ? "text-[min(5vw,3rem)] font-pixel-square" : "text-3xl md:text-5xl font-pixel-square"}>
                             {split < 0 ? post.title : post.title.slice(0, split)}
                           </span>
                           {split >= 0 && (

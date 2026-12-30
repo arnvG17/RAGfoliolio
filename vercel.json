@@ -1,6 +1,11 @@
 {
   "redirects": [
     {
+      "source": "/blogs/consciousness",
+      "destination": "/blogs/consciousness/index.html",
+      "permanent": false
+    },
+    {
       "source": "/blogs/system-design",
       "destination": "/blogs/system-design/index.html",
       "permanent": false

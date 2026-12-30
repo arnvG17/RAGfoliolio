@@ -7,6 +7,7 @@ export function scenery(
   track: Circuit,
   labels: string[],
   mobile: boolean,
+  pine: T.Texture,
 ) {
   let seed = 917;
   const rand = () =>
@@ -78,7 +79,7 @@ export function scenery(
     const wet =
       Math.sin(x * 0.07 + Math.sin(y * 0.05)) * 22 + Math.cos(y * 0.025) * 15;
     return [
-      Math.min(255, 125 + edge * 4) - sample(x, y) * 26,
+      Math.min(255, 85 + (edge * 1400) / n) - sample(x, y) * 26,
       92 + wet + sample(x, y) * 103,
       0,
     ];
@@ -213,12 +214,15 @@ export function scenery(
         0.501,
         (i + j) % 2 === 0 ? 0xffffff : 0x101111,
       );
+  const facade = base(0xffffff);
+  facade.aoMap = texture(32, 32, (_, y) => [
+    Math.round(255 - 150 * Math.exp(-y / 5)),
+    0,
+    0,
+  ]);
+  facade.aoMap.wrapT = T.ClampToEdgeWrapping;
   const matrix = new T.Object3D(),
-    boxes = new T.InstancedMesh(
-      new T.BoxGeometry(),
-      base(0xffffff),
-      tiles.length,
-    );
+    boxes = new T.InstancedMesh(new T.BoxGeometry(), facade, tiles.length);
   tiles.forEach(([s, x, y, w, h, l, c], i) => {
     matrix.position.copy(track.at(s, x, y));
     matrix.rotation.y = track.yaw(s);
@@ -230,37 +234,70 @@ export function scenery(
   boxes.castShadow = true;
   boxes.receiveShadow = true;
   scene.add(boxes);
-  // Layer spires into wind-bent, variably sized clusters of conifers.
+  // Crossed cutouts keep a full silhouette from every corner with one draw call.
+  pine.colorSpace = T.SRGBColorSpace;
+  pine.anisotropy = 2;
+  const cluster = mobile ? 3 : 5;
+  const treeCount = trees.length * cluster;
   const forest = new T.InstancedMesh(
-    new T.ConeGeometry(1, 1, 7),
-    base(0xffffff),
-    trees.length * 15,
+    new T.PlaneGeometry(1, 1),
+    new T.MeshLambertMaterial({
+      emissive: 0x889b9c,
+      emissiveMap: pine,
+      emissiveIntensity: 1.45,
+      map: pine,
+      alphaTest: 0.38,
+      side: T.DoubleSide,
+    }),
+    treeCount * 2,
   );
-  let treeIndex = 0;
-  trees.forEach((pos) => {
-    for (let k = 0; k < 5; k++) {
-      const h = 5 + rand() * 12,
-        x = pos.x + rand() * 7 - 3,
-        z = pos.z + rand() * 7 - 3;
-      for (let j = 0; j < 3; j++) {
-        matrix.position.set(x + j * 0.15, h * (0.22 + j * 0.23), z);
-        const r = h * (0.21 - j * 0.043);
-        matrix.scale.set(r, h * (0.62 - j * 0.04), r);
-        matrix.rotation.y = rand() * 5;
-        matrix.updateMatrix();
-        forest.setMatrixAt(treeIndex, matrix.matrix);
-        forest.setColorAt(
-          treeIndex++,
-          new T.Color().setHSL(
-            0.32 + rand() * 0.12,
-            0.29,
-            0.065 + rand() * 0.065 + j * 0.018,
-          ),
-        );
-      }
-    }
+  const shade = texture(64, 64, (x, y) => {
+    const f = Math.min(1, Math.hypot(x - 32, y - 32) / 32);
+    return [255 * (1 - f), 255 * (1 - f), 255 * (1 - f)];
   });
-  scene.add(forest);
+  const contacts = new T.InstancedMesh(
+    new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+    new T.MeshBasicMaterial({
+      color: 0x090f0b,
+      alphaMap: shade,
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.62,
+    }),
+    treeCount,
+  );
+  let index = 0;
+  for (const pos of trees) {
+    for (let k = 0; k < cluster; k++) {
+      const h = 8 + rand() * 12,
+        w = h * (0.42 + rand() * 0.21),
+        a = rand() * Math.PI;
+      matrix.position.set(
+        pos.x + rand() * 10 - 5,
+        h * 0.5 - 0.22,
+        pos.z + rand() * 10 - 5,
+      );
+      matrix.scale.set(w, h, 1);
+      const tint = new T.Color().setHSL(
+        0.14 + rand() * 0.16,
+        0.12,
+        0.62 + rand() * 0.29,
+      );
+      for (let j = 0; j < 2; j++) {
+        matrix.rotation.y = a + (j * Math.PI) / 2;
+        matrix.updateMatrix();
+        forest.setMatrixAt(index * 2 + j, matrix.matrix);
+        forest.setColorAt(index * 2 + j, tint);
+      }
+      matrix.position.y = -0.11;
+      matrix.scale.set(w * 1.6, 1, w * 1.6);
+      matrix.updateMatrix();
+      contacts.setMatrixAt(index++, matrix.matrix);
+    }
+  }
+  forest.castShadow = !mobile;
+  forest.receiveShadow = true;
+  scene.add(forest, contacts);
   for (let layer = 0; layer < 2; layer++) {
     const xyz = [],
       colors = [],
@@ -269,8 +306,8 @@ export function scenery(
     for (let i = 0; i <= m; i++) {
       const a = (i / m) * Math.PI * 2;
       const ridge =
-        66 +
-        layer * 63 +
+        40 +
+        layer * 38 +
         22 * Math.sin(7 * a + layer) +
         13 * Math.sin(15 * a) +
         9 * Math.cos(35 * a) +

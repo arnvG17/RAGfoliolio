@@ -118,13 +118,13 @@ export class Lap {
     );
     const v = this.speed,
       curve = this.track.bend(this.distance);
-    this.steering = MathUtils.damp(this.steering, turn, 9, dt);
+    this.steering = MathUtils.damp(this.steering, turn, turn ? 6.8 : 10, dt);
     const limit = (off ? 11 : 21 + 0.003 * v * v) / Math.max(v, 1);
     const recovery = off && !turn ? this.side * 0.082 : 0;
     const desired =
       curve * v * 0.8 -
-      this.heading * 2.55 -
-      this.steering * Math.min(v * 0.09, 1.5) +
+      this.heading * 3.05 -
+      (this.steering * Math.min(v * 0.075, 1.35)) / (1 + v * 0.004) +
       recovery;
     const rotation = MathUtils.clamp(desired, -limit, limit);
     const step =
@@ -137,8 +137,14 @@ export class Lap {
     this.side -= v * dt * Math.sin(this.heading);
     this.distance += step;
     if (Math.abs(this.side) > 8.65) {
-      this.side = Math.sign(this.side) * 8.6;
-      this.heading = Math.sign(this.side) * 0.18;
+      this.side = Math.sign(this.side) * 8.65;
+      // Resolve barrier contact over several physics ticks to avoid snapping yaw.
+      this.heading = MathUtils.damp(
+        this.heading,
+        Math.sign(this.side) * 0.14,
+        22,
+        dt,
+      );
       if (!this.impact) {
         this.speed *= 0.54;
         this.penalty += 2;

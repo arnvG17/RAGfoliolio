@@ -23,9 +23,10 @@ export async function createRace(
     if (!response.ok) throw Error("Failed to load " + url);
     return response.arrayBuffer();
   }
-  const [carBytes, skyBytes] = await Promise.all([
+  const [carBytes, skyBytes, pine] = await Promise.all([
     bytes(mobile ? "/race/amr23-lite.glb" : "/race/amr23.glb"),
     bytes(mobile ? "/race/sky-lite.hdr" : "/race/sky.hdr"),
+    new T.TextureLoader().loadAsync("/race/pine.webp"),
   ]);
   signal.throwIfAborted();
   const model = await new GLTFLoader()
@@ -56,10 +57,10 @@ export async function createRace(
     camera = new T.PerspectiveCamera(55, 1, 0.18, 1100);
   sky.mapping = T.EquirectangularReflectionMapping;
   scene.background = scene.environment = sky;
-  scene.backgroundIntensity = 0.69;
-  scene.fog = new T.FogExp2(0xadbcc7, 0.0026);
-  scene.add(new T.HemisphereLight(0xf4faff, 0x88858a, 0.8));
-  const sun = new T.DirectionalLight(0xffebc7, 3.4);
+  scene.backgroundIntensity = 0.81;
+  scene.fog = new T.FogExp2(0xc09282, 0.0027);
+  scene.add(new T.HemisphereLight(0xb5c8ff, 0x765747, 0.95));
+  const sun = new T.DirectionalLight(0xffb06a, 3.7);
   sun.castShadow = !mobile;
   sun.shadow.mapSize.setScalar(mobile ? 512 : 1024);
   Object.assign(sun.shadow.camera, {
@@ -73,7 +74,7 @@ export async function createRace(
   sun.shadow.normalBias = 0.026;
   sun.shadow.bias = -0.00025;
   scene.add(sun, sun.target);
-  const mirror = scenery(scene, track, names, mobile);
+  const mirror = scenery(scene, track, names, mobile, pine);
   const car = new T.Group(),
     body = model.scene;
   const bounds = new T.Box3().setFromObject(body),
@@ -132,7 +133,7 @@ export async function createRace(
       vertexShader: `varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
       fragmentShader: `varying vec3 dir;
       void main(){
-        vec3 ray=normalize(dir),sun=normalize(vec3(-24.,28.,-32.));
+        vec3 ray=normalize(dir),sun=normalize(vec3(-38.,13.,12.));
         float mist=0.;
         for(int i=1;i<=8;i++){
           vec3 p=cameraPosition+ray*float(i)*12.;
@@ -140,7 +141,7 @@ export async function createRace(
           mist+=exp(-abs(p.y)*.055)*shade;
         }
         float glow=pow(max(dot(ray,sun),0.),6.);
-        gl_FragColor=vec4(1.,.82,.56,glow*mist*.09);
+        gl_FragColor=vec4(1.,.53,.22,glow*mist*.046);
       }`,
     }),
   );
@@ -171,6 +172,9 @@ export async function createRace(
     disposed = false;
   let quality = 1,
     slow = 0;
+  const sunOffset = new T.Vector3(-38, 13, 12);
+  let cameraSide = 0,
+    visualHeading = 0;
   const resizeView = () => {
     if (disposed || !host?.clientWidth || !host.clientHeight) return;
     camera.aspect = host.clientWidth / host.clientHeight;
@@ -231,18 +235,29 @@ export async function createRace(
     const pos = track.at(s, lap.side),
       yaw = track.yaw(s);
     car.position.copy(pos);
-    car.rotation.y = yaw + lap.heading;
+    visualHeading = T.MathUtils.damp(visualHeading, lap.heading, 18, dt);
+    car.rotation.y = yaw + visualHeading;
     body.rotation.z = lap.steering * 0.014;
     body.rotation.x = lap.keys.has("brake") ? 0.012 : 0;
     brakeLight.visible = lap.keys.has("brake") || lap.phase === "grid";
     const chase = camera.aspect < 1 ? 8.5 : 9;
-    const cameraSide = lap.side * 0.95;
+    // Follow the centreline at full speed, softening lateral changes independently.
+    cameraSide = T.MathUtils.damp(
+      cameraSide,
+      lap.side * 0.94,
+      camera.aspect < 1 ? 12 : 8,
+      dt,
+    );
     camera.position.copy(track.at(s - chase, cameraSide, 3.75));
     camera.lookAt(
-      track.at(s + (camera.aspect < 1 ? 3.2 : 6), lap.side * 0.83, 0.75),
+      track.at(
+        s + (camera.aspect < 1 ? 3.2 : 6),
+        cameraSide * 0.86 + lap.side * 0.1,
+        0.75,
+      ),
     );
     air.position.copy(camera.position);
-    sun.position.copy(pos).add(new T.Vector3(-24, 28, -32));
+    sun.position.copy(pos).add(sunOffset);
     sun.target.position.copy(pos);
     if (mirror?.visible) {
       mirror.position.copy(track.at(s + 5, 0, 0.012));
@@ -266,6 +281,7 @@ export async function createRace(
   }
   function reset() {
     lap.reset("grid");
+    cameraSide = visualHeading = 0;
     last = 0;
     step = 0;
 

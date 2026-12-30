@@ -1,5 +1,5 @@
 import { jumpToScene } from "./useSectionProgress";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Menu, X, Moon, Sun } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -18,6 +18,17 @@ const Navigation = ({
   const navigate = useNavigate();
   const location = useLocation();
   const isHomePage = location.pathname === "/";
+
+  // Pixel endpoints let the browser interpolate width during viewport changes.
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const update = () => bar.current?.style.setProperty(
+      "--nav-viewport", document.documentElement.clientWidth + "px",
+    );
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
 
   // Watch hash changes on home page to scroll to section
   useEffect(() => {
@@ -167,6 +178,7 @@ const Navigation = ({
   return (
     <>
       <nav
+        ref={bar}
         data-expanded={activeSection === "stack" || activeSection === "projects"}
         className={`fixed top-6 z-[100] transition-all duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)]
           backdrop-blur-xl border rounded-full 

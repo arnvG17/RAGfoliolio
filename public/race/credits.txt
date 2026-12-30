@@ -5,3 +5,5 @@ Adapted for this portfolio with polygon reduction, quantization mesh compression
 
 Kloofendal 48d Partly Cloudy (Pure Sky) via Poly Haven, CC0
 https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+
+Sky adapted with an evening radiance gradient and low sun.

@@ -138,7 +138,6 @@
   .portfolio,
   .portfolio
     :is(
-      nav,
       nav button,
       nav a,
       nav span,
@@ -378,24 +377,34 @@
   }
   .portfolio nav {
     transition:
-      width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
-      left 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+      width 0.72s cubic-bezier(.22, 1.28, .36, 1),
+      left 0.72s cubic-bezier(.22, 1.22, .36, 1),
       padding 0.7s,
       background-color 0.85s,
       color 0.75s,
       border-color 0.75s;
   }
 }
+.portfolio nav[data-expanded] {
+  max-width: 96vw;
+}
+@media (min-width:768px) {
+  .portfolio nav[data-expanded] { min-width: 680px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .portfolio nav[data-expanded] > div:nth-child(2) {
+    transition: gap .62s cubic-bezier(.2,.85,.25,1);
+  }
+}
 .portfolio nav[data-expanded="true"] {
-  width: 94%;
-  max-width: 1400px;
+  width: min(1400px, calc(var(--nav-viewport, 100vw) * .94));
 }
 .portfolio nav[data-expanded="false"] {
-  width: 86%;
+  width: calc(var(--nav-viewport, 100vw) * .86);
 }
 @media (min-width: 768px) {
   .portfolio nav[data-expanded="false"] {
-    width: min(680px, 94vw);
+    width: clamp(680px, calc(var(--nav-viewport, 100vw) * .48), 850px);
     padding-inline: 20px;
   }
   .portfolio nav[data-expanded="false"] > div:nth-child(2) {

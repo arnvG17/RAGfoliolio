@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Build an AI application | The AI Stack</title>
+    <link rel="stylesheet" href="./guide.css" />
+    <script defer src="./interactions.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← All blogs</a
+          ><a class="brand" href="index.html"
+            ><span class="brandmark" aria-hidden="true"
+              ><i></i><i></i><i></i><i></i><i></i
+            ></span>
+            The AI Stack</a
+          >
+          <div class="navlinks">
+            <a href="index.html">Overview</a><a href="energy.html">Energy</a
+            ><a href="chips.html">Chips</a
+            ><a href="infrastructure.html">Infrastructure</a
+            ><a href="models.html">Models</a
+            ><a class="active" aria-current="location" href="applications.html"
+              >Applications</a
+            >
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Layer 05 / Applications / 03</span>
+          <h1>Build the product.</h1>
+          <p class="lede">
+            Turn the lessons into useful software: the interface, backend,
+            inference server, model, tools, and safety mechanisms.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Position in the stack</span>
+          <div class="progress-stack">
+            <a
+              href="applications.html"
+              class="current"
+              aria-label="Applications"
+              title="Applications"
+            ></a
+            ><a
+              href="models.html"
+              class=""
+              aria-label="Models"
+              title="Models"
+            ></a
+            ><a
+              href="infrastructure.html"
+              class=""
+              aria-label="Infrastructure"
+              title="Infrastructure"
+            ></a
+            ><a href="chips.html" class="" aria-label="Chips" title="Chips"></a
+            ><a
+              href="energy.html"
+              class=""
+              aria-label="Energy"
+              title="Energy"
+            ></a>
+          </div>
+          <p>6 min read · Part 3 of 4</p>
+        </div>
+      </section>
+      <div class="article-layout">
+        <aside class="toc" aria-label="Chapter contents">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#part-1">The model is only a component</a
+          ><a href="#part-2">A proper wrapper app</a
+          ><a href="#part-3">Coding and browser agents</a
+          ><a href="#part-4">Orchestration in practice</a
+          ><a href="#part-5">One request. All five layers.</a
+          ><a class="back" href="applications.html">Back to Applications</a
+          ><a class="back" href="index.html">Back to the stack</a>
+        </aside>
+        <article class="article">
+          <section id="part-1">
+            <h2>The model is only a component</h2>
+            <p>
+              A chatbot is an interface over a model, but useful AI software is
+              rarely just a text box. Applications manage user identity,
+              instructions, history, documents, retrieval, permissions, tool
+              calls, output validation and error handling. They make the model
+              useful for a particular job.
+            </p>
+            <p>
+              For example, a study assistant may retrieve passages from your
+              notes, send them with your question, and display a response with
+              citations. A coding assistant may read a repository and call tools
+              that edit or test code. None of this requires changing the model
+              weights on every request.
+            </p>
+            <div class="figure">
+              <span class="label">An application is a system</span>
+              <div class="pipeline">
+                <div class="node">
+                  <b>User</b><small>Task or question</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Application</b><small>Context & policy</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Model API</b><small>Token generation</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Response</b><small>Validated output</small>
+                </div>
+              </div>
+              <p class="caption">
+                The model is one component, rather than the entire application.
+              </p>
+            </div>
+          </section>
+          <section id="part-2">
+            <h2>A proper wrapper app</h2>
+            <p>
+              Start with an interface and a backend. Accept user input,
+              authenticate requests, build context, select a model or inference
+              endpoint, and stream the response. Keep API keys on the server;
+              validate tool requests, set time and token budgets, handle errors
+              and observe performance.
+            </p>
+            <div class="figure">
+              <span class="label">An application is a system</span>
+              <div class="pipeline">
+                <div class="node">
+                  <b>User</b><small>Task or question</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Application</b><small>Context & policy</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Model API</b><small>Token generation</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Response</b><small>Validated output</small>
+                </div>
+              </div>
+              <p class="caption">
+                The model is one component, rather than the entire application.
+              </p>
+            </div>
+          </section>
+          <section id="part-3">
+            <h2>Coding and browser agents</h2>
+            <p>
+              A coding agent can read files and propose patches, run tests in a
+              sandbox and report changes. A browser agent operates through
+              navigation, page state and authorized actions. Keep both
+              least-privileged, require review for consequential actions and
+              avoid relying on untrusted page or file content as instructions.
+            </p>
+          </section>
+          <section id="part-4">
+            <h2>Orchestration in practice</h2>
+            <p>
+              Use a single agent when it can finish the task reliably. Add
+              specialists for distinct independent subtasks and a coordinator
+              for meaningful synthesis. Evaluate tool success, user outcomes,
+              latency and resource use. Test failures, malicious inputs and
+              recovery before deployment.
+            </p>
+            <div class="figure">
+              <span class="label">The agent loop</span>
+              <div class="pipeline">
+                <div class="node"><b>Goal</b><small>User asks</small></div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Plan</b><small>Model selects action</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Tool</b><small>App validates & executes</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Observe</b><small>Tool result → context</small>
+                </div>
+              </div>
+              <p class="caption">
+                The loop repeats until completion, limits or a human decision.
+              </p>
+              <p class="caption">
+                The surrounding software controls permissions and available
+                tools.
+              </p>
+            </div>
+          </section>
+          <section id="part-5">
+            <h2>One request. All five layers.</h2>
+            <p>
+              Imagine asking a local coding assistant to explain a function. The
+              application reads the relevant file and constructs context. The
+              inference engine tokenizes and processes that context, uses the KV
+              cache, and generates an answer. The model supplies the learned
+              mathematical transformations. Hardware executes them and stores
+              the tensors. Energy powers the hardware and removes its heat.
+            </p>
+            <p>
+              That is the complete stack. Each layer answers a different
+              question, and a complete AI system depends on every one.
+            </p>
+            <div class="figure">
+              <span class="label">From foundation to user value</span>
+              <div class="stack" style="padding: 4px 11px 12px 0; gap: 10px">
+                <a class="slab" href="applications.html"
+                  ><span
+                    ><b>Applications</b
+                    ><small>RAG, tools, agents & workflows</small></span
+                  ><span class="num">05</span></a
+                ><a class="slab" href="models.html"
+                  ><span
+                    ><b>Models</b
+                    ><small>Architecture, weights & learning</small></span
+                  ><span class="num">04</span></a
+                ><a class="slab" href="infrastructure.html"
+                  ><span
+                    ><b>Infrastructure</b
+                    ><small>Servers, networks, datacenters & cloud</small></span
+                  ><span class="num">03</span></a
+                ><a class="slab" href="chips.html"
+                  ><span
+                    ><b>Chips</b
+                    ><small>Silicon, processors & memory</small></span
+                  ><span class="num">02</span></a
+                ><a class="slab" href="energy.html"
+                  ><span
+                    ><b>Energy</b
+                    ><small>Power, cooling, land & grids</small></span
+                  ><span class="num">01</span></a
+                >
+              </div>
+              <p class="caption">
+                Every layer remains necessary even when the interface hides it.
+              </p>
+            </div>
+          </section>
+        </article>
+      </div>
+      <nav class="article-nav" aria-label="Chapter navigation">
+        <a href="applications-rag.html"
+          ><span class="label">Previous</span><b>RAG, guardrails & memory</b></a
+        ><a href="applications-lab.html"
+          ><span class="label">Continue reading</span
+          ><b>Qwen2.5-Coder-7B walkthrough</b></a
+        >
+      </nav>
+    </main>
+    <div class="wrap">
+      <footer class="footer">
+        <span>The AI Stack — an illustrated field guide</span
+        ><span>From electricity to intelligence.</span>
+      </footer>
+    </div>
+  </body>
+</html>

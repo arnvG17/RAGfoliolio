@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Infrastructure | The AI Stack</title>
+    <link rel="stylesheet" href="./guide.css" />
+    <script defer src="./interactions.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← All blogs</a
+          ><a class="brand" href="index.html"
+            ><span class="brandmark" aria-hidden="true"
+              ><i></i><i></i><i></i><i></i><i></i
+            ></span>
+            The AI Stack</a
+          >
+          <div class="navlinks">
+            <a href="index.html">Overview</a><a href="energy.html">Energy</a
+            ><a href="chips.html">Chips</a
+            ><a class="active" aria-current="page" href="infrastructure.html"
+              >Infrastructure</a
+            ><a href="models.html">Models</a
+            ><a href="applications.html">Applications</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Layer 03 / Infrastructure</span>
+          <h1>From a chip to a system.</h1>
+          <p class="lede">
+            The infrastructure layer assembles individual accelerators into
+            practical local machines, servers and distributed AI services.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Position in the stack</span>
+          <div class="progress-stack">
+            <a
+              href="applications.html"
+              class=""
+              aria-label="Applications"
+              title="Applications"
+            ></a
+            ><a
+              href="models.html"
+              class=""
+              aria-label="Models"
+              title="Models"
+            ></a
+            ><a
+              href="infrastructure.html"
+              class="current"
+              aria-label="Infrastructure"
+              title="Infrastructure"
+            ></a
+            ><a href="chips.html" class="" aria-label="Chips" title="Chips"></a
+            ><a
+              href="energy.html"
+              class=""
+              aria-label="Energy"
+              title="Energy"
+            ></a>
+          </div>
+          <p>8 min read</p>
+        </div>
+      </section>
+      <div class="article-layout">
+        <aside class="toc" aria-label="Chapter contents">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#part-1">A machine is a system</a
+          ><a href="#part-2">Local, hosted and distributed infrastructure</a
+          ><a href="#part-3">Scaling across machines</a
+          ><a href="#part-4">Turning machines into services</a
+          ><a class="back" href="index.html">Back to the stack</a>
+        </aside>
+        <article class="article">
+          <section id="part-1">
+            <h2>A machine is a system</h2>
+            <p>
+              A computer combines CPU, RAM, storage, an operating system, and
+              sometimes GPU or other accelerators. A model runtime uses
+              libraries and drivers to place tensors and coordinate computation
+              across that hardware. The machine is the first building block of
+              AI infrastructure.
+            </p>
+            <div class="figure">
+              <span class="label">A simplified compute system</span>
+              <div class="pipeline">
+                <div class="node">
+                  <b>Storage</b><small>Checkpoint files</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node"><b>RAM</b><small>Host memory</small></div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>CPU / GPU</b><small>Tensor operations</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Network</b><small>Device communication</small>
+                </div>
+              </div>
+              <p class="caption">
+                A runtime chooses where tensors live and which processor
+                executes operations.
+              </p>
+            </div>
+          </section>
+          <section id="part-2">
+            <h2>Local, hosted and distributed infrastructure</h2>
+            <p>
+              You can run a model on a laptop, rent a remote GPU server, or make
+              an API call to a hosted service. These vary in where the hardware
+              is located, who maintains it and how you access it. Containers may
+              bundle the software environment, while virtualization divides
+              physical resources between workloads.
+            </p>
+            <div class="figure">
+              <span class="label">A practical deployment</span>
+              <div class="pipeline">
+                <div class="node"><b>Client</b><small>Chat / app</small></div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Inference API</b><small>Schedule and stream</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Runtime</b><small>Load and execute</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Accelerator</b><small>Memory and compute</small>
+                </div>
+              </div>
+              <p class="caption">
+                Client, server, runtime and hardware are separate concerns, even
+                on one computer.
+              </p>
+            </div>
+          </section>
+          <section id="part-3">
+            <h2>Scaling across machines</h2>
+            <p>
+              Large models or high traffic may exceed a single device. Tensor
+              parallelism splits operations across devices; pipeline parallelism
+              distributes layers; data parallelism runs copies on multiple
+              devices for separate examples or requests. Training can also shard
+              gradients and optimizer states. Network speed, latency and
+              topology determine whether the devices can cooperate efficiently.
+            </p>
+            <p>
+              Hosted inference rents infrastructure through a provider. Local
+              inference uses hardware you control. The trade-offs include cost
+              pattern, privacy, reliability, capacity, maintenance and speed—not
+              a fundamentally different model.
+            </p>
+            <div class="callout">
+              <span class="label">Mental model</span>
+              <p>
+                Hardware provides computation, memory and communication. It does
+                not determine what the model has learned. That is the next
+                layer.
+              </p>
+            </div>
+          </section>
+          <section id="part-4">
+            <h2>Turning machines into services</h2>
+            <p>
+              A production deployment needs networking, load balancing,
+              telemetry, authentication, scaling, storage and failure recovery.
+              A data center or cloud provider supplies some of that
+              infrastructure. An inference server supplies model execution and
+              scheduling. That distinction matters when diagnosing slow or
+              expensive requests.
+            </p>
+          </section>
+        </article>
+      </div>
+      <nav class="article-nav" aria-label="Chapter navigation">
+        <a href="chips.html"><span class="label">Previous</span><b>Chips</b></a
+        ><a href="models.html"
+          ><span class="label">Continue reading</span><b>Models</b></a
+        >
+      </nav>
+    </main>
+    <div class="wrap">
+      <footer class="footer">
+        <span>The AI Stack — an illustrated field guide</span
+        ><span>From electricity to intelligence.</span>
+      </footer>
+    </div>
+  </body>
+</html>

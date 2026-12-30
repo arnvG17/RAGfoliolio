@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RAG, guardrails &amp; memory | The AI Stack</title>
+    <link rel="stylesheet" href="./guide.css" />
+    <script defer src="./interactions.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← All blogs</a
+          ><a class="brand" href="index.html"
+            ><span class="brandmark" aria-hidden="true"
+              ><i></i><i></i><i></i><i></i><i></i
+            ></span>
+            The AI Stack</a
+          >
+          <div class="navlinks">
+            <a href="index.html">Overview</a><a href="energy.html">Energy</a
+            ><a href="chips.html">Chips</a
+            ><a href="infrastructure.html">Infrastructure</a
+            ><a href="models.html">Models</a
+            ><a class="active" aria-current="location" href="applications.html"
+              >Applications</a
+            >
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Layer 05 / Applications / 02</span>
+          <h1>Ground the application.</h1>
+          <p class="lede">
+            Give the model the right context, limit what it can do, and make its
+            outputs inspectable.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Position in the stack</span>
+          <div class="progress-stack">
+            <a
+              href="applications.html"
+              class="current"
+              aria-label="Applications"
+              title="Applications"
+            ></a
+            ><a
+              href="models.html"
+              class=""
+              aria-label="Models"
+              title="Models"
+            ></a
+            ><a
+              href="infrastructure.html"
+              class=""
+              aria-label="Infrastructure"
+              title="Infrastructure"
+            ></a
+            ><a href="chips.html" class="" aria-label="Chips" title="Chips"></a
+            ><a
+              href="energy.html"
+              class=""
+              aria-label="Energy"
+              title="Energy"
+            ></a>
+          </div>
+          <p>6 min read · Part 2 of 4</p>
+        </div>
+      </section>
+      <div class="article-layout">
+        <aside class="toc" aria-label="Chapter contents">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#part-1">Retrieval: giving a model usable context</a
+          ><a href="#part-2">Memory, evaluation and guardrails</a
+          ><a href="#part-3">RAG versus fine-tuning</a
+          ><a class="back" href="applications.html">Back to Applications</a
+          ><a class="back" href="index.html">Back to the stack</a>
+        </aside>
+        <article class="article">
+          <section id="part-1">
+            <h2>Retrieval: giving a model usable context</h2>
+            <p>
+              Retrieval-augmented generation (RAG) searches an external
+              knowledge source and includes relevant material in the prompt. A
+              typical system splits documents into chunks, creates embeddings or
+              search indexes, retrieves relevant chunks, optionally reranks
+              them, and provides the selected context to the model.
+            </p>
+            <p>
+              RAG adds knowledge at inference time rather than encoding it
+              permanently into weights. It can help with frequently changing or
+              private data, but retrieval quality, access control and citation
+              checking matter. The model can still be wrong even with good
+              context.
+            </p>
+            <div class="figure">
+              <span class="label">Retrieval augmented generation</span>
+              <div class="pipeline">
+                <div class="node">
+                  <b>Documents</b><small>Index / embeddings</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Search</b><small>Retrieve relevant chunks</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Context</b><small>Question + evidence</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Model</b><small>Grounded response</small>
+                </div>
+              </div>
+              <p class="caption">
+                Retrieval finds external information; the model uses it without
+                weight updates.
+              </p>
+            </div>
+          </section>
+          <section id="part-2">
+            <h2>Memory, evaluation and guardrails</h2>
+            <p>
+              Conversation history can be included as context; longer-term
+              memory may be stored externally and retrieved when relevant.
+              Neither means the model itself learns or updates its parameters
+              between messages.
+            </p>
+            <p>
+              Reliable applications evaluate realistic tasks, check outputs
+              against evidence, restrict tool permissions, request confirmation
+              for consequential actions and handle failures. They also account
+              for privacy, data provenance, prompt injection, monitoring and
+              human review. More autonomy is not automatically better.
+            </p>
+            <div class="callout">
+              <span class="label">Design principle</span>
+              <p>
+                Use the minimum autonomy needed to solve the task reliably. Keep
+                authority with the application and the user, not the generated
+                text.
+              </p>
+            </div>
+          </section>
+          <section id="part-3">
+            <h2>RAG versus fine-tuning</h2>
+            <p>
+              RAG supplies external facts during a request. Fine-tuning changes
+              model parameters, often for behavior or task adaptation. Prompting
+              supplies task instructions. They can work together: fine-tune for
+              a desired format, retrieve authoritative sources, and validate the
+              resulting answer.
+            </p>
+          </section>
+        </article>
+      </div>
+      <nav class="article-nav" aria-label="Chapter navigation">
+        <a href="applications-agents.html"
+          ><span class="label">Previous</span><b>Agent loops & harnesses</b></a
+        ><a href="applications-building.html"
+          ><span class="label">Continue reading</span
+          ><b>Build an AI application</b></a
+        >
+      </nav>
+    </main>
+    <div class="wrap">
+      <footer class="footer">
+        <span>The AI Stack — an illustrated field guide</span
+        ><span>From electricity to intelligence.</span>
+      </footer>
+    </div>
+  </body>
+</html>

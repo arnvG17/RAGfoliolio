@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agent loops &amp; harnesses | The AI Stack</title>
+    <link rel="stylesheet" href="./guide.css" />
+    <script defer src="./interactions.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← All blogs</a
+          ><a class="brand" href="index.html"
+            ><span class="brandmark" aria-hidden="true"
+              ><i></i><i></i><i></i><i></i><i></i
+            ></span>
+            The AI Stack</a
+          >
+          <div class="navlinks">
+            <a href="index.html">Overview</a><a href="energy.html">Energy</a
+            ><a href="chips.html">Chips</a
+            ><a href="infrastructure.html">Infrastructure</a
+            ><a href="models.html">Models</a
+            ><a class="active" aria-current="location" href="applications.html"
+              >Applications</a
+            >
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Layer 05 / Applications / 01</span>
+          <h1>An agent is a loop.</h1>
+          <p class="lede">
+            Understand the mechanism around a model that makes it capable of
+            selecting tools, acting, observing results and continuing a task.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Position in the stack</span>
+          <div class="progress-stack">
+            <a
+              href="applications.html"
+              class="current"
+              aria-label="Applications"
+              title="Applications"
+            ></a
+            ><a
+              href="models.html"
+              class=""
+              aria-label="Models"
+              title="Models"
+            ></a
+            ><a
+              href="infrastructure.html"
+              class=""
+              aria-label="Infrastructure"
+              title="Infrastructure"
+            ></a
+            ><a href="chips.html" class="" aria-label="Chips" title="Chips"></a
+            ><a
+              href="energy.html"
+              class=""
+              aria-label="Energy"
+              title="Energy"
+            ></a>
+          </div>
+          <p>7 min read · Part 1 of 4</p>
+        </div>
+      </section>
+      <div class="article-layout">
+        <aside class="toc" aria-label="Chapter contents">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#part-1">Tools and agents</a
+          ><a href="#part-2">The harness around the model</a
+          ><a href="#part-3">A minimal loop</a
+          ><a href="#part-4">Multiple agents and orchestration</a
+          ><a class="back" href="applications.html">Back to Applications</a
+          ><a class="back" href="index.html">Back to the stack</a>
+        </aside>
+        <article class="article">
+          <section id="part-1">
+            <h2>Tools and agents</h2>
+            <p>
+              A tool is a defined capability outside the model: search a
+              database, execute a calculation, read a file, or make a permitted
+              API request. A model can produce a structured request to invoke
+              that tool; application code validates permissions, performs the
+              action, and returns the result.
+            </p>
+            <p>
+              An agent is a model-driven system that can select actions in a
+              loop. A deterministic workflow chooses a fixed route in code; an
+              agent makes some routing or planning decisions dynamically. A
+              multi-agent system may assign different roles or tasks to separate
+              agents, but coordination can introduce latency, cost and
+              additional failure modes.
+            </p>
+            <div class="figure">
+              <span class="label">The agent loop</span>
+              <div class="pipeline">
+                <div class="node"><b>Goal</b><small>User asks</small></div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Plan</b><small>Model selects action</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Tool</b><small>App validates & executes</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Observe</b><small>Tool result → context</small>
+                </div>
+              </div>
+              <p class="caption">
+                The loop repeats until completion, limits or a human decision.
+              </p>
+              <p class="caption">
+                The surrounding software controls permissions and available
+                tools.
+              </p>
+            </div>
+          </section>
+          <section id="part-2">
+            <h2>The harness around the model</h2>
+            <p>
+              An agent harness connects an LLM to tools, state, an execution
+              environment and a control loop. It builds context, parses tool
+              requests, checks authorization, invokes the right tool, returns
+              observations and decides whether to continue or stop. The harness
+              should manage budgets, timeouts, retries and recoverable failures.
+            </p>
+            <div class="figure">
+              <span class="label">The agent loop</span>
+              <div class="pipeline">
+                <div class="node"><b>Goal</b><small>User asks</small></div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Plan</b><small>Model selects action</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Tool</b><small>App validates & executes</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Observe</b><small>Tool result → context</small>
+                </div>
+              </div>
+              <p class="caption">
+                The loop repeats until completion, limits or a human decision.
+              </p>
+              <p class="caption">
+                The surrounding software controls permissions and available
+                tools.
+              </p>
+            </div>
+          </section>
+          <section id="part-3">
+            <h2>A minimal loop</h2>
+            <pre><code>while steps &lt; max_steps:
+    reply = model(context, tools=allowed_tools)
+    if reply.is_final: return reply.text
+    action = validate(reply.tool_call)
+    result = execute_allowed(action)
+    context.append(result)
+    steps += 1</code></pre>
+            <p>
+              Real loops also handle consent, tool schemas, state,
+              interruptions, logging and prompt injection. A good harness
+              constrains capabilities rather than trusting arbitrary generated
+              instructions.
+            </p>
+          </section>
+          <section id="part-4">
+            <h2>Multiple agents and orchestration</h2>
+            <p>
+              A coordinator can delegate independent tasks to agents with
+              distinct contexts or tool permissions, aggregate their results and
+              verify the outcome. Workflows can be sequential, parallel or
+              event-driven. Use multi-agent orchestration when decomposition has
+              a clear benefit; extra agents can add cost, coordination errors
+              and latency.
+            </p>
+            <p>
+              Open-source agent frameworks and projects may package components
+              such as tool calling, plugins and planners. The key is
+              understanding the architecture and checking the current project’s
+              docs and license, not memorizing framework names.
+            </p>
+          </section>
+        </article>
+      </div>
+      <nav class="article-nav" aria-label="Chapter navigation">
+        <a href="models-inference.html"
+          ><span class="label">Previous</span
+          ><b>Inference & running locally</b></a
+        ><a href="applications-rag.html"
+          ><span class="label">Continue reading</span
+          ><b>RAG, guardrails & memory</b></a
+        >
+      </nav>
+    </main>
+    <div class="wrap">
+      <footer class="footer">
+        <span>The AI Stack — an illustrated field guide</span
+        ><span>From electricity to intelligence.</span>
+      </footer>
+    </div>
+  </body>
+</html>

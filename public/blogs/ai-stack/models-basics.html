@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Data science &amp; classical ML | The AI Stack</title>
+    <link rel="stylesheet" href="./guide.css" />
+    <script defer src="./interactions.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← All blogs</a
+          ><a class="brand" href="index.html"
+            ><span class="brandmark" aria-hidden="true"
+              ><i></i><i></i><i></i><i></i><i></i
+            ></span>
+            The AI Stack</a
+          >
+          <div class="navlinks">
+            <a href="index.html">Overview</a><a href="energy.html">Energy</a
+            ><a href="chips.html">Chips</a
+            ><a href="infrastructure.html">Infrastructure</a
+            ><a class="active" aria-current="location" href="models.html"
+              >Models</a
+            ><a href="applications.html">Applications</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Layer 04 / Models / 01</span>
+          <h1>Start with data.</h1>
+          <p class="lede">
+            Before we build a language model, understand why we collect data and
+            how a machine learns patterns from examples.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Position in the stack</span>
+          <div class="progress-stack">
+            <a
+              href="applications.html"
+              class=""
+              aria-label="Applications"
+              title="Applications"
+            ></a
+            ><a
+              href="models.html"
+              class="current"
+              aria-label="Models"
+              title="Models"
+            ></a
+            ><a
+              href="infrastructure.html"
+              class=""
+              aria-label="Infrastructure"
+              title="Infrastructure"
+            ></a
+            ><a href="chips.html" class="" aria-label="Chips" title="Chips"></a
+            ><a
+              href="energy.html"
+              class=""
+              aria-label="Energy"
+              title="Energy"
+            ></a>
+          </div>
+          <p>8 min read · Part 1 of 7</p>
+        </div>
+      </section>
+      <div class="article-layout">
+        <aside class="toc" aria-label="Chapter contents">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#part-1">What is data science?</a
+          ><a href="#part-2">Linear regression: predict a number</a
+          ><a href="#part-3">Linear classification: decide a category</a
+          ><a href="#part-4">Activations and softmax</a
+          ><a href="#part-5">Train, validate, test</a
+          ><a class="back" href="models.html">Back to Models</a
+          ><a class="back" href="index.html">Back to the stack</a>
+        </aside>
+        <article class="article">
+          <section id="part-1">
+            <h2>What is data science?</h2>
+            <p>
+              Data science begins with collecting, cleaning, examining and
+              interpreting data. It asks questions, identifies patterns,
+              measures uncertainty and translates findings into useful
+              decisions. A dataset is a collection of observations; each
+              observation may contain features, and sometimes a known target or
+              label.
+            </p>
+            <p>
+              For example, record study hours and exam marks. A trend in the
+              data may suggest an association, but association does not prove
+              causation. A model can be used to make predictions about new
+              observations; evaluation tells us how reliable those predictions
+              are.
+            </p>
+            <div class="figure">
+              <span class="label">From observations to insight</span>
+              <div class="pipeline">
+                <div class="node">
+                  <b>Collect</b><small>Observations</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Clean</b><small>Prepare features</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node"><b>Explore</b><small>Patterns</small></div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node"><b>Model</b><small>Predictions</small></div>
+              </div>
+              <p class="caption">
+                Data science combines measurement, interpretation and
+                evaluation.
+              </p>
+            </div>
+          </section>
+          <section id="part-2">
+            <h2>Linear regression: predict a number</h2>
+            <p>
+              Linear regression fits a linear relationship between input
+              features and a continuous outcome. With one feature, the rule is a
+              line: y = wx + b. Weight w is the slope; bias b is the intercept.
+              Training chooses values that reduce the difference between
+              predictions and observed targets.
+            </p>
+            <div class="formula">
+              ŷ = wx + b &nbsp;&nbsp; · &nbsp;&nbsp; MSE = average((ŷ − y)²)
+            </div>
+            <p>
+              It is not necessarily a classifier: regression predicts a
+              continuous value, such as price or temperature. The demo lets you
+              try different slopes and offsets against observations.
+            </p>
+            <div class="figure">
+              <span class="label">Fit a line to data</span
+              ><canvas
+                id="regressionPlot"
+                width="640"
+                height="340"
+                aria-label="Scatterplot with adjustable linear regression line"
+              ></canvas>
+              <div class="control-grid">
+                <label for="slope"
+                  >Slope w: <b id="slopeValue">0.80</b
+                  ><input
+                    id="slope"
+                    type="range"
+                    min="0"
+                    max="200"
+                    value="80" /></label
+                ><label for="bias"
+                  >Intercept b: <b id="biasValue">1.00</b
+                  ><input
+                    id="bias"
+                    type="range"
+                    min="-200"
+                    max="400"
+                    value="100"
+                /></label>
+              </div>
+              <div class="readout">
+                <div class="stat">
+                  <small>MODEL</small><b id="lineEquation">y = 0.80x + 1.00</b>
+                </div>
+                <div class="stat">
+                  <small>MEAN SQUARED ERROR</small><b id="lineLoss">0.00</b>
+                </div>
+              </div>
+              <div class="controls">
+                <button id="fitLine">Fit line</button
+                ><button class="secondary" id="resetLine">Reset</button>
+              </div>
+              <p class="caption">
+                Illustrative dataset and ordinary least-squares fit.
+              </p>
+            </div>
+          </section>
+          <section id="part-3">
+            <h2>Linear classification: decide a category</h2>
+            <p>
+              For binary classification, a model can form a weighted sum z = wx
+              + b. A decision threshold converts that score into one of two
+              classes. With two features the boundary is a line; with more
+              features it is a hyperplane. Logistic regression applies the
+              sigmoid function to map the score to a number between zero and
+              one, interpreted as a probability under the model.
+            </p>
+            <p>
+              Classification and regression use related mathematics, but have
+              different targets, loss functions and evaluation metrics.
+            </p>
+            <div class="figure">
+              <span class="label">A linear decision boundary</span
+              ><canvas
+                id="classPlot"
+                width="640"
+                height="310"
+                aria-label="Scatterplot of two classes separated by a line"
+              ></canvas>
+              <div class="control-grid">
+                <label for="boundary"
+                  >Boundary x + y = <b id="boundaryValue">6.0</b
+                  ><input
+                    id="boundary"
+                    type="range"
+                    min="20"
+                    max="100"
+                    value="60"
+                /></label>
+              </div>
+              <div class="readout">
+                <div class="stat">
+                  <small>CLASSIFICATION ACCURACY</small
+                  ><b id="classAcc">100%</b>
+                </div>
+              </div>
+              <p class="caption">
+                The slider moves a linear threshold across two groups of
+                illustrative observations.
+              </p>
+            </div>
+          </section>
+          <section id="part-4">
+            <h2>Activations and softmax</h2>
+            <p>
+              Activation functions transform a neuron’s weighted sum. ReLU
+              outputs max(0, z), introducing nonlinearity. Sigmoid maps a real
+              number to a value between zero and one. Softmax converts a vector
+              of logits into nonnegative values summing to one, commonly used
+              for mutually exclusive classes and next-token distributions.
+            </p>
+            <div class="formula">softmax(zᵢ) = exp(zᵢ) / Σⱼ exp(zⱼ)</div>
+            <p>
+              Changing just one logit changes the entire probability
+              distribution. A large score does not necessarily imply the model
+              is correct or well calibrated.
+            </p>
+            <div class="figure">
+              <span class="label">Explore a three-class softmax</span>
+              <div class="control-grid">
+                <label for="logit"
+                  >Class A logit: <b id="logitValue">1.0</b
+                  ><input id="logit" type="range" min="-30" max="50" value="10"
+                /></label>
+              </div>
+              <div class="bars">
+                <div class="barrow">
+                  <span>Class A</span>
+                  <div class="bartrack">
+                    <div class="barfill" id="pA"></div>
+                  </div>
+                  <span class="val" id="pAV"></span>
+                </div>
+                <div class="barrow">
+                  <span>Class B</span>
+                  <div class="bartrack">
+                    <div class="barfill" id="pB"></div>
+                  </div>
+                  <span class="val" id="pBV"></span>
+                </div>
+                <div class="barrow">
+                  <span>Class C</span>
+                  <div class="bartrack">
+                    <div class="barfill" id="pC"></div>
+                  </div>
+                  <span class="val" id="pCV"></span>
+                </div>
+              </div>
+              <p class="caption">
+                Class B and C logits are held at 0.5 and −0.5. Probabilities sum
+                to 1.
+              </p>
+            </div>
+          </section>
+          <section id="part-5">
+            <h2>Train, validate, test</h2>
+            <p>
+              We fit parameters to training examples, compare choices against
+              validation data, and estimate generalization with a held-out test
+              set. Supervised learning uses labeled targets; unsupervised
+              learning examines structure without such targets; self-supervised
+              learning creates targets from the data itself, as next-token
+              prediction does.
+            </p>
+            <p>
+              The transition to neural networks is natural: instead of one
+              linear function, we combine many learned transformations with
+              nonlinear activations.
+            </p>
+          </section>
+        </article>
+      </div>
+      <nav class="article-nav" aria-label="Chapter navigation">
+        <a href="models.html"
+          ><span class="label">Overview</span><b>Models</b></a
+        ><a href="models-neural-networks.html"
+          ><span class="label">Continue reading</span><b>Neural networks</b></a
+        >
+      </nav>
+    </main>
+    <div class="wrap">
+      <footer class="footer">
+        <span>The AI Stack — an illustrated field guide</span
+        ><span>From electricity to intelligence.</span>
+      </footer>
+    </div>
+  </body>
+</html>

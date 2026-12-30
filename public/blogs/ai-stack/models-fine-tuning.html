@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fine-tuning &amp; post-training | The AI Stack</title>
+    <link rel="stylesheet" href="./guide.css" />
+    <script defer src="./interactions.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← All blogs</a
+          ><a class="brand" href="index.html"
+            ><span class="brandmark" aria-hidden="true"
+              ><i></i><i></i><i></i><i></i><i></i
+            ></span>
+            The AI Stack</a
+          >
+          <div class="navlinks">
+            <a href="index.html">Overview</a><a href="energy.html">Energy</a
+            ><a href="chips.html">Chips</a
+            ><a href="infrastructure.html">Infrastructure</a
+            ><a class="active" aria-current="location" href="models.html"
+              >Models</a
+            ><a href="applications.html">Applications</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Layer 04 / Models / 06</span>
+          <h1>Adapt what already learns.</h1>
+          <p class="lede">
+            A pretrained model is a starting point, not necessarily a usable
+            assistant. Adapt and align it with a task, then measure its
+            behavior.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Position in the stack</span>
+          <div class="progress-stack">
+            <a
+              href="applications.html"
+              class=""
+              aria-label="Applications"
+              title="Applications"
+            ></a
+            ><a
+              href="models.html"
+              class="current"
+              aria-label="Models"
+              title="Models"
+            ></a
+            ><a
+              href="infrastructure.html"
+              class=""
+              aria-label="Infrastructure"
+              title="Infrastructure"
+            ></a
+            ><a href="chips.html" class="" aria-label="Chips" title="Chips"></a
+            ><a
+              href="energy.html"
+              class=""
+              aria-label="Energy"
+              title="Energy"
+            ></a>
+          </div>
+          <p>7 min read · Part 6 of 7</p>
+        </div>
+      </section>
+      <div class="article-layout">
+        <aside class="toc" aria-label="Chapter contents">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#part-1">Pretraining, fine-tuning and alignment</a
+          ><a href="#part-2">Supervised fine-tuning (SFT)</a
+          ><a href="#part-3">Preferences and reinforcement learning</a
+          ><a href="#part-4">Choose the adaptation method</a
+          ><a class="back" href="models.html">Back to Models</a
+          ><a class="back" href="index.html">Back to the stack</a>
+        </aside>
+        <article class="article">
+          <section id="part-1">
+            <h2>Pretraining, fine-tuning and alignment</h2>
+            <p>
+              Pretraining learns patterns from a large corpus. Fine-tuning
+              begins with an existing checkpoint and adjusts parameters using
+              targeted data. Supervised fine-tuning teaches desired input-output
+              behavior; preference-based or reinforcement-learning-style
+              post-training can improve how models respond. The details vary by
+              model and recipe.
+            </p>
+            <p>
+              <strong>Full fine-tuning</strong> updates all or many original
+              parameters. <strong>LoRA</strong> instead freezes the original
+              weights and learns two smaller low-rank matrices, A and B. The
+              effective weight is the base matrix plus a scaled low-rank update.
+              <strong>QLoRA</strong> keeps the frozen base model quantized while
+              training adapters.
+            </p>
+            <div class="formula">W effective = W base + scaled BA</div>
+            <p>
+              Quantization is not the same as fine-tuning: it represents weights
+              more compactly, sometimes with accuracy trade-offs. Fine-tuning
+              changes behavior through training. Adapters are learned
+              modifications; they can be kept separate or merged where
+              supported.
+            </p>
+            <div class="figure">
+              <span class="label">Base model versus adapters</span>
+              <div class="matrix-combo">
+                <div style="flex: 2">
+                  <span>Frozen base W</span>
+                  <div class="matrix-grid" aria-hidden="true">
+                    <i style="--v: 0.27"></i><i style="--v: 0.19"></i
+                    ><i style="--v: 0.8"></i><i style="--v: 0.66"></i
+                    ><i style="--v: 0.1"></i><i style="--v: 0.44"></i
+                    ><i style="--v: 0.88"></i><i style="--v: 0.38"></i
+                    ><i style="--v: 0.12"></i><i style="--v: 0.71"></i
+                    ><i style="--v: 0.76"></i><i style="--v: 0.15"></i
+                    ><i style="--v: 0.31"></i><i style="--v: 0.87"></i
+                    ><i style="--v: 0.51"></i><i style="--v: 0.08"></i
+                    ><i style="--v: 0.59"></i><i style="--v: 0.84"></i
+                    ><i style="--v: 0.24"></i><i style="--v: 0.21"></i
+                    ><i style="--v: 0.82"></i><i style="--v: 0.63"></i
+                    ><i style="--v: 0.09"></i><i style="--v: 0.47"></i
+                    ><i style="--v: 0.88"></i><i style="--v: 0.35"></i
+                    ><i style="--v: 0.13"></i><i style="--v: 0.73"></i
+                    ><i style="--v: 0.74"></i><i style="--v: 0.14"></i
+                    ><i style="--v: 0.34"></i><i style="--v: 0.87"></i>
+                  </div>
+                </div>
+                <div style="flex: 0.6">
+                  <span>Adapter A</span>
+                  <div class="matrix-grid" aria-hidden="true">
+                    <i style="--v: 0.82"></i><i style="--v: 0.21"></i
+                    ><i style="--v: 0.24"></i><i style="--v: 0.84"></i
+                    ><i style="--v: 0.59"></i><i style="--v: 0.08"></i
+                    ><i style="--v: 0.51"></i><i style="--v: 0.87"></i
+                    ><i style="--v: 0.31"></i><i style="--v: 0.15"></i
+                    ><i style="--v: 0.76"></i><i style="--v: 0.71"></i
+                    ><i style="--v: 0.12"></i><i style="--v: 0.38"></i
+                    ><i style="--v: 0.88"></i><i style="--v: 0.44"></i
+                    ><i style="--v: 0.1"></i><i style="--v: 0.66"></i
+                    ><i style="--v: 0.8"></i><i style="--v: 0.19"></i
+                    ><i style="--v: 0.27"></i><i style="--v: 0.85"></i
+                    ><i style="--v: 0.56"></i><i style="--v: 0.08"></i
+                    ><i style="--v: 0.54"></i><i style="--v: 0.86"></i
+                    ><i style="--v: 0.29"></i><i style="--v: 0.17"></i
+                    ><i style="--v: 0.78"></i><i style="--v: 0.68"></i
+                    ><i style="--v: 0.1"></i><i style="--v: 0.41"></i>
+                  </div>
+                </div>
+                <div style="flex: 0.6">
+                  <span>Adapter B</span>
+                  <div class="matrix-grid" aria-hidden="true">
+                    <i style="--v: 0.37"></i><i style="--v: 0.12"></i
+                    ><i style="--v: 0.72"></i><i style="--v: 0.75"></i
+                    ><i style="--v: 0.14"></i><i style="--v: 0.33"></i
+                    ><i style="--v: 0.87"></i><i style="--v: 0.49"></i
+                    ><i style="--v: 0.08"></i><i style="--v: 0.61"></i
+                    ><i style="--v: 0.83"></i><i style="--v: 0.23"></i
+                    ><i style="--v: 0.22"></i><i style="--v: 0.82"></i
+                    ><i style="--v: 0.62"></i><i style="--v: 0.09"></i
+                    ><i style="--v: 0.48"></i><i style="--v: 0.87"></i
+                    ><i style="--v: 0.34"></i><i style="--v: 0.14"></i
+                    ><i style="--v: 0.74"></i><i style="--v: 0.73"></i
+                    ><i style="--v: 0.13"></i><i style="--v: 0.36"></i
+                    ><i style="--v: 0.88"></i><i style="--v: 0.46"></i
+                    ><i style="--v: 0.09"></i><i style="--v: 0.63"></i
+                    ><i style="--v: 0.82"></i><i style="--v: 0.21"></i
+                    ><i style="--v: 0.24"></i><i style="--v: 0.84"></i>
+                  </div>
+                </div>
+              </div>
+              <p class="caption">
+                The shapes of low-rank adapters are much smaller than the full
+                base matrix.
+              </p>
+            </div>
+          </section>
+          <section id="part-2">
+            <h2>Supervised fine-tuning (SFT)</h2>
+            <p>
+              SFT uses labeled examples such as prompts paired with desired
+              responses. The same next-token loss can be applied to the target
+              portion of each example. This teaches format, style and task
+              behavior. Fine-tuning is not a reliable substitute for retrieval
+              of frequently changing factual documents.
+            </p>
+          </section>
+          <section id="part-3">
+            <h2>Preferences and reinforcement learning</h2>
+            <p>
+              Post-training may also use preferences between outputs. Methods
+              can optimize a policy using rewards or preferred responses, or
+              directly optimize preference objectives. Reward quality,
+              evaluation and unwanted side effects are important concerns.
+            </p>
+          </section>
+          <section id="part-4">
+            <h2>Choose the adaptation method</h2>
+            <p>
+              Full fine-tuning updates the base weights; adapters learn smaller
+              changes; QLoRA reduces memory by quantizing the base while
+              training adapters. Prompting and RAG require no parameter updates.
+              Choose based on whether you need behavior changes or access to
+              knowledge, and measure on held-out examples.
+            </p>
+            <div class="figure">
+              <span class="label">Base model versus adapters</span>
+              <div class="matrix-combo">
+                <div style="flex: 2">
+                  <span>Frozen base W</span>
+                  <div class="matrix-grid" aria-hidden="true">
+                    <i style="--v: 0.27"></i><i style="--v: 0.19"></i
+                    ><i style="--v: 0.8"></i><i style="--v: 0.66"></i
+                    ><i style="--v: 0.1"></i><i style="--v: 0.44"></i
+                    ><i style="--v: 0.88"></i><i style="--v: 0.38"></i
+                    ><i style="--v: 0.12"></i><i style="--v: 0.71"></i
+                    ><i style="--v: 0.76"></i><i style="--v: 0.15"></i
+                    ><i style="--v: 0.31"></i><i style="--v: 0.87"></i
+                    ><i style="--v: 0.51"></i><i style="--v: 0.08"></i
+                    ><i style="--v: 0.59"></i><i style="--v: 0.84"></i
+                    ><i style="--v: 0.24"></i><i style="--v: 0.21"></i
+                    ><i style="--v: 0.82"></i><i style="--v: 0.63"></i
+                    ><i style="--v: 0.09"></i><i style="--v: 0.47"></i
+                    ><i style="--v: 0.88"></i><i style="--v: 0.35"></i
+                    ><i style="--v: 0.13"></i><i style="--v: 0.73"></i
+                    ><i style="--v: 0.74"></i><i style="--v: 0.14"></i
+                    ><i style="--v: 0.34"></i><i style="--v: 0.87"></i>
+                  </div>
+                </div>
+                <div style="flex: 0.6">
+                  <span>Adapter A</span>
+                  <div class="matrix-grid" aria-hidden="true">
+                    <i style="--v: 0.82"></i><i style="--v: 0.21"></i
+                    ><i style="--v: 0.24"></i><i style="--v: 0.84"></i
+                    ><i style="--v: 0.59"></i><i style="--v: 0.08"></i
+                    ><i style="--v: 0.51"></i><i style="--v: 0.87"></i
+                    ><i style="--v: 0.31"></i><i style="--v: 0.15"></i
+                    ><i style="--v: 0.76"></i><i style="--v: 0.71"></i
+                    ><i style="--v: 0.12"></i><i style="--v: 0.38"></i
+                    ><i style="--v: 0.88"></i><i style="--v: 0.44"></i
+                    ><i style="--v: 0.1"></i><i style="--v: 0.66"></i
+                    ><i style="--v: 0.8"></i><i style="--v: 0.19"></i
+                    ><i style="--v: 0.27"></i><i style="--v: 0.85"></i
+                    ><i style="--v: 0.56"></i><i style="--v: 0.08"></i
+                    ><i style="--v: 0.54"></i><i style="--v: 0.86"></i
+                    ><i style="--v: 0.29"></i><i style="--v: 0.17"></i
+                    ><i style="--v: 0.78"></i><i style="--v: 0.68"></i
+                    ><i style="--v: 0.1"></i><i style="--v: 0.41"></i>
+                  </div>
+                </div>
+                <div style="flex: 0.6">
+                  <span>Adapter B</span>
+                  <div class="matrix-grid" aria-hidden="true">
+                    <i style="--v: 0.37"></i><i style="--v: 0.12"></i
+                    ><i style="--v: 0.72"></i><i style="--v: 0.75"></i
+                    ><i style="--v: 0.14"></i><i style="--v: 0.33"></i
+                    ><i style="--v: 0.87"></i><i style="--v: 0.49"></i
+                    ><i style="--v: 0.08"></i><i style="--v: 0.61"></i
+                    ><i style="--v: 0.83"></i><i style="--v: 0.23"></i
+                    ><i style="--v: 0.22"></i><i style="--v: 0.82"></i
+                    ><i style="--v: 0.62"></i><i style="--v: 0.09"></i
+                    ><i style="--v: 0.48"></i><i style="--v: 0.87"></i
+                    ><i style="--v: 0.34"></i><i style="--v: 0.14"></i
+                    ><i style="--v: 0.74"></i><i style="--v: 0.73"></i
+                    ><i style="--v: 0.13"></i><i style="--v: 0.36"></i
+                    ><i style="--v: 0.88"></i><i style="--v: 0.46"></i
+                    ><i style="--v: 0.09"></i><i style="--v: 0.63"></i
+                    ><i style="--v: 0.82"></i><i style="--v: 0.21"></i
+                    ><i style="--v: 0.24"></i><i style="--v: 0.84"></i>
+                  </div>
+                </div>
+              </div>
+              <p class="caption">
+                The shapes of low-rank adapters are much smaller than the full
+                base matrix.
+              </p>
+            </div>
+          </section>
+        </article>
+      </div>
+      <nav class="article-nav" aria-label="Chapter navigation">
+        <a href="models-files.html"
+          ><span class="label">Previous</span><b>Files & model formats</b></a
+        ><a href="models-inference.html"
+          ><span class="label">Continue reading</span
+          ><b>Inference & running locally</b></a
+        >
+      </nav>
+    </main>
+    <div class="wrap">
+      <footer class="footer">
+        <span>The AI Stack — an illustrated field guide</span
+        ><span>From electricity to intelligence.</span>
+      </footer>
+    </div>
+  </body>
+</html>

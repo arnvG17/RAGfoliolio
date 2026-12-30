@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Applications | The AI Stack</title>
+    <link rel="stylesheet" href="./guide.css" />
+    <script defer src="./interactions.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← All blogs</a
+          ><a class="brand" href="index.html"
+            ><span class="brandmark" aria-hidden="true"
+              ><i></i><i></i><i></i><i></i><i></i
+            ></span>
+            The AI Stack</a
+          >
+          <div class="navlinks">
+            <a href="index.html">Overview</a><a href="energy.html">Energy</a
+            ><a href="chips.html">Chips</a
+            ><a href="infrastructure.html">Infrastructure</a
+            ><a href="models.html">Models</a
+            ><a class="active" aria-current="page" href="applications.html"
+              >Applications</a
+            >
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Layer 05 / Applications</span>
+          <h1>Intelligence becomes useful.</h1>
+          <p class="lede">
+            A model predicts tokens. An application decides what those tokens
+            mean, which context to supply and what actions the system can take.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Position in the stack</span>
+          <div class="progress-stack">
+            <a
+              href="applications.html"
+              class="current"
+              aria-label="Applications"
+              title="Applications"
+            ></a
+            ><a
+              href="models.html"
+              class=""
+              aria-label="Models"
+              title="Models"
+            ></a
+            ><a
+              href="infrastructure.html"
+              class=""
+              aria-label="Infrastructure"
+              title="Infrastructure"
+            ></a
+            ><a href="chips.html" class="" aria-label="Chips" title="Chips"></a
+            ><a
+              href="energy.html"
+              class=""
+              aria-label="Energy"
+              title="Energy"
+            ></a>
+          </div>
+          <p>8 min read</p>
+        </div>
+      </section>
+      <section class="chapter-index" style="padding-top: 34px">
+        <div class="section-title"><h2>Explore the module.</h2></div>
+        <a class="chapter-row" href="applications-agents.html"
+          ><span class="index">01</span>
+          <h3>Agent loops & harnesses</h3>
+          <p>Tool calling, state, planning and agent control</p>
+          <span class="read">Read</span></a
+        ><a class="chapter-row" href="applications-rag.html"
+          ><span class="index">02</span>
+          <h3>RAG, guardrails & memory</h3>
+          <p>Grounding, retrieval, evaluation and safety</p>
+          <span class="read">Read</span></a
+        ><a class="chapter-row" href="applications-building.html"
+          ><span class="index">03</span>
+          <h3>Build an AI application</h3>
+          <p>Wrappers, coding agents & browser agents</p>
+          <span class="read">Read</span></a
+        ><a class="chapter-row" href="applications-lab.html"
+          ><span class="index">04</span>
+          <h3>Qwen2.5-Coder-7B walkthrough</h3>
+          <p>Follow a Python bug from the checkpoint to the final answer</p>
+          <span class="read">Read</span></a
+        >
+      </section>
+      <div class="article-layout">
+        <aside class="toc" aria-label="Chapter contents">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#part-1">The model is only a component</a
+          ><a href="#part-2">The application module</a
+          ><a class="back" href="applications.html">Back to Applications</a
+          ><a class="back" href="index.html">Back to the stack</a>
+        </aside>
+        <article class="article">
+          <section id="part-1">
+            <h2>The model is only a component</h2>
+            <p>
+              A chatbot is an interface over a model, but useful AI software is
+              rarely just a text box. Applications manage user identity,
+              instructions, history, documents, retrieval, permissions, tool
+              calls, output validation and error handling. They make the model
+              useful for a particular job.
+            </p>
+            <p>
+              For example, a study assistant may retrieve passages from your
+              notes, send them with your question, and display a response with
+              citations. A coding assistant may read a repository and call tools
+              that edit or test code. None of this requires changing the model
+              weights on every request.
+            </p>
+            <div class="figure">
+              <span class="label">An application is a system</span>
+              <div class="pipeline">
+                <div class="node">
+                  <b>User</b><small>Task or question</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Application</b><small>Context & policy</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Model API</b><small>Token generation</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Response</b><small>Validated output</small>
+                </div>
+              </div>
+              <p class="caption">
+                The model is one component, rather than the entire application.
+              </p>
+            </div>
+          </section>
+          <section id="part-2">
+            <h2>The application module</h2>
+            <p>
+              Explore the agent loop, harness, retrieval, guardrails and product
+              architecture. Each is a separate topic, but all are built on the
+              same model inference service.
+            </p>
+            <div class="figure">
+              <span class="label">An application is a system</span>
+              <div class="pipeline">
+                <div class="node">
+                  <b>User</b><small>Task or question</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Application</b><small>Context & policy</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Model API</b><small>Token generation</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Response</b><small>Validated output</small>
+                </div>
+              </div>
+              <p class="caption">
+                The model is one component, rather than the entire application.
+              </p>
+            </div>
+          </section>
+        </article>
+      </div>
+      <nav class="article-nav" aria-label="Chapter navigation">
+        <a href="models.html"
+          ><span class="label">Previous</span><b>Models</b></a
+        ><a href="applications-agents.html"
+          ><span class="label">Continue reading</span
+          ><b>Agent loops & harnesses</b></a
+        >
+      </nav>
+    </main>
+    <div class="wrap">
+      <footer class="footer">
+        <span>The AI Stack — an illustrated field guide</span
+        ><span>From electricity to intelligence.</span>
+      </footer>
+    </div>
+  </body>
+</html>

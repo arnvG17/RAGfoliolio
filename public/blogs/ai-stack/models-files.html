@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Files &amp; model formats | The AI Stack</title>
+    <link rel="stylesheet" href="./guide.css" />
+    <script defer src="./interactions.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← All blogs</a
+          ><a class="brand" href="index.html"
+            ><span class="brandmark" aria-hidden="true"
+              ><i></i><i></i><i></i><i></i><i></i
+            ></span>
+            The AI Stack</a
+          >
+          <div class="navlinks">
+            <a href="index.html">Overview</a><a href="energy.html">Energy</a
+            ><a href="chips.html">Chips</a
+            ><a href="infrastructure.html">Infrastructure</a
+            ><a class="active" aria-current="location" href="models.html"
+              >Models</a
+            ><a href="applications.html">Applications</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Layer 04 / Models / 05</span>
+          <h1>What did we download?</h1>
+          <p class="lede">
+            Follow the files from an open-weight checkpoint to a model that can
+            execute. Understand weights, software, configuration and numerical
+            representations.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Position in the stack</span>
+          <div class="progress-stack">
+            <a
+              href="applications.html"
+              class=""
+              aria-label="Applications"
+              title="Applications"
+            ></a
+            ><a
+              href="models.html"
+              class="current"
+              aria-label="Models"
+              title="Models"
+            ></a
+            ><a
+              href="infrastructure.html"
+              class=""
+              aria-label="Infrastructure"
+              title="Infrastructure"
+            ></a
+            ><a href="chips.html" class="" aria-label="Chips" title="Chips"></a
+            ><a
+              href="energy.html"
+              class=""
+              aria-label="Energy"
+              title="Energy"
+            ></a>
+          </div>
+          <p>7 min read · Part 5 of 7</p>
+        </div>
+      </section>
+      <div class="article-layout">
+        <aside class="toc" aria-label="Chapter contents">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#part-1">The checkpoint directory</a
+          ><a href="#part-2">The alphabet soup of model formats</a
+          ><a href="#part-3">Quantization in perspective</a
+          ><a href="#part-4">What is software versus model data?</a
+          ><a class="back" href="models.html">Back to Models</a
+          ><a class="back" href="index.html">Back to the stack</a>
+        </aside>
+        <article class="article">
+          <section id="part-1">
+            <h2>The checkpoint directory</h2>
+            <p>
+              A typical model repository includes configuration JSON
+              (architecture), tokenizer files (text ↔ IDs), weights such as
+              model.safetensors or several shards, and a model card describing
+              usage and licensing. The model implementation—whether custom code
+              or a compatible framework—knows how to construct the network and
+              load the tensors.
+            </p>
+            <p>
+              The weights are learned values, not the execution engine. The
+              tokenizer is usually a separate artifact. The runtime supplies the
+              operations that make the files useful.
+            </p>
+            <div class="figure">
+              <span class="label">Where data lives</span>
+              <div class="tier">
+                <b>Disk / SSD</b
+                ><span
+                  >Persistent checkpoint files. High capacity, slower
+                  access.</span
+                >
+              </div>
+              <div class="tier">
+                <b>System RAM</b
+                ><span
+                  >Host-side buffers, CPU inference and model offload.</span
+                >
+              </div>
+              <div class="tier">
+                <b>VRAM</b
+                ><span
+                  >Accelerator-local model tensors, activations, cache.</span
+                >
+              </div>
+              <div class="tier">
+                <b>On-chip</b
+                ><span>Fast registers and caches for execution.</span>
+              </div>
+              <p class="caption">
+                Data movement and capacity are as important as raw arithmetic
+                throughput.
+              </p>
+            </div>
+          </section>
+          <section id="part-2">
+            <h2>The alphabet soup of model formats</h2>
+            <p>
+              Weights may be distributed in different containers and
+              representations. These are not different kinds of intelligence:
+              they are ways to store, exchange or execute the model.
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Term</th>
+                    <th>What it is</th>
+                    <th>Where it fits</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Safetensors</td>
+                    <td>Tensor storage format</td>
+                    <td>
+                      Popular for checkpoints; may store quantized or
+                      unquantized tensors.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>GGUF</td>
+                    <td>Model container with metadata</td>
+                    <td>
+                      Common in llama.cpp-compatible deployments, often
+                      quantized.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>ONNX</td>
+                    <td>Graph and tensor interchange format</td>
+                    <td>
+                      Moves models between compatible tools and execution
+                      providers.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>LoRA / QLoRA</td>
+                    <td>Training techniques</td>
+                    <td>
+                      Learn adapter updates; not a file format or inference
+                      engine.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Q4, FP16, BF16</td>
+                    <td>Numerical representations</td>
+                    <td>
+                      Describe approximate bit width/precision; affect memory
+                      and computation.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section id="part-3">
+            <h2>Quantization in perspective</h2>
+            <p>
+              FP16 and BF16 use 16 bits per value with different numeric
+              properties; 4-bit weight quantization can store many values more
+              compactly. Formats may combine scales, blocks, metadata and
+              multiple precisions. Quantization is a representation choice with
+              quality and performance tradeoffs, not a different training
+              algorithm.
+            </p>
+            <div class="figure">
+              <span class="label">Weight memory calculator</span>
+              <div class="control-grid">
+                <label for="param"
+                  >Model parameters: <b id="paramValue">7B</b
+                  ><input
+                    id="param"
+                    type="range"
+                    min="1"
+                    max="70"
+                    value="7" /></label
+                ><label for="bits"
+                  >Bits per parameter: <b id="bitsValue">16-bit</b
+                  ><input id="bits" type="range" min="0" max="3" value="2"
+                /></label>
+              </div>
+              <div class="readout">
+                <div class="stat">
+                  <small>THEORETICAL WEIGHT SIZE</small
+                  ><b id="weightSize">14 GB</b>
+                </div>
+                <div class="stat">
+                  <small>EXAMPLE MEMORY BUDGET</small
+                  ><b id="weightBudget">16 GB</b>
+                </div>
+              </div>
+              <div class="meter" aria-hidden="true">
+                <span id="weightMeter" style="width: 87.5%"></span>
+              </div>
+              <p id="weightNote" class="caption">
+                Weights alone fit within 16 GB; runtime overhead may not.
+              </p>
+              <p class="caption">
+                Decimal GB; excludes metadata, runtime buffers and KV cache.
+              </p>
+            </div>
+          </section>
+          <section id="part-4">
+            <h2>What is software versus model data?</h2>
+            <p>
+              PyTorch and transformers can load compatible training checkpoints.
+              llama.cpp is an execution runtime commonly paired with GGUF. ONNX
+              is an interchange representation that compatible runtimes execute.
+              vLLM serves supported models with inference-oriented memory and
+              scheduling optimizations. LoRA and QLoRA are adaptation methods.
+            </p>
+            <div class="figure">
+              <span class="label">A practical deployment</span>
+              <div class="pipeline">
+                <div class="node"><b>Client</b><small>Chat / app</small></div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Inference API</b><small>Schedule and stream</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Runtime</b><small>Load and execute</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Accelerator</b><small>Memory and compute</small>
+                </div>
+              </div>
+              <p class="caption">
+                Client, server, runtime and hardware are separate concerns, even
+                on one computer.
+              </p>
+            </div>
+          </section>
+        </article>
+      </div>
+      <nav class="article-nav" aria-label="Chapter navigation">
+        <a href="models-training.html"
+          ><span class="label">Previous</span><b>Train a language model</b></a
+        ><a href="models-fine-tuning.html"
+          ><span class="label">Continue reading</span
+          ><b>Fine-tuning & post-training</b></a
+        >
+      </nav>
+    </main>
+    <div class="wrap">
+      <footer class="footer">
+        <span>The AI Stack — an illustrated field guide</span
+        ><span>From electricity to intelligence.</span>
+      </footer>
+    </div>
+  </body>
+</html>

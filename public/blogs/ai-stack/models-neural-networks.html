@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Neural networks | The AI Stack</title>
+    <link rel="stylesheet" href="./guide.css" />
+    <script defer src="./interactions.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← All blogs</a
+          ><a class="brand" href="index.html"
+            ><span class="brandmark" aria-hidden="true"
+              ><i></i><i></i><i></i><i></i><i></i
+            ></span>
+            The AI Stack</a
+          >
+          <div class="navlinks">
+            <a href="index.html">Overview</a><a href="energy.html">Energy</a
+            ><a href="chips.html">Chips</a
+            ><a href="infrastructure.html">Infrastructure</a
+            ><a class="active" aria-current="location" href="models.html"
+              >Models</a
+            ><a href="applications.html">Applications</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Layer 04 / Models / 02</span>
+          <h1>Make a machine learn.</h1>
+          <p class="lede">
+            A neural network is a chain of mathematical operations. Learning
+            changes the numbers in those operations so the network predicts
+            better.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Position in the stack</span>
+          <div class="progress-stack">
+            <a
+              href="applications.html"
+              class=""
+              aria-label="Applications"
+              title="Applications"
+            ></a
+            ><a
+              href="models.html"
+              class="current"
+              aria-label="Models"
+              title="Models"
+            ></a
+            ><a
+              href="infrastructure.html"
+              class=""
+              aria-label="Infrastructure"
+              title="Infrastructure"
+            ></a
+            ><a href="chips.html" class="" aria-label="Chips" title="Chips"></a
+            ><a
+              href="energy.html"
+              class=""
+              aria-label="Energy"
+              title="Energy"
+            ></a>
+          </div>
+          <p>9 min read · Part 2 of 7</p>
+        </div>
+      </section>
+      <div class="article-layout">
+        <aside class="toc" aria-label="Chapter contents">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#part-1">The artificial neuron</a
+          ><a href="#part-2">Why layers and nonlinearity matter</a
+          ><a href="#part-3">Loss, gradients and updates</a
+          ><a href="#part-4">Build a tiny network</a
+          ><a class="back" href="models.html">Back to Models</a
+          ><a class="back" href="index.html">Back to the stack</a>
+        </aside>
+        <article class="article">
+          <section id="part-1">
+            <h2>The artificial neuron</h2>
+            <p>
+              A neuron computes a weighted sum of its inputs, adds a bias and
+              optionally applies an activation. Each weight controls how much an
+              input contributes. Many neurons can produce a vector of outputs
+              from the same input vector.
+            </p>
+            <div class="formula">a = activation(Wx + b)</div>
+            <div class="figure">
+              <span class="label">One artificial neuron</span>
+              <div class="pipeline">
+                <div class="node">
+                  <b>Inputs x</b><small>Feature values</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Weights W</b><small>Weighted sum + bias</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Activation</b><small>Nonlinear function</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Output a</b><small>Transformed value</small>
+                </div>
+              </div>
+              <p class="caption">
+                Weights and biases are trainable parameters.
+              </p>
+            </div>
+          </section>
+          <section id="part-2">
+            <h2>Why layers and nonlinearity matter</h2>
+            <p>
+              A dense layer maps one vector into another. Compose multiple
+              linear layers without activations and the network is still a
+              linear transformation. Nonlinear functions allow it to express
+              more complex relationships. A simple network may have an input,
+              two hidden layers with ReLU, and a final output layer.
+            </p>
+            <div class="figure">
+              <span class="label">A small multi-layer network</span>
+              <div class="pipeline">
+                <div class="node"><b>Input</b><small>2 features</small></div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Hidden layer</b><small>8 neurons + ReLU</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node"><b>Output</b><small>1 prediction</small></div>
+              </div>
+              <p class="caption">
+                Each layer receives the preceding layer’s activations.
+              </p>
+            </div>
+          </section>
+          <section id="part-3">
+            <h2>Loss, gradients and updates</h2>
+            <p>
+              Define a loss that measures how wrong a prediction is. A gradient
+              tells us the local direction in which a parameter would increase
+              that loss. Gradient descent moves in the opposite direction; the
+              learning rate controls the step size.
+            </p>
+            <div class="formula">W new = W old − learning rate × gradient</div>
+            <p>
+              Backpropagation applies the chain rule to compute derivatives
+              through the network. Optimizers such as Adam use additional state
+              to adapt updates. Training repeats forward pass, loss, backward
+              pass and update over batches of examples and multiple passes
+              through the data.
+            </p>
+            <div class="figure">
+              <span class="label">Train one weight yourself</span>
+              <p>
+                Input = 2. Desired output = 1. Prediction = 2 × weight. Loss = ½
+                × (prediction − target)².
+              </p>
+              <div class="readout">
+                <div class="stat">
+                  <small>CURRENT WEIGHT</small><b id="trainWeight">0.2000</b>
+                </div>
+                <div class="stat">
+                  <small>PREDICTION</small><b id="trainPred">0.4000</b>
+                </div>
+                <div class="stat">
+                  <small>LOSS</small><b id="trainLoss">0.180000</b>
+                </div>
+                <div class="stat">
+                  <small>GRADIENT</small><b id="trainGrad">−1.2000</b>
+                </div>
+              </div>
+              <div class="control-grid">
+                <label for="rate"
+                  >Learning rate: <b id="rateValue">0.10</b
+                  ><input id="rate" type="range" min="1" max="24" value="10"
+                /></label>
+              </div>
+              <div class="controls">
+                <button id="trainStep">Perform training step</button
+                ><button id="trainReset" class="secondary">Reset</button>
+              </div>
+              <p class="caption">Steps: <span id="steps">0</span></p>
+              <p class="caption">
+                A miniature gradient descent example, not a real language-model
+                run.
+              </p>
+            </div>
+          </section>
+          <section id="part-4">
+            <h2>Build a tiny network</h2>
+            <p>
+              In a framework such as PyTorch, define the architecture, pass an
+              input through it, choose a loss, and use an optimizer. The
+              framework tracks operations and computes gradients.
+            </p>
+            <pre><code>model = nn.Sequential(
+    nn.Linear(2, 8),
+    nn.ReLU(),
+    nn.Linear(8, 1)
+)
+optimizer = torch.optim.Adam(model.parameters())
+# repeat for batches:
+optimizer.zero_grad()
+predictions = model(inputs)
+loss = criterion(predictions, targets)
+loss.backward()
+optimizer.step()</code></pre>
+            <p>
+              This is illustrative code: supply a dataset, tensors, an
+              appropriate criterion, imports, and training loop to run it. The
+              same basic idea underlies training a transformer with billions of
+              parameters.
+            </p>
+          </section>
+        </article>
+      </div>
+      <nav class="article-nav" aria-label="Chapter navigation">
+        <a href="models-basics.html"
+          ><span class="label">Previous</span
+          ><b>Data science & classical ML</b></a
+        ><a href="models-internals.html"
+          ><span class="label">Continue reading</span><b>Open up an LLM</b></a
+        >
+      </nav>
+    </main>
+    <div class="wrap">
+      <footer class="footer">
+        <span>The AI Stack — an illustrated field guide</span
+        ><span>From electricity to intelligence.</span>
+      </footer>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chips | The AI Stack</title>
+    <link rel="stylesheet" href="./guide.css" />
+    <script defer src="./interactions.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← All blogs</a
+          ><a class="brand" href="index.html"
+            ><span class="brandmark" aria-hidden="true"
+              ><i></i><i></i><i></i><i></i><i></i
+            ></span>
+            The AI Stack</a
+          >
+          <div class="navlinks">
+            <a href="index.html">Overview</a><a href="energy.html">Energy</a
+            ><a class="active" aria-current="page" href="chips.html">Chips</a
+            ><a href="infrastructure.html">Infrastructure</a
+            ><a href="models.html">Models</a
+            ><a href="applications.html">Applications</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Layer 02 / Chips</span>
+          <h1>How silicon does the math.</h1>
+          <p class="lede">
+            Models are made of numbers; chips turn those numbers and matrix
+            operations into computation.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Position in the stack</span>
+          <div class="progress-stack">
+            <a
+              href="applications.html"
+              class=""
+              aria-label="Applications"
+              title="Applications"
+            ></a
+            ><a
+              href="models.html"
+              class=""
+              aria-label="Models"
+              title="Models"
+            ></a
+            ><a
+              href="infrastructure.html"
+              class=""
+              aria-label="Infrastructure"
+              title="Infrastructure"
+            ></a
+            ><a
+              href="chips.html"
+              class="current"
+              aria-label="Chips"
+              title="Chips"
+            ></a
+            ><a
+              href="energy.html"
+              class=""
+              aria-label="Energy"
+              title="Energy"
+            ></a>
+          </div>
+          <p>7 min read</p>
+        </div>
+      </section>
+      <div class="article-layout">
+        <aside class="toc" aria-label="Chapter contents">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#part-1">CPUs, GPUs and accelerators</a
+          ><a href="#part-2">How a matrix becomes computation</a
+          ><a href="#part-3">Where weights actually live</a
+          ><a href="#part-4">A 7B model is not always 7 GB</a
+          ><a href="#part-5">The hardware bottleneck</a
+          ><a class="back" href="index.html">Back to the stack</a>
+        </aside>
+        <article class="article">
+          <section id="part-1">
+            <h2>CPUs, GPUs and accelerators</h2>
+            <p>
+              A CPU is a flexible general-purpose processor, excellent at
+              orchestration, branching and many system tasks. A GPU contains
+              many parallel execution units optimized for throughput. AI
+              accelerators are built to execute the tensor and matrix operations
+              that dominate neural networks efficiently.
+            </p>
+            <p>
+              When a language model computes Q, K and V projections, it
+              multiplies arrays of numbers. Those operations become hardware
+              instructions executed by the processor. GPUs excel when many such
+              operations can be performed in parallel.
+            </p>
+            <div class="figure">
+              <span class="label">A simplified compute system</span>
+              <div class="pipeline">
+                <div class="node">
+                  <b>Storage</b><small>Checkpoint files</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node"><b>RAM</b><small>Host memory</small></div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>CPU / GPU</b><small>Tensor operations</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Network</b><small>Device communication</small>
+                </div>
+              </div>
+              <p class="caption">
+                A runtime chooses where tensors live and which processor
+                executes operations.
+              </p>
+            </div>
+          </section>
+          <section id="part-2">
+            <h2>How a matrix becomes computation</h2>
+            <p>
+              Imagine multiplying a vector by a matrix. Each output value is a
+              sum of products: multiply corresponding elements, then add. A
+              processor executes these operations using its arithmetic units.
+              Neural networks perform this pattern repeatedly over vast arrays.
+            </p>
+            <div class="formula">yᵢ = Σⱼ Wᵢⱼxⱼ + bᵢ</div>
+            <p>
+              GPU cores can perform many operations concurrently; specialized
+              tensor units handle common low-precision matrix operations. The
+              exact path depends on hardware and the software stack.
+            </p>
+            <div class="figure">
+              <span class="label">A simplified compute system</span>
+              <div class="pipeline">
+                <div class="node">
+                  <b>Storage</b><small>Checkpoint files</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node"><b>RAM</b><small>Host memory</small></div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>CPU / GPU</b><small>Tensor operations</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Network</b><small>Device communication</small>
+                </div>
+              </div>
+              <p class="caption">
+                A runtime chooses where tensors live and which processor
+                executes operations.
+              </p>
+            </div>
+          </section>
+          <section id="part-3">
+            <h2>Where weights actually live</h2>
+            <p>
+              A model checkpoint is normally stored on a disk or downloaded as
+              files. The runtime reads those files, allocates memory and places
+              tensors on a device. On a GPU system that usually means VRAM; on
+              CPU inference, system RAM. Some runtimes map files into memory or
+              offload part of the model to another device.
+            </p>
+            <p>
+              Memory capacity answers whether the model fits. Memory bandwidth
+              answers how quickly the processor can move data. Compute
+              throughput answers how fast mathematical operations execute. All
+              three matter; the bottleneck depends on the workload.
+            </p>
+            <div class="figure">
+              <span class="label">Where data lives</span>
+              <div class="tier">
+                <b>Disk / SSD</b
+                ><span
+                  >Persistent checkpoint files. High capacity, slower
+                  access.</span
+                >
+              </div>
+              <div class="tier">
+                <b>System RAM</b
+                ><span
+                  >Host-side buffers, CPU inference and model offload.</span
+                >
+              </div>
+              <div class="tier">
+                <b>VRAM</b
+                ><span
+                  >Accelerator-local model tensors, activations, cache.</span
+                >
+              </div>
+              <div class="tier">
+                <b>On-chip</b
+                ><span>Fast registers and caches for execution.</span>
+              </div>
+              <p class="caption">
+                Data movement and capacity are as important as raw arithmetic
+                throughput.
+              </p>
+            </div>
+          </section>
+          <section id="part-4">
+            <h2>A 7B model is not always 7 GB</h2>
+            <p>
+              The B is billions of learned parameters, not gigabytes. An
+              illustrative 7 billion parameter model needs about 14 GB for
+              weights stored at 16 bits each, or 3.5 GB at 4 bits theoretically.
+              Real formats include metadata, scales and other overhead. Runtime
+              memory must also hold activations, the KV cache and temporary
+              buffers.
+            </p>
+            <div class="formula">
+              Weight bytes ≈ parameters × bits per parameter / 8
+            </div>
+            <div class="figure">
+              <span class="label">Weight memory calculator</span>
+              <div class="control-grid">
+                <label for="param"
+                  >Model parameters: <b id="paramValue">7B</b
+                  ><input
+                    id="param"
+                    type="range"
+                    min="1"
+                    max="70"
+                    value="7" /></label
+                ><label for="bits"
+                  >Bits per parameter: <b id="bitsValue">16-bit</b
+                  ><input id="bits" type="range" min="0" max="3" value="2"
+                /></label>
+              </div>
+              <div class="readout">
+                <div class="stat">
+                  <small>THEORETICAL WEIGHT SIZE</small
+                  ><b id="weightSize">14 GB</b>
+                </div>
+                <div class="stat">
+                  <small>EXAMPLE MEMORY BUDGET</small
+                  ><b id="weightBudget">16 GB</b>
+                </div>
+              </div>
+              <div class="meter" aria-hidden="true">
+                <span id="weightMeter" style="width: 87.5%"></span>
+              </div>
+              <p id="weightNote" class="caption">
+                Weights alone fit within 16 GB; runtime overhead may not.
+              </p>
+              <p class="caption">
+                Decimal GB; excludes metadata, runtime buffers and KV cache.
+              </p>
+            </div>
+          </section>
+          <section id="part-5">
+            <h2>The hardware bottleneck</h2>
+            <p>
+              A processor cannot calculate on values it has not fetched. Compute
+              throughput, memory capacity, memory bandwidth, caches and
+              interconnects determine what runs efficiently. A big model that
+              fits in memory may still run slowly; a small model may be
+              constrained by a long context or high concurrency.
+            </p>
+          </section>
+        </article>
+      </div>
+      <nav class="article-nav" aria-label="Chapter navigation">
+        <a href="energy.html"
+          ><span class="label">Previous</span><b>Energy</b></a
+        ><a href="infrastructure.html"
+          ><span class="label">Continue reading</span><b>Infrastructure</b></a
+        >
+      </nav>
+    </main>
+    <div class="wrap">
+      <footer class="footer">
+        <span>The AI Stack — an illustrated field guide</span
+        ><span>From electricity to intelligence.</span>
+      </footer>
+    </div>
+  </body>
+</html>

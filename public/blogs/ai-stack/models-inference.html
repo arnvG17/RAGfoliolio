@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Inference &amp; running locally | The AI Stack</title>
+    <link rel="stylesheet" href="./guide.css" />
+    <script defer src="./interactions.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← All blogs</a
+          ><a class="brand" href="index.html"
+            ><span class="brandmark" aria-hidden="true"
+              ><i></i><i></i><i></i><i></i><i></i
+            ></span>
+            The AI Stack</a
+          >
+          <div class="navlinks">
+            <a href="index.html">Overview</a><a href="energy.html">Energy</a
+            ><a href="chips.html">Chips</a
+            ><a href="infrastructure.html">Infrastructure</a
+            ><a class="active" aria-current="location" href="models.html"
+              >Models</a
+            ><a href="applications.html">Applications</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Layer 04 / Models / 07</span>
+          <h1>From weights to answers.</h1>
+          <p class="lede">
+            Training creates the learned numbers. Inference uses them, turning
+            an input into a sequence of outputs without changing the base model.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Position in the stack</span>
+          <div class="progress-stack">
+            <a
+              href="applications.html"
+              class=""
+              aria-label="Applications"
+              title="Applications"
+            ></a
+            ><a
+              href="models.html"
+              class="current"
+              aria-label="Models"
+              title="Models"
+            ></a
+            ><a
+              href="infrastructure.html"
+              class=""
+              aria-label="Infrastructure"
+              title="Infrastructure"
+            ></a
+            ><a href="chips.html" class="" aria-label="Chips" title="Chips"></a
+            ><a
+              href="energy.html"
+              class=""
+              aria-label="Energy"
+              title="Energy"
+            ></a>
+          </div>
+          <p>10 min read · Part 7 of 7</p>
+        </div>
+      </section>
+      <div class="article-layout">
+        <aside class="toc" aria-label="Chapter contents">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#part-1">What happens after you send a message?</a
+          ><a href="#part-2">Prefill and decode</a
+          ><a href="#part-3">The KV cache</a
+          ><a href="#part-4">Runtimes and serving engines</a
+          ><a href="#part-5">What determines the user experience?</a
+          ><a href="#part-6">Run a model on a CPU or Linux server</a
+          ><a class="back" href="models.html">Back to Models</a
+          ><a class="back" href="index.html">Back to the stack</a>
+        </aside>
+        <article class="article">
+          <section id="part-1">
+            <h2>What happens after you send a message?</h2>
+            <p>
+              The application builds the input (including instructions and
+              relevant context). A tokenizer splits it into token IDs. The
+              runtime loads the necessary model tensors into memory and executes
+              the transformer layers.
+            </p>
+            <p>
+              The output head produces logits, which are converted into token
+              probabilities. A decoding method chooses a token, which becomes
+              part of the next input. This repeats until the system reaches an
+              end condition or output limit. The tokenizer eventually turns
+              token IDs back into readable text.
+            </p>
+            <div class="figure">
+              <span class="label">The generation pipeline</span>
+              <div class="pipeline">
+                <div class="node"><b>Tokenize</b><small>Text → IDs</small></div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Forward pass</b><small>Model computation</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Decode</b><small>Select next token</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Repeat</b><small>Until stop condition</small>
+                </div>
+              </div>
+              <p class="caption">
+                Autoregressive generation repeatedly selects a token using the
+                existing context.
+              </p>
+            </div>
+          </section>
+          <section id="part-2">
+            <h2>Prefill and decode</h2>
+            <p>
+              During <strong>prefill</strong>, the model processes the supplied
+              prompt. Many token positions can be computed together while
+              respecting the causal mask. During autoregressive
+              <strong>decode</strong>, the model generates one new position per
+              sequence at a time; the next token cannot be known until the
+              previous one is selected.
+            </p>
+            <p>
+              Prefill tends to be compute-intensive for long or batched inputs.
+              Decode can be memory-bandwidth-limited because each generation
+              step needs to read weights and access cached context. Real
+              performance depends on hardware, model, batch size and runtime.
+            </p>
+            <div class="figure">
+              <span class="label">Prefill vs decode</span>
+              <div class="label">Prefill all prompt positions</div>
+              <div class="token-list">
+                <span class="token">The</span><span class="token">cat</span
+                ><span class="token">sat</span><span class="token">on</span
+                ><span class="token">the</span>
+              </div>
+              <div class="label" style="margin-top: 22px">
+                Decode one new token position
+              </div>
+              <div class="token-list">
+                <span class="token">The</span><span class="token">cat</span
+                ><span class="token">sat</span><span class="token">on</span
+                ><span class="token">the</span
+                ><span class="token new">mat</span>
+              </div>
+              <p class="caption">
+                This visual uses word-like tokens for clarity; real tokenization
+                may split words.
+              </p>
+            </div>
+          </section>
+          <section id="part-3">
+            <h2>The KV cache</h2>
+            <p>
+              Remember the learned WK and WV weights from the model chapter? At
+              each layer, these weights project the current token
+              representations into K and V activations. During inference, the
+              runtime keeps those activations for earlier tokens so it does not
+              recalculate them on every single decode step.
+            </p>
+            <p>
+              New query activations attend to the cached keys and values. Each
+              additional token contributes new cache entries. KV cache capacity
+              therefore grows with context length, number of layers, KV heads,
+              head dimension, precision and number of concurrent sequences.
+            </p>
+            <div class="formula">
+              Cache bytes ≈ 2 × layers × tokens × KV heads × head dim × bytes
+              per value
+            </div>
+            <div class="figure">
+              <span class="label">Watch the KV cache grow</span>
+              <p>
+                Simulate adding a token to a prefilled sequence. Each position
+                contributes a cached K and V pair per layer.
+              </p>
+              <div id="kvTokens" class="token-list"></div>
+              <div class="readout">
+                <div class="stat">
+                  <small>CONTEXT POSITIONS</small><b id="kvCount">5</b>
+                </div>
+                <div class="stat">
+                  <small>KV PAIRS / 28 LAYERS</small><b id="kvPairs">140</b>
+                </div>
+              </div>
+              <div class="controls">
+                <button id="kvNext">Decode next token</button
+                ><button class="secondary" id="kvReset">Reset prompt</button>
+              </div>
+              <p class="caption">
+                Conceptual simulation; outputs are scripted, not generated by a
+                model.
+              </p>
+            </div>
+          </section>
+          <section id="part-4">
+            <h2>Runtimes and serving engines</h2>
+            <p>
+              A runtime knows how to read a compatible checkpoint, build the
+              operations, manage memory and execute them.
+              <strong>llama.cpp</strong> is widely used for efficient local
+              inference with GGUF models and device-specific backends.
+              <strong>vLLM</strong> focuses on high-throughput serving,
+              efficient cache management and batching. Other runtimes focus on
+              particular hardware or model formats.
+            </p>
+            <p>
+              An inference server wraps execution in an interface such as an
+              HTTP API. It handles requests, scheduling, model loading,
+              concurrency, streaming, errors and resource limits. The client
+              application does not need to know where each matrix multiplication
+              happened.
+            </p>
+            <p>
+              Serving a small model on a laptop and serving a large model on a
+              cluster share the same abstract flow. Hardware, memory management,
+              availability and latency differ.
+            </p>
+            <div class="figure">
+              <span class="label">A practical deployment</span>
+              <div class="pipeline">
+                <div class="node"><b>Client</b><small>Chat / app</small></div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Inference API</b><small>Schedule and stream</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Runtime</b><small>Load and execute</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Accelerator</b><small>Memory and compute</small>
+                </div>
+              </div>
+              <p class="caption">
+                Client, server, runtime and hardware are separate concerns, even
+                on one computer.
+              </p>
+            </div>
+          </section>
+          <section id="part-5">
+            <h2>What determines the user experience?</h2>
+            <p>
+              <strong>Time to first token</strong> reflects prompt handling,
+              queueing and prefill. <strong>Tokens per second</strong> measures
+              generation speed. <strong>Throughput</strong> measures useful work
+              across requests. Cost per token and quality also matter.
+            </p>
+            <p>
+              Quantization may reduce memory use; caching and batching can avoid
+              wasted work; smaller models can be faster; distribution can expand
+              capacity. Each choice introduces trade-offs. Inference turns model
+              capability into something applications can actually use.
+            </p>
+          </section>
+          <section id="part-6">
+            <h2>Run a model on a CPU or Linux server</h2>
+            <p>
+              Choose a model compatible with the available memory and the
+              runtime. Download a checkpoint you are allowed to use, or a
+              corresponding GGUF, and install a compatible runtime. On Linux, a
+              llama.cpp build with its CLI available can run a GGUF on CPU;
+              exact installation commands and flags depend on the installed
+              version and build.
+            </p>
+            <pre><code>llama-cli -m ./model.gguf -p "Explain matrix multiplication." -n 128</code></pre>
+            <p>
+              The model file remains on disk; the runtime maps or reads its
+              tensors into memory. CPU cores execute operations using RAM, or a
+              GPU backend can offload supported operations and tensors to VRAM.
+              Prefill builds KV activations; decode appends new ones as it
+              generates tokens.
+            </p>
+            <p>
+              For a GPU serving deployment, a runtime such as vLLM may host a
+              compatible model behind an API. Check the model, hardware and
+              runtime documentation for compatibility; compare memory use,
+              latency and quality.
+            </p>
+          </section>
+        </article>
+      </div>
+      <nav class="article-nav" aria-label="Chapter navigation">
+        <a href="models-fine-tuning.html"
+          ><span class="label">Previous</span
+          ><b>Fine-tuning & post-training</b></a
+        ><a href="applications-agents.html"
+          ><span class="label">Continue reading</span
+          ><b>Agent loops & harnesses</b></a
+        >
+      </nav>
+    </main>
+    <div class="wrap">
+      <footer class="footer">
+        <span>The AI Stack — an illustrated field guide</span
+        ><span>From electricity to intelligence.</span>
+      </footer>
+    </div>
+  </body>
+</html>

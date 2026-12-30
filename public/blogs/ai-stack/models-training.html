@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Train a language model | The AI Stack</title>
+    <link rel="stylesheet" href="./guide.css" />
+    <script defer src="./interactions.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← All blogs</a
+          ><a class="brand" href="index.html"
+            ><span class="brandmark" aria-hidden="true"
+              ><i></i><i></i><i></i><i></i><i></i
+            ></span>
+            The AI Stack</a
+          >
+          <div class="navlinks">
+            <a href="index.html">Overview</a><a href="energy.html">Energy</a
+            ><a href="chips.html">Chips</a
+            ><a href="infrastructure.html">Infrastructure</a
+            ><a class="active" aria-current="location" href="models.html"
+              >Models</a
+            ><a href="applications.html">Applications</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Layer 04 / Models / 04</span>
+          <h1>How models learn.</h1>
+          <p class="lede">
+            From initialized tensors to learned language patterns: the complete
+            training loop, then the distinction between pretraining and
+            post-training.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Position in the stack</span>
+          <div class="progress-stack">
+            <a
+              href="applications.html"
+              class=""
+              aria-label="Applications"
+              title="Applications"
+            ></a
+            ><a
+              href="models.html"
+              class="current"
+              aria-label="Models"
+              title="Models"
+            ></a
+            ><a
+              href="infrastructure.html"
+              class=""
+              aria-label="Infrastructure"
+              title="Infrastructure"
+            ></a
+            ><a href="chips.html" class="" aria-label="Chips" title="Chips"></a
+            ><a
+              href="energy.html"
+              class=""
+              aria-label="Energy"
+              title="Energy"
+            ></a>
+          </div>
+          <p>9 min read · Part 4 of 7</p>
+        </div>
+      </section>
+      <div class="article-layout">
+        <aside class="toc" aria-label="Chapter contents">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#part-1">What do we train on?</a
+          ><a href="#part-2">How training actually happens</a
+          ><a href="#part-3">The learning state</a
+          ><a href="#part-4">Evaluate generalization</a
+          ><a class="back" href="models.html">Back to Models</a
+          ><a class="back" href="index.html">Back to the stack</a>
+        </aside>
+        <article class="article">
+          <section id="part-1">
+            <h2>What do we train on?</h2>
+            <p>
+              Language model pretraining starts with a corpus and a tokenizer.
+              Text is cleaned and filtered according to the training recipe,
+              split into token sequences, and batched. The next token at each
+              position provides a self-supervised target. The objective is to
+              predict these targets using only permissible context.
+            </p>
+            <p>
+              Dataset quality, diversity, deduplication, permissions and
+              evaluation matter. The model can reproduce errors in data, and
+              high training loss reduction alone does not guarantee usefulness
+              or safety.
+            </p>
+          </section>
+          <section id="part-2">
+            <h2>How training actually happens</h2>
+            <p>
+              A causal language model trains by predicting the next token at
+              each position of a sequence. For the sentence “The cat sat on the
+              mat”, the model sees earlier tokens and learns to predict later
+              ones. The causal mask prevents future tokens from leaking into the
+              prediction.
+            </p>
+            <ol>
+              <li>
+                <strong>Forward pass:</strong> compute embeddings, Q/K/V,
+                attention, feed-forward activations and logits using the current
+                weights.
+              </li>
+              <li>
+                <strong>Loss:</strong> compare predicted probabilities with the
+                correct next token. If the correct token receives probability
+                0.1, its cross-entropy loss is −ln(0.1) ≈ 2.30.
+              </li>
+              <li>
+                <strong>Backpropagation:</strong> compute gradients of loss with
+                respect to trainable parameters.
+              </li>
+              <li>
+                <strong>Optimizer step:</strong> modify weights according to
+                gradients and learning rate. Repeat over many examples.
+              </li>
+            </ol>
+            <p>
+              Q, K and V also exist during training. They are transient
+              activations, sometimes retained or recomputed for backward
+              computation. Training often stores or reconstructs activations,
+              gradients and optimizer states in memory.
+            </p>
+            <div class="figure">
+              <span class="label">Train one weight yourself</span>
+              <p>
+                Input = 2. Desired output = 1. Prediction = 2 × weight. Loss = ½
+                × (prediction − target)².
+              </p>
+              <div class="readout">
+                <div class="stat">
+                  <small>CURRENT WEIGHT</small><b id="trainWeight">0.2000</b>
+                </div>
+                <div class="stat">
+                  <small>PREDICTION</small><b id="trainPred">0.4000</b>
+                </div>
+                <div class="stat">
+                  <small>LOSS</small><b id="trainLoss">0.180000</b>
+                </div>
+                <div class="stat">
+                  <small>GRADIENT</small><b id="trainGrad">−1.2000</b>
+                </div>
+              </div>
+              <div class="control-grid">
+                <label for="rate"
+                  >Learning rate: <b id="rateValue">0.10</b
+                  ><input id="rate" type="range" min="1" max="24" value="10"
+                /></label>
+              </div>
+              <div class="controls">
+                <button id="trainStep">Perform training step</button
+                ><button id="trainReset" class="secondary">Reset</button>
+              </div>
+              <p class="caption">Steps: <span id="steps">0</span></p>
+              <p class="caption">
+                A miniature gradient descent example, not a real language-model
+                run.
+              </p>
+            </div>
+          </section>
+          <section id="part-3">
+            <h2>The learning state</h2>
+            <p>
+              Parameters exist in accelerator memory or across devices. Training
+              also holds activations, gradients and optimizer states. Gradients
+              guide updates; optimizer states help compute them. Checkpoints
+              save learned tensors and may separately include optimizer state
+              for resuming training. Ordinary inference loads the final weights
+              but does not update them.
+            </p>
+            <div class="figure">
+              <span class="label">Illustrative training memory subtotal</span>
+              <div class="bars">
+                <div class="barrow">
+                  <span>Weights</span>
+                  <div class="bartrack">
+                    <div class="barfill" style="width: 25%"></div>
+                  </div>
+                  <span class="val">30.5GB</span>
+                </div>
+                <div class="barrow">
+                  <span>Gradients</span>
+                  <div class="bartrack">
+                    <div class="barfill" style="width: 25%"></div>
+                  </div>
+                  <span class="val">30.5GB</span>
+                </div>
+                <div class="barrow">
+                  <span>Adam states</span>
+                  <div class="bartrack">
+                    <div class="barfill" style="width: 50%"></div>
+                  </div>
+                  <span class="val">60.9GB</span>
+                </div>
+              </div>
+              <div class="statgrid">
+                <div class="stat">
+                  <b>4.7GB</b><small>Example Q4 file</small>
+                </div>
+                <div class="stat"><b>30.5GB</b><small>FP32 weights</small></div>
+                <div class="stat">
+                  <b>121.8GB</b><small>Full-training subtotal</small>
+                </div>
+              </div>
+              <p class="caption">
+                Example from the supplied notes. Actual memory varies.
+              </p>
+            </div>
+          </section>
+          <section id="part-4">
+            <h2>Evaluate generalization</h2>
+            <p>
+              Use held-out validation data, task-specific benchmarks, manual
+              review and targeted tests. Overfitting means a model performs well
+              on training examples but poorly on new examples. Learning curves
+              and evaluations help guide architecture and training choices.
+            </p>
+          </section>
+        </article>
+      </div>
+      <nav class="article-nav" aria-label="Chapter navigation">
+        <a href="models-internals.html"
+          ><span class="label">Previous</span><b>Open up an LLM</b></a
+        ><a href="models-files.html"
+          ><span class="label">Continue reading</span
+          ><b>Files & model formats</b></a
+        >
+      </nav>
+    </main>
+    <div class="wrap">
+      <footer class="footer">
+        <span>The AI Stack — an illustrated field guide</span
+        ><span>From electricity to intelligence.</span>
+      </footer>
+    </div>
+  </body>
+</html>

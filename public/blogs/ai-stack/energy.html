@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Energy | The AI Stack</title>
+    <link rel="stylesheet" href="./guide.css" />
+    <script defer src="./interactions.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <nav class="nav" aria-label="Main navigation">
+          <a class="back" href="/blogs">← All blogs</a
+          ><a class="brand" href="index.html"
+            ><span class="brandmark" aria-hidden="true"
+              ><i></i><i></i><i></i><i></i><i></i
+            ></span>
+            The AI Stack</a
+          >
+          <div class="navlinks">
+            <a href="index.html">Overview</a
+            ><a class="active" aria-current="page" href="energy.html">Energy</a
+            ><a href="chips.html">Chips</a
+            ><a href="infrastructure.html">Infrastructure</a
+            ><a href="models.html">Models</a
+            ><a href="applications.html">Applications</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <section class="article-hero">
+        <div>
+          <span class="eyebrow">Layer 01 / Energy</span>
+          <h1>Intelligence needs energy.</h1>
+          <p class="lede">
+            Before a single token can be generated, a physical machine has to be
+            powered. Start here, with the invisible resource beneath everything
+            else.
+          </p>
+        </div>
+        <div class="chapter-meta">
+          <span class="label">Position in the stack</span>
+          <div class="progress-stack">
+            <a
+              href="applications.html"
+              class=""
+              aria-label="Applications"
+              title="Applications"
+            ></a
+            ><a
+              href="models.html"
+              class=""
+              aria-label="Models"
+              title="Models"
+            ></a
+            ><a
+              href="infrastructure.html"
+              class=""
+              aria-label="Infrastructure"
+              title="Infrastructure"
+            ></a
+            ><a href="chips.html" class="" aria-label="Chips" title="Chips"></a
+            ><a
+              href="energy.html"
+              class="current"
+              aria-label="Energy"
+              title="Energy"
+            ></a>
+          </div>
+          <p>6 min read</p>
+        </div>
+      </section>
+      <div class="article-layout">
+        <aside class="toc" aria-label="Chapter contents">
+          <div class="toc-title label">In this chapter</div>
+          <a href="#part-1">From electricity to a token</a
+          ><a href="#part-2">Power is not the same as energy</a
+          ><a href="#part-3">The data center around the chip</a
+          ><a href="#part-4">What changes when AI scales?</a
+          ><a class="back" href="index.html">Back to the stack</a>
+        </aside>
+        <article class="article">
+          <section id="part-1">
+            <h2>From electricity to a token</h2>
+            <p>
+              An AI model is mathematical, but running it is physical.
+              Transistors switch, memory moves data, and every operation
+              consumes energy. A data center supplies electricity to processors,
+              networking, storage and cooling systems, all working together.
+            </p>
+            <p>
+              When you send a prompt, the service sends it to a machine. That
+              machine fetches data, executes arithmetic operations, and returns
+              tokens to you. Energy is not something the model understands; it
+              is what makes its computations possible.
+            </p>
+            <div class="figure">
+              <span class="label">From resource to result</span>
+              <div class="pipeline">
+                <div class="node">
+                  <b>Electricity</b><small>Grid or generation</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Hardware</b><small>Transistors & memory</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Math</b><small>Tensor calculations</small>
+                </div>
+                <div class="connector" aria-hidden="true">›</div>
+                <div class="node">
+                  <b>Tokens</b><small>Generated output</small>
+                </div>
+              </div>
+              <p class="caption">
+                Every observable AI output rests on physical work.
+              </p>
+            </div>
+          </section>
+          <section id="part-2">
+            <h2>Power is not the same as energy</h2>
+            <p>
+              <strong>Power</strong> (watts) is the rate at which electricity is
+              consumed. <strong>Energy</strong> (watt-hours or kilowatt-hours)
+              is total consumption over time. A 100 W machine running for 10
+              hours uses 1 kWh.
+            </p>
+            <div class="formula">Energy (kWh) = Power (kW) × Time (h)</div>
+            <p>
+              Training often runs many accelerators for an extended period.
+              Inference serves repeated requests, sometimes continuously.
+              Training is a large upfront workload; inference becomes an ongoing
+              operational workload. Either can dominate total consumption
+              depending on scale, utilization and model size.
+            </p>
+            <div class="figure">
+              <span class="label">Explore energy consumption</span>
+              <div class="control-grid">
+                <label for="power"
+                  >IT power: <b id="powerValue">100 kW</b
+                  ><input
+                    id="power"
+                    type="range"
+                    min="1"
+                    max="500"
+                    value="100" /></label
+                ><label for="hours"
+                  >Duration: <b id="hoursValue">10 hours</b
+                  ><input
+                    id="hours"
+                    type="range"
+                    min="1"
+                    max="24"
+                    value="10" /></label
+                ><label for="pue"
+                  >Facility PUE: <b id="pueValue">1.20</b
+                  ><input id="pue" type="range" min="100" max="200" value="120"
+                /></label>
+              </div>
+              <div class="readout">
+                <div class="stat">
+                  <small>IT ENERGY</small><b id="itEnergy">1,000 kWh</b>
+                </div>
+                <div class="stat">
+                  <small>FACILITY ENERGY</small
+                  ><b id="facilityEnergy">1,200 kWh</b>
+                </div>
+              </div>
+              <p class="caption">
+                Illustrative calculation, not a measured estimate for a
+                particular AI system.
+              </p>
+            </div>
+          </section>
+          <section id="part-3">
+            <h2>The data center around the chip</h2>
+            <p>
+              A GPU is one component in a larger facility. Transformers and
+              servers need reliable electricity; network switches move
+              information; fans or liquid cooling remove heat; backup systems
+              guard against outages. Data centers also depend on connectivity,
+              physical space and supply chains.
+            </p>
+            <p>
+              Power usage effectiveness (PUE) compares total facility energy
+              with IT equipment energy. A PUE of 1.2 means an illustrative 100
+              kWh of IT work corresponds to 120 kWh at the facility boundary.
+            </p>
+            <div class="callout">
+              <span class="label">Key distinction</span>
+              <p>
+                Energy is not the same as carbon emissions. The emissions
+                associated with electricity vary with the grid, generation
+                sources, timing and accounting methods.
+              </p>
+            </div>
+          </section>
+          <section id="part-4">
+            <h2>What changes when AI scales?</h2>
+            <p>
+              More parameters, more training data, longer contexts and more
+              users can all demand more computation. Efficient hardware, smaller
+              models, quantization, batching and optimized software can reduce
+              resource consumption per task, but total demand also depends on
+              how often those tasks are performed.
+            </p>
+            <p>
+              A useful question is how much useful work can be obtained for a
+              given amount of electricity, under a particular quality and
+              latency constraint.
+            </p>
+            <p>
+              Your laptop and a hyperscale data center solve the same physical
+              problem at different scales. The next layer is the hardware that
+              converts electricity into the operations a model needs.
+            </p>
+          </section>
+        </article>
+      </div>
+      <nav class="article-nav" aria-label="Chapter navigation">
+        <a href="index.html"
+          ><span class="label">Overview</span><b>The five-layer stack</b></a
+        ><a href="chips.html"
+          ><span class="label">Continue reading</span><b>Chips</b></a
+        >
+      </nav>
+    </main>
+    <div class="wrap">
+      <footer class="footer">
+        <span>The AI Stack — an illustrated field guide</span
+        ><span>From electricity to intelligence.</span>
+      </footer>
+    </div>
+  </body>
+</html>

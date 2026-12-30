@@ -251,25 +251,54 @@ const BlogsList = () => {
         
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-end md:justify-between gap-6">
           <div className="space-y-2">
-            <span className="font-pixel-line text-[9px] uppercase tracking-widest block opacity-50">DISPLAY TYPE SPECIMENS //</span>
+            <span className="font-pixel-line text-[10px] uppercase tracking-widest block opacity-70">Arnav’s notes //</span>
             
             {/* Elegant Serif & Pixel Typography Pairing (Image 2 inspired) */}
             <h1 className="text-5xl sm:text-7xl md:text-8xl font-bold uppercase tracking-tighter leading-none select-none">
-              <span className="font-pixel-square">GEIST</span>{" "}
+              <span className="font-pixel-square">Study</span>{" "}
               <span className="font-instrument-italic text-accent italic font-light lowercase text-6xl sm:text-8xl md:text-[6.5rem] relative -top-1 sm:-top-2">
-                pixel
+                room
               </span>
             </h1>
           </div>
           
           <div className="max-w-xs text-xs leading-relaxed opacity-60 border-l border-current pl-4">
-            An exploration of bitmap geometry reinterpreted through five density variants. Rigor meets fluid italic expression.
+            My notes on how software works, with diagrams, experiments, and examples you can run as you read.
           </div>
         </div>
       </section>
 
       {/* Main Layout Area */}
       <main className="max-w-7xl mx-auto px-4 py-12">
+        <section aria-labelledby="ai-guide" className="mb-12 border-y border-current">
+          <a
+            href="/blogs/ai-stack/index.html"
+            className="group flex items-center justify-between gap-4 py-7"
+          >
+            <div>
+              <span className="text-xs uppercase tracking-widest opacity-70">
+                Artificial intelligence / 16 chapters
+              </span>
+              <h2 id="ai-guide" className="my-3 text-4xl sm:text-6xl">
+                <span className="font-pixel-square">The AI </span>
+                <span className="font-instrument-italic italic">Stack</span>
+              </h2>
+              <p className="max-w-2xl text-sm leading-relaxed">
+                Follow a prompt from the chips that power a model to the apps that use it.
+                Estimate memory use, train a tiny model, and trace an agent’s tool call.
+              </p>
+            </div>
+            <ArrowUpRight aria-hidden="true" className="size-9 shrink-0 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+          </a>
+          <nav aria-label="AI Stack chapters" className="flex flex-wrap gap-x-6 gap-y-3 border-t border-current py-4 text-xs">
+            {["Energy", "Chips", "Infrastructure", "Models", "Applications"].map((layer, i) => (
+              <a key={layer} className="hover:underline underline-offset-4" href={`/blogs/ai-stack/${layer.toLowerCase()}.html`}>
+                <span className="opacity-60">0{i + 1} / </span>{layer}
+              </a>
+            ))}
+          </nav>
+        </section>
+        <h2 className="mb-6 font-pixel-square text-2xl">Design notes</h2>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           
           {/* LEFT SIDEBAR: Vertical running numbers + Dithered Flower (Subtly blended) */}

@@ -27,7 +27,7 @@
             ><a href="applications.html"
               >Applications</a
             >
-            <a href="applications-lab.html" title="Qwen 7B walkthrough" class="active" aria-current="page">Run Through</a>
+            <a href="applications-lab.html" title="Qwen 7B walkthrough" class="active" aria-current="page">Qwen lab</a>
           </div>
         </nav>
       </div>
@@ -36,12 +36,8 @@
       <section class="article-hero">
         <div>
           <span class="eyebrow">Layer 05 / Applications / 04</span>
-          <h1>Inside <em>Qwen2.5-Coder-7B</em></h1>
-          <p class="lede">
-            Why does a function named add return −6 when we pass 17 and 23?
-            Follow that one question from a file on disk through 28 transformer
-            blocks to a tested correction.
-          </p>
+          <h1>Debug with <em>Qwen.</em></h1>
+          <p class="lede">The function is named add. You pass it 17 and 23, and it gives you −6. Let’s inspect exactly what a local coding model sees and how to check its fix.</p>
         </div>
         <div class="chapter-meta">
           <span class="label">Position in the stack</span>
@@ -72,7 +68,7 @@
               title="Energy"
             ></a>
           </div>
-          <p>15 min read · Part 4 of 4</p>
+          <p>12 min lab · Part 4 of 4</p>
         </div>
       </section>
       <div class="article-layout">
@@ -92,40 +88,13 @@
         <article class="article">
           <section id="part-1">
             <h2>Meet the checkpoint</h2>
-            <p>
-              Our model is <strong>Qwen2.5-Coder-7B-Instruct</strong>. The
-              Instruct version has been trained to follow conversational
-              instructions. That makes it a good fit for asking a coding
-              question through a chat API. The 7B label is a rounded family
-              name. This checkpoint contains about 7.62 billion learned
-              parameters.
-            </p>
+            <p>We’ll use Qwen2.5-Coder-7B-Instruct. The instruction-tuned version has practised responding to requests in a chat format. Read the bug before you send it anything.</p>
             <pre><code>def add(a, b):
     return a - b
 
 print(add(17, 23))  # −6, expected 40</code></pre>
-            <p>
-              We know what success looks like before we start. The response
-              should replace subtraction with addition and preserve the function
-              signature. A second test with a negative input will catch a
-              hard-coded answer.
-            </p>
-            <p>
-              Start with the
-              <a href="https://arxiv.org/abs/2409.12186"
-                >Qwen2.5-Coder technical report</a
-              >
-              for the training stages and code data. Then compare the
-              <a href="https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct"
-                >model card</a
-              >
-              with the
-              <a
-                href="https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct/blob/main/config.json"
-                >configuration</a
-              >. The paper describes the family. The configuration tells us
-              exactly what this checkpoint expects.
-            </p>
+            <p>The obvious fix is to return the sum. A model could also return the constant 40 and satisfy this one example. We’ll add a second test with a negative input to catch that shortcut.</p>
+            <p>The <a href="https://arxiv.org/abs/2409.12186">technical report</a> describes training. The <a href="https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct">model card</a> identifies the variant. Keep the <a href="https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct/blob/main/config.json">configuration</a> open as you follow the numbers.</p>
             <div class="figure">
               <span class="label">The published model configuration</span>
               <div class="statgrid">
@@ -137,20 +106,12 @@ print(add(17, 23))  # −6, expected 40</code></pre>
                   <b>28 / 4</b><small>Query / key-value heads</small>
                 </div>
               </div>
-              <p class="caption">
-                Source: official Qwen2.5-Coder-7B-Instruct model card.
-              </p>
+              <p class="caption">The model card rounds the parameter count. We’ll use the exact layer and head counts from the configuration.</p>
             </div>
           </section>
           <section id="part-2">
             <h2>Read the files</h2>
-            <p>
-              Open the
-              <a
-                href="https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct/tree/main"
-                >checkpoint directory</a
-              >. Start with these four files.
-            </p>
+            <p>In the <a href="https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct/tree/main">checkpoint directory</a>, locate the four files below. Which would you open to change how a message is formatted?</p>
             <div class="table-wrap">
               <table>
                 <tr>
@@ -185,23 +146,8 @@ print(add(17, 23))  # −6, expected 40</code></pre>
                 </tr>
               </table>
             </div>
-            <p>
-              Search the weight map for
-              <code>model.layers.0.self_attn.k_proj.weight</code>. This is the
-              first block’s learned key projection. The corresponding tensor in
-              block 27 has different values. Both survive a server restart. The
-              keys computed for our Python prompt belong to the running request.
-            </p>
-            <p>
-              For local inference we will use the
-              <a
-                href="https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF"
-                >official GGUF distribution</a
-              >. It packages model metadata, tokenizer information and tensors
-              in a form llama.cpp can read. Choose one distribution for the run.
-              You can inspect the original file index online without downloading
-              the full weights twice.
-            </p>
+            <p>Search the weight index for <code>model.layers.0.self_attn.k_proj.weight</code>. The matching file contains the first block’s key projection. The index only tells the loader where to look.</p>
+            <p>For the run below, the server downloads a quantized model from the <a href="https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF">GGUF release</a>. You can skip downloading the original weight shards.</p>
             <div class="figure">
               <span class="label"
                 >Illustrative Qwen2.5-Coder-7B parameters</span
@@ -247,54 +193,21 @@ print(add(17, 23))  # −6, expected 40</code></pre>
                   <b>1.09B</b><small>Embeddings + head</small>
                 </div>
               </div>
-              <p class="caption">
-                Approximate figures from the supplied notes.
-              </p>
+              <p class="caption">Most parameters belong to the MLPs. These shares count parameters. Memory use also depends on how many bits store each one.</p>
             </div>
           </section>
           <section id="part-3">
             <h2>Launch on Linux</h2>
-            <p>
-              Use a recent build of
-              <a
-                href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md"
-                >llama.cpp with llama-server</a
-              >
-              on your PATH. This example requires internet access for the first
-              download. Start in a Linux terminal with a CPU baseline, one
-              request slot and room for 4,096 tokens.
-            </p>
+            <p>Install a recent <a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md">llama.cpp server</a> so the command <code>llama-server</code> is on your PATH. In a Linux terminal, start one local CPU worker with a 4,096-token context. The first download needs internet access and several GB of disk space.</p>
             <pre><code>llama-server -hf Qwen/Qwen2.5-Coder-7B-Instruct-GGUF:Q4_K_M \
   --host 127.0.0.1 --port 8080 --alias coder \
   -ngl 0 -c 4096 -np 1 --jinja</code></pre>
-            <p>
-              <code>-hf</code> fetches the selected quantization into the local
-              cache. Q4_K_M uses mixed quantization, so the actual file includes
-              more than four bits per parameter on average.
-              <code>-ngl 0</code> keeps model layers on the CPU. Linux is the
-              operating system. The CPU executes the math and reads data from
-              RAM. The file may be memory-mapped, so pages can become resident
-              as the model uses them.
-            </p>
-            <p>
-              Leave that terminal open. In a second terminal run
-              <code>curl http://127.0.0.1:8080/health</code>. Wait for an OK
-              status. Check startup logs for the selected model, context size,
-              weight buffers and KV cache. With a compatible GPU build, restart
-              with <code>-ngl 99</code> to request full layer offload if memory
-              permits. Check the actual offload count and device buffers in the
-              log.
-            </p>
+            <p>The <code>-hf</code> option selects a repository and quantization. Q4_K_M mixes precisions, so the file takes more than four bits per weight on average. With <code>-ngl 0</code> the model layers run on your CPU. The server listens on this computer’s loopback address.</p>
+            <p>Leave the first terminal running. In another, try <code>curl http://127.0.0.1:8080/health</code>. Wait for a healthy response. Check the startup log for the selected weights, context size and cache allocation before continuing.</p>
           </section>
           <section id="part-4">
             <h2>Inspect the prompt</h2>
-            <p>
-              Run the following Python snippets in order in one Python 3
-              session. The first two endpoints make the hidden formatting
-              visible before generation. The system message sets the response
-              style. The user message supplies the faulty function and the
-              expected result.
-            </p>
+            <p>Run the Python snippets in order in one Python 3 session. First we’ll ask the server to format the conversation and show us its tokens. No answer has been generated yet.</p>
             <pre><code>import json, urllib.request
 
 def post(path, **body):
@@ -314,23 +227,11 @@ print(repr(prompt))
 pieces = post("tokenize", content=prompt, parse_special=True,
               add_special=False, with_pieces=True)["tokens"]
 print(len(pieces), pieces[:12])</code></pre>
-            <p>
-              Look for role markers around the messages and the opening
-              assistant marker at the end. Compare the token IDs with their text
-              pieces. Does the space before the minus sign share a token with
-              it? Inspect the printed pieces to find out. The server applies its
-              own template when you submit messages, so send the original
-              messages only once.
-            </p>
+            <p>Find the system instruction, the user’s function and the opening marker for the assistant. Compare the number of token IDs with the number of words. Some tokens mark roles and boundaries that were invisible in the chat window.</p>
           </section>
           <section id="part-5">
             <h2>Inside the forward pass</h2>
-            <p>
-              Let T be the prompt length in tokens. Embedding lookup selects one
-              row per ID from a 152,064 × 3,584 matrix. This gives T rows of
-              3,584 numbers. Now follow one of the 28 blocks. We omit the batch
-              axis for clarity.
-            </p>
+            <p>Call the number of prompt tokens T. Each ID selects one row of a 152,064 × 3,584 embedding table. The resulting T rows enter the first of 28 transformer blocks. Track the width of a single row as it changes.</p>
             <div class="table-wrap">
               <table>
                 <tr>
@@ -370,31 +271,12 @@ print(len(pieces), pieces[:12])</code></pre>
                 </tr>
               </table>
             </div>
-            <p>
-              For example, the key weight is 512 × 3,584. Multiplying the
-              normalized input by its transpose and adding the bias produces 512
-              numbers per position. Reshape those into four heads of 128. Rotary
-              position embeddings rotate queries and keys according to position.
-              A causal mask restricts each position to itself and earlier
-              tokens. A softmax over scaled query–key scores supplies the
-              weights for mixing values.
-            </p>
-            <p>
-              After block 28, final normalization and the output head turn the
-              last position into 152,064 scores. A decoding rule selects a
-              token. One pass through all 28 blocks gives the distribution for
-              <strong>one next token</strong>.
-            </p>
+            <p>For the key projection, multiply a normalized row by the transpose of a 512 × 3,584 weight matrix and add the bias. Reshape the 512 results into four heads of 128. Rotary embeddings encode position in queries and keys. The causal mask excludes future positions before softmax assigns shares to the visible values.</p>
+            <p>After block 28 the last position passes through a final normalization and a linear output layer. Its 152,064 scores supply the distribution for the first generated token. A whole Python function takes many more predictions.</p>
           </section>
           <section id="part-6">
             <h2>Prefill and decode</h2>
-            <p>
-              Prefill processes the whole formatted prompt and produces the
-              scores for the first generated token. On the next pass, the
-              selected token becomes the new input. Each block computes its new
-              query, key and value. Attention reads the earlier keys and values
-              from the KV cache, then the server can select another token.
-            </p>
+            <p>Prefill processes the supplied prompt and saves keys and values. Decode adds another position each time the selected token goes back into the network. Move the slider to see how the saved data grows.</p>
             <div class="figure">
               <span class="label">Qwen2.5-Coder-7B · FP16 keys and values</span>
               <div class="control-grid">
@@ -415,24 +297,13 @@ print(len(pieces), pieces[:12])</code></pre>
                 <div class="stat"><small>PER POSITION</small><b>56 KiB</b></div>
               </div>
               <div class="meter"><span id="usageBar"></span></div>
-              <p class="caption">
-                2 × 28 layers × 4 KV heads × 128 values × 2 bytes = 57,344 bytes
-                per token. At 4,096 positions that totals 224 MiB. A server can
-                reserve the full capacity upfront. This calculation excludes
-                weights, padding and scratch buffers.
-              </p>
+              <p class="caption">Each position needs two arrays across 28 layers, four KV heads and 128 values per head. At two bytes per value, that’s 57,344 bytes. At 4,096 positions the payload reaches 224 MiB, excluding padding, weights and scratch space.</p>
             </div>
-            <p>
-              Changing weight quantization and changing cache precision are
-              separate choices. A Q4_K_M model can still have an FP16 cache.
-            </p>
+            <p>The server may reserve the whole buffer at startup. A four-bit weight file can still use a 16-bit cache. Check the log for the actual cache type.</p>
           </section>
           <section id="part-7">
             <h2>Read and check the answer</h2>
-            <p>
-              Continue in the same Python session. Asking for a non-streaming
-              reply makes the whole response available as one JSON object.
-            </p>
+            <p>Now send the original messages for generation. With streaming off, the server returns the complete reply in one JSON object. Inspect the response before taking out the text.</p>
             <pre><code>reply = post("v1/chat/completions", model="coder",
              messages=messages, temperature=0,
              max_tokens=128, stream=False)
@@ -441,37 +312,18 @@ choice = reply["choices"][0]
 print(choice["message"]["content"])
 print(choice["finish_reason"], reply.get("usage"))
 print(reply.get("timings"))</code></pre>
-            <p>
-              The server decodes generated IDs to text, then packages the text
-              and metadata. Compare prompt and completion counts. A finish
-              reason of <code>length</code> can indicate truncation. If timings
-              are available, compare prompt processing with generation. A
-              repeated request can reuse cached work.
-            </p>
-            <p>
-              A possible correction appears below. Read and check the returned
-              code before testing it separately.
-            </p>
+            <p>Read the assistant content, the finish reason and any reported token counts. A length limit may leave a function unfinished. If your server provides timings, compare prompt processing with generation.</p>
+            <p>Compare the returned code with this small correction. Inspect any generated code before running it. The following test uses the explicit function shown here.</p>
             <pre><code>def add(a, b):
     return a + b
 
 assert add(17, 23) == 40
 assert add(-3, 2) == -1</code></pre>
-            <p>
-              Both assertions should pass. A valid JSON envelope tells you the
-              server answered. The tests tell you whether this correction works
-              for the chosen inputs.
-            </p>
+            <p>The first assertion checks the original failure. The second rejects a hard-coded 40. Both can pass while other cases still fail, so pick additional tests to match the real function’s requirements.</p>
           </section>
           <section id="part-8">
             <h2>Let the app call a tool</h2>
-            <p>
-              Now ask the assistant to verify the expected sum. The client
-              advertises one function with two integer arguments. The model can
-              request it. The following example restricts execution to that
-              single local operation and returns the result with the matching
-              call ID.
-            </p>
+            <p>For one last experiment, expose a single addition tool. The model proposes arguments, the client validates them and Python computes the result. The return message gives the model evidence for its final reply.</p>
             <pre><code>tools = [{"type":"function", "function":{
     "name":"add", "description":"Calculate the sum of two integers",
     "parameters":{"type":"object", "properties":{
@@ -489,31 +341,21 @@ if len(calls) == 1:
     call = calls[0]
     fn = call["function"]
     args = json.loads(fn["arguments"])
-    if (fn["name"] != "add" or set(args) != {"a","b"}
+    if (fn["name"] != "add" or type(args) is not dict or set(args) != {"a","b"}
         or any(type(v) is not int for v in args.values())):
         raise ValueError("Unexpected tool request")
+    if (args["a"], args["b"]) != (17, 23):
+        raise ValueError("Expected the original inputs")
     result = args["a"] + args["b"]
     turns.extend([msg, {"role":"tool", "tool_call_id":call["id"],
                         "content":str(result)}])
     print(result, chat())
 else:
     print("No single tool request to execute.")</code></pre>
-            <p>
-              Inspect the actual arguments and compare them with 17 and 23. If
-              the model replies directly, the client skips execution. Check the
-              server’s chat template and tool support if the request appears as
-              plain text. The second call can produce a final explanation or
-              request another action. This example stops after one tool
-              execution.
-            </p>
+            <p>Look for a single call with arguments 17 and 23. If the model answers directly, the client skips the tool. If the request appears as ordinary text, check the server’s template and tool support. This example stops after one execution even if the next reply proposes another call.</p>
             <div class="callout">
               <strong>What changed during the run?</strong>
-              <p>
-                The prompt, temporary activations, cache and conversation
-                changed. The trained checkpoint stayed fixed. The Python client
-                performed the arithmetic. You can inspect each boundary
-                independently.
-              </p>
+              <p>The app changed the conversation by adding a tool result. The runtime built new activations and cache entries. The checkpoint on disk kept the same learned weights throughout.</p>
             </div>
           </section>
         </article>
@@ -529,7 +371,7 @@ else:
     <div class="wrap">
       <footer class="footer">
         <span>The AI Stack — an illustrated field guide</span
-        ><span>From electricity to intelligence.</span>
+        ><span>From a training example to a working app.</span>
       </footer>
     </div>
   </body>

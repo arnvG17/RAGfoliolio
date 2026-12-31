@@ -30,7 +30,7 @@
             ><a class="active" aria-current="location" href="models.html"
               >Models</a
             ><a href="applications.html">Applications</a>
-            <a href="applications-lab.html" title="Qwen 7B walkthrough">Run Through</a>
+            <a href="applications-lab.html" title="Qwen 7B walkthrough">Qwen lab</a>
           </div>
         </nav>
       </div>
@@ -39,8 +39,8 @@
       <section class="article-hero">
         <div>
           <span class="eyebrow">Layer 04 / Models / 01</span>
-          <h1>Start with <em>data.</em></h1>
-          <p class="lede">How much will someone earn? Which digit did you draw? Both questions start with examples.</p>
+          <h1>Can we predict <em>it?</em></h1>
+          <p class="lede">A line can estimate a salary. A neural network can read a handwritten digit. How do we tell when either one has learned something useful?</p>
         </div>
         <div class="chapter-meta">
           <span class="label">Position in the stack</span>
@@ -71,7 +71,7 @@
               title="Energy"
             ></a>
           </div>
-          <p>6 min read · Part 1 of 7</p>
+          <p>8 min read · Part 1 of 8</p>
         </div>
       </section>
       <div class="article-layout">
@@ -90,18 +90,16 @@
         <article class="article">
           <section id="part-1">
             <h2>What can the dots tell us?</h2>
-            <p>Each dot is one of 935 workers in 1980. Read across for IQ and up for monthly pay.</p>
+            <p>Each dot represents one of 935 workers in a 1980 dataset. Move right to read a higher IQ score and up to read higher monthly pay. Pick one score and look at the vertical spread.</p>
             <div class="figure">
               <canvas id="payCloud" width="700" height="400" aria-label="935 workers. Pay tends to rise with IQ, with a wide spread at each score."></canvas>
-              <p class="caption">At IQ 100 alone, 21 workers earned between $400 and $1,699 a month.</p>
+              <p class="caption">At a score of 100, the 21 recorded wages range from $400 to $1,699 a month.</p>
             </div>
-            <p>Suppose my score is 110. What would you guess I earned?
-              The dots tend to rise as you go right. Let’s draw a line through that pattern.</p>
+            <p>If someone scores 110, what can we reasonably predict? A line can summarize the average trend in this sample. The spread tells us how much individual pay varies. This graph alone can’t establish what caused those differences.</p>
           </section>
           <section id="part-2">
             <h2>Which line fits best?</h2>
-            <p>Start with three workers. A blue dot is what someone earned. The line is our guess.
-              Read both at IQ 100.</p>
+            <p>Start with three observations. Move the line until it passes near all three dots. Changing the tilt rotates the line. Changing the starting height shifts every prediction together.</p>
             <div class="figure">
               <span class="label">Guess = tilt × IQ + starting height</span>
               <script type="application/json" id="wageData">
@@ -203,24 +201,21 @@
               ]
               </script>
               <canvas id="regressionPlot" width="700" height="390" aria-label="Three actual pay values with vertical gaps to the prediction line"></canvas>
-              <p class="caption">Blue is actual pay. White is the guess. The orange gap shows how far off we are.</p>
-              <p>For the worker at IQ 100, <strong>y</strong> is the pay and <strong>ŷ</strong> (say “y-hat”) is the guess. How far off are we?</p>
+              <p class="caption">Blue marks the recorded wage, white marks our estimate and orange shows the gap between them.</p>
+              <p>At IQ 100, call the recorded pay <strong>y</strong> and our prediction <strong>ŷ</strong> (y-hat). Their difference is a residual.</p>
               <div id="workerError" class="formula"></div>
               <label for="slope">Tilt · <b id="slopeValue"></b> per IQ point
                 <input id="slope" type="range" min="0" max="14" step="0.01" value="8" /></label>
               <label for="bias">Starting height · <b id="biasValue"></b>
                 <input id="bias" type="range" min="-600" max="600" value="100" /></label>
-              <p>One guess is too high. Another is too low. If we add the gaps,
-                they can cancel out. So we multiply each gap by itself.
-                The average of those squares is our <strong>loss</strong>.</p>
+              <p>Two residuals of +$100 and −$100 add to zero even though both predictions missed. Squaring before averaging makes both errors count. The resulting number is our <strong>loss</strong>.</p>
               <div class="pay-grid" id="payRows"></div>
               <div class="formula" id="lineLoss" aria-live="polite"></div>
               <div class="controls"><button id="fitLine">Fit these 3</button>
                 <button class="secondary" id="resetLine">Reset</button></div>
               <p class="caption" id="fitNote"></p>
             </div>
-            <p>The line with the lowest loss is our best fit. We call this
-              <strong>linear regression</strong>. Here’s the fit for all 935 workers.</p>
+            <p>Press <strong>Fit these 3</strong>. Linear regression chooses the slope and intercept that minimize the squared errors. Fitting three observations can give a very different line from fitting all 935. Compare the resulting estimate at 110.</p>
             <div class="figure">
               <canvas id="payFit" width="700" height="400" aria-label="Fitted line and the predicted pay at the chosen IQ"></canvas>
               <label for="myIQ">My IQ · <b id="iqValue">110</b>
@@ -228,17 +223,12 @@
               <div id="myGuess" class="formula" aria-live="polite"></div>
               <p class="caption" id="iqNote"></p>
             </div>
-            <p class="caption">
-              Data from <a href="https://rdrr.io/cran/wooldridge/man/wage2.html">Wooldridge’s
-              wage2 dataset</a> · <a href="https://vincentarelbundock.github.io/Rdatasets/csv/wooldridge/wage2.csv">Download the data</a>.
-            </p>
+            <p class="caption">Explore the <a href="https://rdrr.io/cran/wooldridge/man/wage2.html">Wooldridge wage2 variables</a> or <a href="https://vincentarelbundock.github.io/Rdatasets/csv/wooldridge/wage2.csv">download the observations</a>.</p>
           </section>
           <section id="part-3">
             <h2>Which digit did you draw?</h2>
-            <p>We just guessed an amount. Now we want to pick a label,
-              one of the ten digits. That’s <strong>multiclass classification</strong>.</p>
-            <p>Draw a 7, then draw one with a crossbar. Does the guess change?
-              This model practiced on labeled handwriting called MNIST.</p>
+            <p>Pay can take many numerical values. A digit belongs to one of ten classes. For classification we’ll give each class a score and see which one wins.</p>
+            <p>Draw a 7. Add a crossbar and see whether the prediction changes. The model learned from examples of handwriting in the MNIST dataset.</p>
             <div class="figure digit-lab" id="part-4">
               <div class="dl-pair">
                 <div><span class="label">01 / Draw a digit</span>
@@ -253,14 +243,13 @@
                 <button class="secondary" id="nextDigit">Next digit</button>
               </div>
               <div class="dl-status" id="digitGuess" aria-live="polite"></div>
-              <p class="caption">The picture becomes 784 numbers. Black is 0, white is 1, gray is in between.</p>
+              <p class="caption">The drawing becomes a 28 × 28 grid. Black is 0, white is 1 and grey falls between them. Flatten the grid into a list and you have 784 inputs.</p>
               <p class="caption" id="pixelRead"></p>
               <span class="label">03 / 32 learned patterns</span>
               <div id="patternBank"></div>
-              <p class="caption">Tap a pattern. Ink on orange adds to its score. Ink on blue lowers it.
-                Longer strips mean stronger matches.</p>
+              <p class="caption">Select a pattern. The orange pixels raise its score when you draw over them. Blue pixels lower it. Look for a pattern that responds strongly to the top stroke.</p>
               <details><summary>See how this pattern responds</summary>
-              <p>Each neuron adds up the clues it sees and a starting value called a bias. ReLU sets any negative total to zero.</p>
+              <p>A hidden neuron multiplies each pixel by its weight, sums the products and adds a bias. ReLU keeps positive totals and turns negative ones into zero. The next layer combines 32 such responses into ten scores.</p>
               <div class="dl-detail">
                 <canvas id="overlap" width="28" height="28" aria-label="Where your ink adds to or subtracts from the selected neuron's score"></canvas>
                 <div id="neuronMath"></div>
@@ -269,16 +258,13 @@
               <span class="label">04 / Ten possible answers</span>
               <p class="caption" id="digitLink"></p>
               <div id="digitBars"></div>
-              <p class="caption">The longest bar is the model’s guess. Draw another stroke
-                to see how all ten probabilities change.</p>
+              <p class="caption">The longest bar identifies the highest-scoring digit. Add a small stroke and watch more than one bar move.</p>
             </div>
           </section>
           <section id="part-5">
             <h2>What is softmax?</h2>
-            <p>Each digit gets a score. <strong>Softmax</strong> turns those scores
-              into shares of 100%. If everyone ties, each gets 10%.</p>
-            <p>Press <strong>Equal scores</strong>. Then raise the score for 7.
-              Where does its extra share come from?</p>
+            <p>The network’s raw scores can be negative and can add up to anything. <strong>Softmax</strong> converts them into positive shares that sum to one.</p>
+            <p>Start with <strong>Equal scores</strong>. All ten digits get 10%. Increase the score for 7 while leaving the other scores fixed. Why do the other nine shares shrink?</p>
             <div class="figure digit-lab">
               <span class="label">Experiment / Give 7 a head start</span>
               <label for="boostSeven">Score for 7 · <b id="boostLabel"></b>
@@ -288,19 +274,15 @@
               <div class="formula" id="voteMath"></div>
               <div class="controls"><button id="tieVotes">Equal scores</button>
                 <button class="secondary" id="halfVotes">Give 7 half</button></div>
-              <p class="caption">At half, the 7 gets as much as all nine others together.</p>
+              <p class="caption">At 50%, the share for 7 equals the other nine combined.</p>
               <details><summary>How does the math work?</summary>
-                <p>Raise e (about 2.72) to each score to get a positive number.
-                  Divide each number by the total. With nine ones and a single
-                  nine, the share for 7 is 9 ÷ 18 = 50%.</p>
+                <p>Raise e (about 2.718) to each score and divide by the sum of all ten results. Raising one score increases that shared denominator. A 90% prediction can still be wrong.</p>
               </details>
             </div>
           </section>
           <section id="part-7">
             <h2 id="part-6">Can it learn the patterns?</h2>
-            <p>A weight tells the model how much a clue counts.
-              Press <strong>Start fresh</strong> to give each weight a random value.
-              Press <strong>Train</strong> and watch which guesses improve.</p>
+            <p>Press <strong>Start fresh</strong> to replace the learned weights. Inspect the guesses, then train on one batch. Each update uses mistakes across several images to change the weights.</p>
             <div class="figure digit-lab">
               <span class="label" id="runState"></span>
               <div class="controls">
@@ -311,22 +293,16 @@
               </div>
               <div id="trainStats" class="dl-status"></div>
               <div id="testDigits"></div>
-              <p class="caption">Each picture shows the network’s guess underneath.
-                A red border means it guessed wrong. Select a picture to inspect it
-                in the drawing pad.</p>
-              <p class="caption">One batch = 20 pictures. Practice uses 1,000 pictures.
-                We check accuracy and loss on 200 others.</p>
+              <p class="caption">Read each prediction under its image. A red border marks a mistake. Check whether the errors change as training continues.</p>
+              <p class="caption">Each batch contains 20 images. This exercise trains on 1,000 and evaluates on a separate 200.</p>
             </div>
           </section>
           <section id="testing-validation">
             <h2>Testing and validation</h2>
-            <p>The network got better at reading the digits it practiced on.
-              How well will it read <em>your</em> handwriting?</p>
+            <p>A model can recognize the handwriting it saw during training and still stumble over yours. To measure that gap, we need a way to score errors and examples the model hasn’t practised on.</p>
             <h3>What counts as a mistake?</h3>
-            <p>A <strong>loss function</strong> gives a guess a penalty.
-              The closer the guess is to the right answer, the smaller the penalty.</p>
-            <p>Say a delivery took 30 minutes. We guessed 35. That’s a miss
-              of 5 minutes. Drag the guess to 40 and watch what doubles.</p>
+            <p>Your choice of loss tells the model which mistakes matter most. Start with an estimate measured in minutes.</p>
+            <p>A delivery took 30 minutes. Move the estimate from 35 to 40. The absolute error doubles from 5 to 10. The squared error jumps from 25 to 100.</p>
             <div class="figure" id="lossExample">
               <label for="deliveryGuess">Guess · <b id="deliveryMinutes">35</b> minutes</label>
               <input type="range" id="deliveryGuess" min="10" max="50" value="35" />
@@ -334,47 +310,32 @@
                 <div><strong>Absolute error</strong><b id="absoluteMiss"></b></div>
                 <div><strong>Squared error</strong><b id="squaredMiss"></b></div>
               </div>
-              <p class="caption">Average each column over many deliveries to get
-                mean absolute error (MAE) and mean squared error (MSE).</p>
+              <p class="caption">Average the absolute errors across deliveries to get MAE. Average their squares to get MSE.</p>
             </div>
-            <p>Use <strong>MAE</strong> when each extra minute costs the same.
-              Use <strong>MSE</strong> when a few large misses matter more.
-              A miss of 10 instead of 5 doubles the absolute error and
-              quadruples the squared error.</p>
-            <p>What if we drew a 7? We want the model to give 7 a high
-              probability. A guess of 90% earns a smaller penalty than 10%.
-              We call this penalty <strong>cross-entropy</strong>.</p>
+            <p>MAE treats every extra minute of error equally. MSE gives unusually large misses more influence over the fit.</p>
+            <p>For a handwritten 7, look at the probability assigned to 7. A model that gives it 1% deserves a bigger penalty than one that gives it 49%, even if both pick another digit.</p>
             <details><summary>Which version should I use?</summary>
-              <p>For yes or no, use binary cross-entropy. For one answer out
-                of ten, use multiclass cross-entropy.</p>
+              <p>Cross-entropy uses the negative logarithm of the probability given to the correct class. The same idea works for a binary decision, ten digits or a vocabulary of thousands of tokens.</p>
               <div class="formula">Loss = −ln(chance of the right answer)<br />
                 10% → 2.30<br />90% → 0.11</div>
-              <p>The logarithm makes very low guesses for the right answer costly.</p>
+              <p>Moving the correct class from 10% to 90% cuts the loss from about 2.30 to 0.11.</p>
             </details>
             <h3>Which pictures can we learn from?</h3>
-            <p>Suppose we have 1,000 labeled pictures. Shuffle them and split
-              them before training.</p>
+            <p>Imagine a fresh set of 1,000 labelled images. We’ll split it three ways before training. Keep copies of the same image in the same split.</p>
             <div class="figure">
               <div class="split-strip" aria-label="800 training, 100 validation and 100 test pictures">
                 <span>800</span><span>100</span><span>100</span>
               </div>
-              <p><strong>Train on 800.</strong> Use the loss to change the weights.</p>
-              <p><strong>Validate on 100.</strong> Try 16 neurons, then 32.
-                Keep the version with lower validation loss.</p>
-              <p><strong>Test on 100.</strong> Once you’ve made your choices,
-                check the final model on these untouched pictures.</p>
+              <p><strong>Train on 800.</strong> Change the weights using these examples.</p>
+              <p><strong>Validate on 100.</strong> Compare a 16-neuron model with a 32-neuron model and choose the one that performs better here.</p>
+              <p><strong>Test on 100.</strong> Once the design is settled, estimate how it performs on unseen handwriting.</p>
             </div>
-            <p>If we keep changing the model after seeing the test results,
-              we’re using those pictures for validation too. We’d need fresh
-              ones for a fair final check.</p>
+            <p>Every time we redesign the model around the test results, the test becomes part of development. We’d need another untouched sample for a fair final check.</p>
           </section>
           <section id="bias-variance">
             <h2>Bias and variance</h2>
-            <p>Imagine predicting a quiz score from hours of practice.
-              In this made-up example, students who practice for three hours
-              average <strong>78 points</strong>.</p>
-            <p>Train the same model on four different groups of students.
-              Each time, ask it for a prediction at three hours.</p>
+            <p>Suppose we predict a quiz score from hours of practice. In this simulation we know the true average at the marked point is 78. That lets us separate two reasons a prediction might be wrong.</p>
+            <p>Fit the same kind of model to four different groups of students. Read the four predictions at the same practice time.</p>
             <div class="figure" id="fitStudy">
               <span class="label">Four groups · One question</span>
               <div class="controls" role="group" aria-label="Choose a model">
@@ -383,41 +344,27 @@
                 <button data-fit="dots" aria-pressed="false">Join the dots</button>
               </div>
               <svg id="practicePlot" viewBox="0 0 580 332" role="img" aria-label="Four fitted lines and the true average quiz score by practice time"></svg>
-              <p class="caption">The dashed line shows the true average.
-                The four blue lines show the fits. In this example, only
-                the student at three hours changes between groups.</p>
+              <p class="caption">The dashed curve shows the true average. The blue lines show what each training group taught the model.</p>
               <div id="fitNumbers" aria-live="polite"></div>
               <p id="fitExplanation"></p>
             </div>
             <h3>Does the average guess miss?</h3>
-            <p>Choose <strong>Straight line</strong>. The guesses stay near 70.
-              Their average is 8 points below 78. That repeated miss is
-              <strong>bias</strong>.</p>
+            <p>Choose <strong>Straight line</strong>. The predictions cluster around 70. Their average misses the target by eight points. That systematic error is called bias.</p>
             <div class="formula">Bias = average guess − true average<br />70 − 78 = −8 points</div>
-            <p>The real trend bends. A straight line misses the bend.
-              That’s <strong>underfitting</strong>.</p>
+            <p>The real trend bends. A straight line can’t follow it, even when we give it more examples of the same pattern. This is underfitting.</p>
             <h3>How much do the guesses move?</h3>
-            <p>Choose <strong>Join the dots</strong>. Our guesses are now
-              70, 74, 82 and 86. They average 78, but a different student can
-              move the guess by 16 points.</p>
-            <p>That spread is <strong>variance</strong>. How much does the
-              prediction change when we change the training examples?</p>
+            <p>Choose <strong>Join the dots</strong>. The four predictions are 70, 74, 82 and 86. They average exactly 78, yet the lowest and highest differ by 16 points.</p>
+            <p>Variance measures how much the estimates move around their own average when the training sample changes.</p>
             <details><summary>Where does 40 come from?</summary>
-              <p>Measure each guess’s distance from 78. Square the distances
-                and average them.</p>
+              <p>Subtract 78 from each of those four predictions, square the differences and take their mean.</p>
               <div class="formula">(8² + 4² + 4² + 8²) ÷ 4 = 40 points²</div>
             </details>
-            <p>Each line hits its training dots exactly. It also follows the
-              ups and downs of individual students. That’s <strong>overfitting</strong>.</p>
+            <p>An exact fit follows each group’s quirks as well as its underlying trend. That makes a new prediction sensitive to who happened to appear in training.</p>
             <h3>The bias–variance tradeoff</h3>
-            <p>Try <strong>Smooth curve</strong>. It bends enough to follow
-              the group trend, yet one student’s score moves it less.</p>
-            <p>More flexibility can fix a repeated miss (bias) while making the
-              next guess less stable (variance). That’s the tradeoff.</p>
-            <p>In real data we rarely know the true average. Compare models
-              on validation data, then check your choice on the test set.</p>
-            <p>We gave the network examples. Who decided which strokes mattered?
-              <a href="models-neural-networks.html">Follow one handwritten 7</a>.</p>
+            <p>Try <strong>Smooth curve</strong>. It can bend with the underlying trend without passing through every single observation.</p>
+            <p>More flexibility can reduce bias while increasing variance. The useful amount depends on the data and how noisy it is.</p>
+            <p>With real handwriting we don’t know the true probabilities. Compare candidates on validation images and inspect the kinds of mistakes each one makes.</p>
+            <p>We know how to score a mistaken 7. How do we work backwards to find the weights that need changing? <a href="models-neural-networks.html">Trace the update</a>.</p>
           </section>
         </article>
       </div>
@@ -432,7 +379,7 @@
     <div class="wrap">
       <footer class="footer">
         <span>The AI Stack — an illustrated field guide</span
-        ><span>From electricity to intelligence.</span>
+        ><span>From a training example to a working app.</span>
       </footer>
     </div>
   </body>

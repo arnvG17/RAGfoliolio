@@ -26,7 +26,7 @@
               >Infrastructure</a
             ><a href="models.html">Models</a
             ><a href="applications.html">Applications</a>
-            <a href="applications-lab.html" title="Qwen 7B walkthrough">Run Through</a>
+            <a href="applications-lab.html" title="Qwen 7B walkthrough">Qwen lab</a>
           </div>
         </nav>
       </div>
@@ -35,11 +35,8 @@
       <section class="article-hero">
         <div>
           <span class="eyebrow">Layer 03 / Infrastructure</span>
-          <h1>From a chip to a <em>system.</em></h1>
-          <p class="lede">
-            The infrastructure layer assembles individual accelerators into
-            practical local machines, servers and distributed AI services.
-          </p>
+          <h1>Serving many <em>users.</em></h1>
+          <p class="lede">A model fits on one GPU. Now ten people ask it questions at once. Where do their prompts wait, and what can they share?</p>
         </div>
         <div class="chapter-meta">
           <span class="label">Position in the stack</span>
@@ -70,28 +67,22 @@
               title="Energy"
             ></a>
           </div>
-          <p>8 min read</p>
+          <p>3 min read</p>
         </div>
       </section>
       <div class="article-layout">
         <aside class="toc" aria-label="Chapter contents">
           <div class="toc-title label">In this chapter</div>
-          <a href="#part-1">A machine is a system</a
-          ><a href="#part-2">Local, hosted and distributed infrastructure</a
+          <a href="#part-1">Where does a prompt go?</a
+          ><a href="#part-2">Who runs the machine?</a
           ><a href="#part-3">Scaling across machines</a
           ><a href="#part-4">Turning machines into services</a
           ><a class="back" href="index.html">Back to the stack</a>
         </aside>
         <article class="article">
           <section id="part-1">
-            <h2>A machine is a system</h2>
-            <p>
-              A computer combines CPU, RAM, storage, an operating system, and
-              sometimes GPU or other accelerators. A model runtime uses
-              libraries and drivers to place tensors and coordinate computation
-              across that hardware. The machine is the first building block of
-              AI infrastructure.
-            </p>
+            <h2>Where does a prompt go?</h2>
+            <p>On your laptop, a chat window sends text to a program that has loaded the weights. That program, the runtime, prepares inputs, runs the model on a CPU or GPU and returns the generated text.</p>
             <div class="figure">
               <span class="label">A simplified compute system</span>
               <div class="pipeline">
@@ -109,21 +100,12 @@
                   <b>Network</b><small>Device communication</small>
                 </div>
               </div>
-              <p class="caption">
-                A runtime chooses where tensors live and which processor
-                executes operations.
-              </p>
+              <p class="caption">Storage holds the checkpoint between sessions. RAM and GPU memory hold the parts needed by the current run. A network link matters when work or data crosses machines.</p>
             </div>
           </section>
           <section id="part-2">
-            <h2>Local, hosted and distributed infrastructure</h2>
-            <p>
-              You can run a model on a laptop, rent a remote GPU server, or make
-              an API call to a hosted service. These vary in where the hardware
-              is located, who maintains it and how you access it. Containers may
-              bundle the software environment, while virtualization divides
-              physical resources between workloads.
-            </p>
+            <h2>Who runs the machine?</h2>
+            <p>Run the model locally and you manage the files and memory. Rent a GPU and you still choose the runtime but connect over a network. Call a hosted API and the provider handles the machines behind the endpoint.</p>
             <div class="figure">
               <span class="label">A practical deployment</span>
               <div class="pipeline">
@@ -141,47 +123,21 @@
                   <b>Accelerator</b><small>Memory and compute</small>
                 </div>
               </div>
-              <p class="caption">
-                Client, server, runtime and hardware are separate concerns, even
-                on one computer.
-              </p>
+              <p class="caption">Trace a request from left to right. The reply travels back through the same components, often a little at a time.</p>
             </div>
           </section>
           <section id="part-3">
             <h2>Scaling across machines</h2>
-            <p>
-              Large models or high traffic may exceed a single device. Tensor
-              parallelism splits operations across devices; pipeline parallelism
-              distributes layers; data parallelism runs copies on multiple
-              devices for separate examples or requests. Training can also shard
-              gradients and optimizer states. Network speed, latency and
-              topology determine whether the devices can cooperate efficiently.
-            </p>
-            <p>
-              Hosted inference rents infrastructure through a provider. Local
-              inference uses hardware you control. The trade-offs include cost
-              pattern, privacy, reliability, capacity, maintenance and speed—not
-              a fundamentally different model.
-            </p>
+            <p>When one model is too large, <strong>tensor parallelism</strong> splits a matrix calculation across devices. The devices must exchange partial results. <strong>Pipeline parallelism</strong> assigns groups of layers to different devices and passes activations between them.</p>
+            <p>If a complete model already fits and the queue is growing, another option is to run a second copy. A load balancer routes each request to an available replica. This adds capacity for users while leaving the speed of one isolated request largely unchanged.</p>
             <div class="callout">
               <span class="label">Mental model</span>
-              <p>
-                Hardware provides computation, memory and communication. It does
-                not determine what the model has learned. That is the next
-                layer.
-              </p>
+              <p>A server can also batch requests on one replica. Several conversations reuse the same weights, but their individual attention caches take up memory. Longer conversations reduce the room available for new arrivals.</p>
             </div>
           </section>
           <section id="part-4">
             <h2>Turning machines into services</h2>
-            <p>
-              A production deployment needs networking, load balancing,
-              telemetry, authentication, scaling, storage and failure recovery.
-              A data center or cloud provider supplies some of that
-              infrastructure. An inference server supplies model execution and
-              scheduling. That distinction matters when diagnosing slow or
-              expensive requests.
-            </p>
+            <p>Track queue time, time to first token, generation speed and peak memory separately. If the queue grows while generation stays fast, capacity may be the problem. If even one request is slow, look inside the model’s computation next.</p>
           </section>
         </article>
       </div>
@@ -195,7 +151,7 @@
     <div class="wrap">
       <footer class="footer">
         <span>The AI Stack — an illustrated field guide</span
-        ><span>From electricity to intelligence.</span>
+        ><span>From a training example to a working app.</span>
       </footer>
     </div>
   </body>

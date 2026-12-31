@@ -35,7 +35,7 @@ function initInteractions() {
       "weightNote",
       w > 16
         ? "Weights alone exceed 16 GB."
-        : "Weights alone fit within 16 GB; runtime overhead may not.",
+        : "Weights fit within 16 GB. Allow extra space for the runtime and cache.",
     );
   });
   if ($("trainStep")) {

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Open up an LLM | The AI Stack</title>
+    <title>How an LLM becomes an assistant | The AI Stack</title>
     <script src="./appearance.js"></script>
     <link rel="stylesheet" href="./guide.css" />
     <link rel="stylesheet" href="./transformer.css" />
@@ -27,7 +27,7 @@
             ><a class="active" aria-current="location" href="models.html"
               >Models</a
             ><a href="applications.html">Applications</a>
-            <a href="applications-lab.html" title="Qwen 7B walkthrough">Run Through</a>
+            <a href="applications-lab.html" title="Qwen 7B walkthrough">Qwen lab</a>
           </div>
         </nav>
       </div>
@@ -36,8 +36,8 @@
       <section class="article-hero">
         <div>
           <span class="eyebrow">Layer 04 / Models / 03</span>
-          <h1>Open up an <em>LLM.</em></h1>
-          <p class="lede">How does a model go from finishing a web page to answering your question? Follow one prediction through two stages of training.</p>
+          <h1>From text to <em>assistant.</em></h1>
+          <p class="lede">A large language model (LLM) first learns to continue text. How does it go from finishing a web page to answering your follow-up question?</p>
         </div>
         <div class="chapter-meta">
           <span class="label">Position in the stack</span>
@@ -74,7 +74,7 @@
       <section class="lesson-map" aria-label="Two stages of training">
         <div class="lecture">
           <div>
-            <span class="eyebrow">Andrej Karpathy · Lecture notes</span>
+            <span class="eyebrow">Companion to Andrej Karpathy’s lecture</span>
             <h2>Deep Dive into LLMs like ChatGPT</h2>
           </div>
           <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI">Watch the lecture ↗</a>
@@ -88,7 +88,7 @@
               <span class="arrow">↓</span>
               <div class="answer">“ Post” <small>3962</small></div>
             </div>
-            <p>A page contains “|Viewing Single Post”. Hide the last token. How much probability did the model give the missing piece?</p>
+            <p>The page already tells us what follows “Single”. We hide that piece, measure how much probability the model gave it and adjust the weights. Repeat across a corpus to get a base model.</p>
             <b>Follow the weights →</b>
           </a>
           <a href="#post">
@@ -99,11 +99,11 @@
               <span class="arrow">↓</span>
               <div class="message answer">2 + 2 = 4</div>
             </div>
-            <p>A person asks a question. Show the model a helpful reply, then compare different answers to teach it which ones work better.</p>
+            <p>Start with the base model’s weights. Train on conversations that show when to answer, how to explain an answer and when to stop. Feedback can further shape which replies the model favours.</p>
             <b>Build an assistant →</b>
           </a>
         </div>
-        <p class="credit">Examples adapted from Karpathy’s Excalidraw. Both stages update weights. <a href="#inference">Inference</a> uses the resulting model.</p>
+        <p class="credit">Based on <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI">Andrej Karpathy’s lecture</a> and <a href="https://drive.google.com/file/d/1EZh5hNDzxMMy05uLhVryk061QYQGTxiN/view">Excalidraw board</a>. The adjustable numbers in a model are its parameters. Both stages change them. During <a href="#inference">inference</a> we use the trained parameters as they are.</p>
       </section>
       <div class="article-layout">
         <aside class="toc" aria-label="Chapter contents">
@@ -120,35 +120,39 @@
         <article class="article">
           <section id="part-1">
             <span class="eyebrow">01 / Pre-training</span>
-            <h2>Where do the answers come from?</h2>
-            <p>Open a book halfway through a sentence. Cover the next word with your thumb. You can make a guess, lift your thumb and check it. A language model gets billions of practice questions this way. Each document supplies its own answers.</p>
-            <p>Start with a <strong>corpus</strong>, a collection of documents. A web crawl might contain a physics textbook, a recipe and a million copies of the same cookie notice. Extract the text, filter low-quality pages, remove duplicates and set aside documents for evaluation. The mix determines which patterns the model gets to practice. <a href="https://huggingface.co/spaces/HuggingFaceFW/blogpost-fineweb-v1">See how FineWeb filtered its crawl</a>.</p>
+            <h2>Who supplies the training answers?</h2>
+            <p>Imagine collecting a billion practice questions. Who writes the answers? For a task like finishing a sentence, the writer of each document has already done that work. Cover the next piece of text, make a prediction, then uncover it to score the prediction. This is <strong>self-supervised learning</strong>.</p>
+            <p>The collection is called a <strong>corpus</strong>. A web crawl contains articles, source code, navigation menus and copies of the same page. If a footer appears a million times, the model gets a million chances to practise it. That’s why corpus builders extract the text, filter pages, remove duplicates and reserve separate documents for testing. Explore <a href="https://huggingface.co/datasets/HuggingFaceFW/fineweb">FineWeb</a> alongside the <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=60s">data chapter</a>.</p>
             <div class="figure exercise">
               <span class="label">Karpathy’s board / One training example</span>
-              <p>Which token did the page actually contain after <strong>|Viewing Single</strong>? Use the example at the top of the chapter.</p>
+              <p>Read the fragment on the pre-training card again. Which piece actually followed “|Viewing Single”?</p>
               <div class="choices" id="guess">
                 <button>Direction · 2%</button><button>Case · 1%</button><button>Post · 4%</button>
               </div>
-              <p id="guess-result" role="status">These three candidates account for 7% of the probability. The rest belongs to other tokens.</p>
+              <p id="guess-result" role="status">The percentages are the model’s guesses. The three shown add up to 7%. Other possible continuations share the remaining 93%.</p>
             </div>
-            <p>The <strong>architecture</strong> specifies which operations to perform. The <strong>weights</strong> are adjustable numbers inside those operations. Starting from initialized weights, the network predicts a distribution over the vocabulary. Training measures the error and nudges the weights. Repeat across many contexts and the model learns patterns of grammar, facts and code.</p>
+            <p>What changes with practice? The <strong>architecture</strong> sets out a sequence of calculations. The <strong>weights</strong> are numbers those calculations use. At first, most weight matrices start with small random values. To see how an error can change them, we first need to follow a prediction from the text to the output.</p>
+            <details class="lecture-links"><summary>Follow along with Karpathy</summary>
+              <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=0s">00:00:00 · Introduction</a>
+              <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=60s">00:01:00 · Building the corpus</a>
+            </details>
           </section>
           <section id="part-2">
-            <h2>How does text become a vector?</h2>
-            <p>A tokenizer divides text into pieces from a vocabulary and looks up their integer IDs. In the drawing, “Viewing” splits into “View” and “ing”. Another tokenizer might keep the word whole. The leading space in “ Single” is part of the token. Try changing the space in <a href="https://ml.100xdevs.com/lab/#tokenize">the 100xDevs tokenizer</a>.</p>
+            <h2>From text to IDs to embeddings</h2>
+            <p>A <strong>tokenizer</strong> breaks a string into pieces called tokens. A piece might be a word, part of a word, punctuation or even part of a character. Here “Viewing” becomes “View” and “ing”. Whether “running” splits into smaller pieces or stays whole depends on the vocabulary and rules. Try it with and without a leading space in <a href="https://tiktokenizer.vercel.app/">Tiktokenizer</a>.</p>
             <figure class="board-source">
               <a href="llm-document-tokens.png"><img src="llm-document-tokens.png" width="1066" height="210" loading="lazy" alt="Tokenized web page opening with a vertical bar, View, ing, a space and Single, then a space and Post." /></a>
-              <figcaption>From Karpathy’s Excalidraw. Each color marks a token. Notice the break inside “Viewing” and the space before “Post”.</figcaption>
+              <figcaption>From Karpathy’s Excalidraw. Each colour marks a token. Look for the space attached to “Post”.</figcaption>
             </figure>
             <div class="figure exercise">
               <span class="label">Select a token to read its embedding</span>
               <div id="lookup" class="choices"></div>
               <div id="embedding" aria-live="polite"></div>
-              <p class="caption">IDs come from the drawing. The four numbers in each row are illustrative. A real model may use thousands of coordinates.</p>
+              <p class="caption">Each token has an integer ID in this vocabulary. The IDs are from the lecture. The four numbers shown for each ID are invented so you can inspect them.</p>
             </div>
-            <p>The ID is an address. Row 860 in the embedding table supplies the initial vector for “View”. A vector is an ordered list of numbers that the network can multiply, add and compare. Training can change that row whenever gradients reach it. A larger ID says nothing about a token’s meaning.</p>
+            <p>An ID works like a row number. For “View”, we read row 860 of a table called the <strong>embedding matrix</strong>. Its row is a vector, an ordered list of numbers. Five tokens give us five rows. The table is trainable, so two tokens used in similar ways can acquire similar features even if their IDs are far apart.</p>
             <h3>Can you do arithmetic with meaning?</h3>
-            <p>Suppose we know where “walk” and “walked” sit on a map. Subtracting their vectors gives us a direction and a distance. If we make the same move from “jump”, do we land near “jumped”?</p>
+            <p>Why use vectors? We can measure how far apart two points are and ask whether the same change works somewhere else. On this little map, what move takes “walk” to “walked”?</p>
             <div class="figure exercise">
               <span class="label">Vector arithmetic / A two-dimensional example</span>
               <div class="word-map" aria-hidden="true">
@@ -159,17 +163,22 @@
                 <i class="offset"></i><i class="offset" id="move-line"></i>
                 <i id="move-dot"></i>
               </div>
-              <p>walked − walk = [2, 3] − [1, 1] = <strong>[1, 2]</strong></p>
+              <p>[2, 3] − [1, 1] = <strong>[1, 2]</strong>. Move one unit right and two up.</p>
               <label for="distance">Add a fraction of that difference to “jump”</label>
               <input type="range" min="0" max="100" step="5" value="50" id="distance" />
               <div id="analogy" role="status"></div>
-              <p class="caption">These coordinates are hand-picked to make the pattern visible. Real vectors distribute features across many dimensions. Finding a nearby word this way works for some relationships and fails for others.</p>
+              <p class="caption">Start at “jump” and move the slider all the way across. You arrive at [5, 3], where we placed “jumped”. We chose these coordinates to show the arithmetic. Real embedding spaces have many dimensions and a tense change rarely gives an exact match.</p>
             </div>
-            <p>“Bank” starts with the same lookup in “river bank” and “savings bank”. The earlier word changes what the model does with that vector. That’s where attention comes in.</p>
+            <p>Now consider “river bank” and “savings bank”. Assume each word is a token. The lookup for “bank” returns the same row both times. How can the model favour “eroded” in one sentence and “closed” in the other?</p>
+            <details class="lecture-links"><summary>Follow along with Karpathy</summary>
+              <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=467s">00:07:47 · Tokenization</a>
+              <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=867s">00:14:27 · Network inputs and outputs</a>
+            </details>
           </section>
           <section id="part-3">
             <h2>Follow “bank” through a transformer</h2>
-            <p>Switch the first word, then step through the block. Watch the last vector change as it picks up context. This small, hand-built model uses one head, three coordinates and three possible endings. Every number below is calculated in your browser.</p>
+            <p>A <strong>transformer</strong> is a neural network made of repeating blocks. In a decoder like this one, attention lets each token read earlier positions. A feed-forward network then transforms each position separately. The result of one block becomes the input to the next.</p>
+            <p>Leave the model on <strong>Embedding</strong> and switch between the two phrases. Watch the row for “bank”. Now choose <strong>Output</strong> and switch again. The prediction changes. Step back through the seven stages to see where the first word enters the calculation. This example has one attention head and just three possible endings.</p>
             <div class="transformer" id="trace">
               <div class="trace-top">
                 <span class="label">One decoder block</span>
@@ -188,40 +197,49 @@
               </div>
               <div id="prediction" role="status"></div>
             </div>
-            <p>Try <strong>Skip attention</strong> and switch the first word again. The two predictions now match. The feed-forward network processes each position independently, so the first word needs a path into the last position.</p>
+            <p>Try <strong>Skip attention</strong> with both phrases. With that path turned off, “bank” reaches the same output each time. The other operations in this block process each row separately. Attention lets one position draw information from another.</p>
             <h3>What do Q, K and V do?</h3>
-            <p>Each row of X is a normalized token vector. Multiply it by three learned matrices. A <strong>query</strong> describes what information this position seeks. A <strong>key</strong> describes what a position can match. A <strong>value</strong> carries the information it can contribute. Q, K and V depend on this input. The projection weights W<sub>Q</sub>, W<sub>K</sub> and W<sub>V</sub> persist in the checkpoint.</p>
+            <p>Call the normalized rows X. We multiply X by three different learned matrices. A <strong>query</strong> represents what would be useful here. A <strong>key</strong> represents what each position matches. A <strong>value</strong> carries the information that position can contribute. The matrices stay fixed during this prediction. The resulting Q, K and V change with the text.</p>
             <div class="math-line">Q = XW<sub>Q</sub> &nbsp; K = XW<sub>K</sub> &nbsp; V = XW<sub>V</sub><br>Attention = softmax(QKᵀ / √d<sub>k</sub> + mask) V</div>
-            <p>A dot product compares a query with each key. Scaling by the square root of the key width keeps large scores in check. A causal mask gives future positions zero probability. Softmax converts each row of allowed scores into shares that sum to one. The head uses those shares to average the values.</p>
-            <p>Real decoders use multiple heads and encode position, for example by rotating queries and keys according to token position. Our two-token example uses just the causal mask for order. A learned output projection mixes the head outputs. The <strong>residual connection</strong> adds that update to the incoming vector.</p>
-            <h3>What happens between attention layers?</h3>
-            <p>In a pre-normalized block, normalization happens before attention and again before the feed-forward network. LayerNorm subtracts the vector’s mean and divides by its standard deviation. RMSNorm divides by the root mean square and keeps the mean information. Both use a small constant for stability and can learn a scale per coordinate. LayerNorm often learns a bias too.</p>
-            <p>The feed-forward network, also called an MLP, expands each vector, applies a nonlinear function and projects it back down. A second residual addition preserves the input to this step. Stacking blocks lets later attention heads use features that earlier blocks computed.</p>
-            <p>Compare this example with the <a href="https://ml.100xdevs.com/lab/#toy">100xDevs 3D toy transformer</a>. Then follow a column through <a href="https://bbycroft.net/llm">Brendan Bycroft’s GPT visualization</a> from token embedding to attention, MLP, final normalization and the vocabulary projection. Look for the two places softmax appears. One distributes attention over positions. The other distributes probability over possible next tokens.</p>
+            <p>Read the formula from left to right. Kᵀ turns the key rows into columns. Multiplying Q by Kᵀ gives one score for every pair of positions. With two tokens we get a 2 × 2 table. The row for “river” can see only itself. The row for “bank” can see both words.</p>
+            <p>For “bank”, take its query and compute a dot product with each key. Divide each score by √2 because the keys here have two coordinates. The <strong>causal mask</strong> sets forbidden scores to negative infinity, giving future positions zero probability. Softmax turns the remaining scores into fractions that add to one. If they were 0.8 and 0.2, the result would be 0.8 times the first value vector plus 0.2 times the second. Open “Work through the products” for the actual numbers.</p>
+            <p>Notice what happens when you swap “river” for “savings”. Even similar attention percentages can carry different information because the <em>values</em> change. Multiple heads can learn different patterns. A learned projection combines their outputs and restores the original width. Adding that update to the incoming vector is a <strong>residual connection</strong>. Real models also represent order, for example by rotating queries and keys according to their positions.</p>
+            <h3>Normalization and the feed-forward network</h3>
+            <p>Our block normalizes each row before attention and again before the feed-forward network. Try [3, 4]. <strong>LayerNorm</strong> subtracts the mean of 3.5 and divides by the standard deviation of 0.5, giving [−1, 1]. <strong>RMSNorm</strong> divides the original row by √((9 + 16) / 2), giving about [0.85, 1.13]. We’ve left out a tiny stability term and learned scaling here. Switch the menu to compare them on “bank”.</p>
+            <p>The <strong>feed-forward network</strong>, also called a multilayer perceptron (MLP), applies the same small network to every row. Here one matrix expands three coordinates to four. ReLU replaces negative entries with zero. A second matrix brings four coordinates back to three. Without the nonlinear step, the two matrix multiplications could collapse into one. Add the result to the incoming row again. The next block can now attend to these richer features.</p>
+            <p>Follow the same path in <a href="https://bbycroft.net/llm">Brendan Bycroft’s 3D transformer</a>. Find a token embedding, follow an attention head into the residual stream and watch the MLP widen and narrow. Compare it with the <a href="https://ml.100xdevs.com/lab/">100xDevs lab</a>. The <a href="https://arxiv.org/abs/1706.03762">attention paper</a> and <a href="https://arxiv.org/abs/1910.07467">RMSNorm paper</a> give the equations.</p>
+            <details class="lecture-links"><summary>Follow along with Karpathy</summary>
+              <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=1211s">00:20:11 · Inside the network</a>
+              <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=1561s">00:26:01 · Generating a continuation</a>
+            </details>
           </section>
           <section id="update">
-            <h2>How does a mistake change a weight?</h2>
-            <p>The last linear layer gives each possible ending a raw score called a <strong>logit</strong>. Softmax turns the scores into probabilities. For a target token with probability <em>p</em>, the cross-entropy loss is <code>−ln(p)</code>. At 4% for “ Post”, that’s about 3.22. At 80%, it falls to 0.22.</p>
+            <h2>How does a prediction change the weights?</h2>
+            <p>After the last block, normalize the final row and apply a linear layer. Each possible next token gets a score called a <strong>logit</strong>. Softmax now distributes probability across the vocabulary. Earlier it distributed attention across positions. To score this prediction, take the probability p assigned to the actual ending. Its loss is −ln(p). A probability of 4% costs about 3.22. At 80% the loss falls to 0.22.</p>
             <div class="figure exercise">
               <span class="label">Train the output layer</span>
               <p id="training-prompt"></p>
               <div id="loss-bars"></div>
               <p id="loss-readout" role="status"></p>
               <div class="choices"><button id="train">Train one step</button><button id="reset-head">Reset weights</button></div>
-              <p class="caption">This exercise updates the three output rows with gradient descent at a learning rate of 0.15. Switch contexts above to see what a shared set of weights learned.</p>
+              <p class="caption">Turn attention back on in the <a href="#trace">transformer</a>, select “river bank” and train once. Compare the probability of “eroded” with its previous value. This exercise changes just the three output rows. Full pre-training can also adjust the embedding table, attention projections and MLP weights.</p>
             </div>
-            <p>Backpropagation finds how each trainable number affects the loss. For an output row, the gradient is its predicted probability minus its target (1 or 0), multiplied by the final vector. Subtract a small multiple of that gradient. During full pre-training the gradient also flows through the MLP, attention and embedding table.</p>
-            <p>A decoder can practice many next-token predictions in one pass by shifting the targets one position ahead. The causal mask keeps each answer hidden from its own prediction. Over many batches you get a <strong>base model</strong>. It can continue a transcript, write a plausible follow-up question or supply an answer. Which one did the user want?</p>
+            <p><strong>Backpropagation</strong> calculates how sensitive the loss is to each trainable number. For an output row, multiply the final vector by the difference between the predicted probability and the target (1 for the actual ending, 0 otherwise). The optimizer here subtracts 0.15 times that gradient. Switch to “savings bank” to see how a shared weight update affects another example.</p>
+            <p>We can train on many positions at once. For the sequence “the river bank eroded”, the targets after “the”, “river” and “bank” are “river”, “bank” and “eroded”. The mask stops each position from reading the answer. Repeating this across batches produces a <strong>base model</strong> that can continue unfamiliar text.</p>
           </section>
           <section id="part-4">
             <h2>What’s in a real checkpoint?</h2>
-            <p>Open the <a href="https://huggingface.co/Qwen/Qwen2.5-Coder-7B/blob/main/config.json">Qwen2.5-Coder-7B configuration</a>. Its hidden width is 3,584. A 152,064-row embedding table at that width holds 544,997,376 numbers. The model repeats 28 transformer blocks. Each block uses 28 query heads sharing four sets of keys and values, a design called grouped-query attention.</p>
-            <p>The gated MLP has two projections up to 18,944 coordinates. One branch controls how much of the other passes through, and a down projection returns to 3,584. The model’s <a href="models-files.html">checkpoint files</a> store learned tensors alongside configuration and tokenizer data. The <a href="models-lab.html#scale">architecture lab</a> lets you compare parameter counts across models.</p>
+            <p>Open the <a href="https://huggingface.co/Qwen/Qwen2.5-Coder-7B/blob/main/config.json">Qwen2.5-Coder-7B configuration</a>. Replace our three coordinates with 3,584, our one block with 28 and our three output scores with 152,064. Each block has 28 query heads sharing four sets of keys and values.</p>
+            <p>Qwen also uses a gated MLP. Two projections expand each row to 18,944 numbers. One branch passes through a smooth activation function called SiLU. Its output scales the other branch one coordinate at a time. A third matrix projects the product back to 3,584. Inspect the <a href="models-files.html">saved files</a> or compare <a href="models-lab.html#scale">GPT-2 and Llama 3.1</a>.</p>
+            <details class="lecture-links"><summary>Follow along with Karpathy</summary>
+              <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=1869s">00:31:09 · Training and running GPT-2</a>
+              <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=2572s">00:42:52 · Llama 3.1 as a base model</a>
+            </details>
           </section>
           <section id="post">
             <span class="eyebrow">02 / Post-training</span>
             <h2>How does a base model become an assistant?</h2>
-            <p>Keep the next-token machinery. Change the examples and how you score the output. A base model can already write dialogue. Post-training makes the assistant’s side of that dialogue more useful and consistent.</p>
+            <p>Try giving a base model a transcript that ends in a question. It might supply the answer, write another question or imitate the surrounding page. All three are plausible continuations. For a chat product, we want it to take one particular turn. That’s the job of <strong>post-training</strong>.</p>
             <h3>Show it the response you want</h3>
             <div class="figure exercise">
               <span class="label">One prompt / Illustrative continuations</span>
@@ -229,41 +247,64 @@
               <div class="dialogue"><b>User</b>What is 2 + 2?<br><b>Assistant</b>2 + 2 = 4.<br><b>User</b>What if I replace + with ×?</div>
               <div class="reply" id="response" role="status"></div>
             </div>
-            <p>In <strong>supervised fine-tuning</strong> (SFT), a chat template marks the system, user and assistant turns with special tokens. The model reads the conversation. A common setup computes loss only on the desired assistant tokens, including the signal to stop. Gradient updates make those responses more likely in similar contexts.</p>
+            <p>In <strong>supervised fine-tuning (SFT)</strong>, a chat template marks who said what. The model reads the conversation and predicts the teacher’s reply one token at a time. A common training setup scores only the assistant’s tokens. The user’s question still affects each prediction.</p>
             <div class="figure exercise">
               <span class="label">One supervised update / Assistant tokens only</span>
-              <p>Suppose the teacher’s reply is “4” followed by a stop token. For this exercise each position has two choices. Raise the probability of the teacher’s choice at both positions.</p>
+              <p>Here the teacher answers “4” and stops. We score two decisions. How likely is “4” after the question? Given the question and “4”, how likely is the end marker? Press “Learn from the reply” to increase both probabilities.</p>
               <div class="dialogue">User · What is 2 + 2? <small>Context only</small><br>Assistant · <strong>4</strong> <strong>⟨end⟩</strong></div>
               <div id="sft-bars"></div>
               <p id="sft-result" role="status"></p>
               <div class="choices"><button id="sft-train">Learn from the reply</button><button id="sft-reset">Reset</button></div>
-              <p class="caption">Each bar shows the probability of one correct token given its prefix. We adjust two independent scores to illustrate the loss. A full model shares weights across positions, so a single update can affect many different prompts.</p>
+              <p class="caption">Each bar compares one desired token with one alternative at a different position. The two bars needn’t add to 100%. This exercise updates separate scores. A real model uses shared weights across the whole conversation.</p>
             </div>
             <figure class="board-source">
               <a href="llm-chat-tokens.png"><img src="llm-chat-tokens.png" width="1440" height="874" loading="lazy" alt="Tiktokenizer encodes four user and assistant turns into 50 tokens, including role labels and start, separator and end markers." /></a>
               <figcaption>Conversation format from Karpathy’s Excalidraw. The role markers take up tokens too. Open the image to inspect the IDs, or <a href="https://tiktokenizer.vercel.app/">try your own conversation</a>.</figcaption>
             </figure>
             <h3>Give feedback on several attempts</h3>
-            <p>Karpathy’s drawing asks how much one apple costs. Emily buys three apples and two oranges for $13. Each orange costs $2. Imagine the model samples 15 attempts and four finish with the right price.</p>
+            <p>What if we can check an answer without writing a demonstration? In the lecture’s example, Emily buys three apples and two oranges for $13. Each orange costs $2. How much does each apple cost?</p>
             <div class="figure exercise">
               <span class="label">Which attempt deserves a reward?</span>
               <div id="attempts" class="choices"><button>$13 ÷ 5 = $2.60</button><button>($13 − $4) ÷ 3 = $3</button><button>$13 − $4 = $9</button></div>
-              <p id="reward" role="status">Select a solution to check it against the total.</p>
+              <p id="reward" role="status">Pick a calculation. We’ll substitute its answer back into the bill.</p>
             </div>
-            <p>A verifier can check the final price automatically. In reinforcement learning, rewards guide updates so that higher-scoring responses become more likely relative to alternatives. Keeping good solutions and imitating them in another SFT round is a separate way to reuse those attempts. An answer-only checker can reward a lucky guess.</p>
-            <p>What if the prompt asks for a funny joke? There’s no receipt to check. In one common <strong>RLHF</strong> approach, people rank replies, a reward model learns to predict those preferences, and reinforcement learning uses its scores. That proxy can favor confidence over accuracy. <a href="https://arxiv.org/abs/2203.02155">InstructGPT</a> illustrates human feedback. <a href="https://arxiv.org/abs/2501.12948">DeepSeek-R1</a> explores reinforcement learning for reasoning.</p>
+            <p>A checker can assign a <strong>reward</strong> to each attempt. In reinforcement learning, the model generates replies and an update makes better-scoring choices more likely relative to the others. Checking only the final number can reward lucky guesses. Tests with different quantities help reveal that shortcut.</p>
+            <p>For an explanation, two replies can both give $3 yet differ in clarity. In <a href="https://arxiv.org/abs/2203.02155">InstructGPT</a>, people ranked answers, a reward model learned those preferences and reinforcement learning used its scores. This is one form of <strong>RLHF</strong>. <a href="https://arxiv.org/abs/2501.12948">DeepSeek-R1</a> also shows how verifiable rewards can teach reasoning on tasks with checkable outcomes.</p>
+            <h3>Why can a model do algebra and stumble over spelling?</h3>
+            <p>A model can learn complex patterns in code while struggling to count letters inside a single token. Try asking it to count the letters in a word, then give it the same word with spaces between the letters. The second prompt makes each letter easier to inspect. This uneven performance across tasks is sometimes called <strong>jagged intelligence</strong>.</p>
+            <p>Extra tokens can help with arithmetic too. Writing “oranges cost $4” and “apples cost $9 together” puts intermediate results in the context for the next prediction. Each extra step costs computation and can introduce an error. A calculator can check the result.</p>
             <h3>Who tells the assistant who it is?</h3>
-            <p>Training examples can teach a model to introduce itself and decline unsafe requests. A system message can also assign a role for this conversation. “You are a library assistant” changes the context immediately. Training on thousands of library conversations changes weights.</p>
-            <p>Neither guarantees accuracy or safety. A confident model can invent a book title. A product can give it a catalogue search tool, require citations, check permissions before actions and test its answers on unfamiliar requests. Those safeguards operate alongside learned behavior.</p>
-            <p><a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=3563s">Watch the transition to post-training</a> · <a href="models-fine-tuning.html">Explore SFT, preferences and adapters</a></p>
+            <p>A model may introduce itself in a familiar way because its training conversations did. A system message can also assign a role for this session. Neither gives it reliable knowledge of the server it runs on, the tools it has today or its exact version. The application needs to supply those details.</p>
+            <p>Ask a library assistant for a book that doesn’t exist and it may invent a plausible title. That’s a <strong>hallucination</strong>. Generating a likely string of words gives no guarantee that a book with that title exists. A catalogue tool can supply evidence, and the application can check a book ID before accepting a reservation. Training can encourage a careful reply. The application’s <strong>guardrails</strong> can check who has permission to reserve the book before the tool runs.</p>
+            <p>For a closer look, <a href="models-fine-tuning.html">compare demonstrations, rewards and adapters</a>.</p>
+            <details class="lecture-links"><summary>Follow along with Karpathy</summary>
+              <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=3563s">00:59:23 · From pre-training to post-training</a>
+              <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=3666s">01:01:06 · Conversation data</a>
+              <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=4832s">01:20:32 · Hallucinations and tools</a>
+              <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=6106s">01:41:46 · Model identity</a>
+              <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=6416s">01:46:56 · Intermediate tokens</a>
+              <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=7271s">02:01:11 · Spelling and tokens</a>
+              <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=7493s">02:04:53 · Uneven abilities</a>
+              <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=7648s">02:07:28 · From demonstrations to rewards</a>
+              <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=8082s">02:14:42 · Reinforcement learning</a>
+              <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=8867s">02:27:47 · DeepSeek-R1</a>
+              <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=9727s">02:42:07 · AlphaGo</a>
+              <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=10106s">02:48:26 · Human feedback</a>
+            </details>
           </section>
           <section id="inference">
             <a class="run-card" href="models-inference.html">
               <span class="label">Run the model / Inference</span>
               <h2>What happens when you press Send?</h2>
-              <p>The model processes the prompt, picks a token, appends it and repeats with fixed weights. Long prompts take work up front. Long answers require repeated decoding, and the cache grows with the conversation.</p>
-              <b>Explore prefill, decoding and the KV cache →</b>
+              <p>The runtime reads the prompt, selects a next token and repeats with the new token in context. The weights stay fixed. A long prompt delays the first token, and each additional reply token requires another prediction. The inference calculator lets you put a price on both.</p>
+              <b>Explore prefill, decoding and the cost calculator →</b>
             </a>
+            <details class="lecture-links"><summary>Follow along with Karpathy</summary>
+              <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=11379s">03:09:39 · What comes next</a>
+              <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=11715s">03:15:15 · Tracking new models</a>
+              <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=11914s">03:18:34 · Where to try models</a>
+              <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=12106s">03:21:46 · Recap</a>
+            </details>
           </section>
         </article>
       </div>
@@ -272,14 +313,14 @@
           ><span class="label">Previous</span><b>Neural networks</b></a
         ><a href="models-training.html"
           ><span class="label">Continue reading</span
-          ><b>Train a language model</b></a
+          ><b>Pre-training a base model</b></a
         >
       </nav>
     </main>
     <div class="wrap">
       <footer class="footer">
         <span>The AI Stack — an illustrated field guide</span
-        ><span>From electricity to intelligence.</span>
+        ><span>From a training example to a working app.</span>
       </footer>
     </div>
   </body>

@@ -27,7 +27,7 @@
             ><a class="active" aria-current="location" href="applications.html"
               >Applications</a
             >
-            <a href="applications-lab.html" title="Qwen 7B walkthrough">Run Through</a>
+            <a href="applications-lab.html" title="Qwen 7B walkthrough">Qwen lab</a>
           </div>
         </nav>
       </div>
@@ -36,11 +36,8 @@
       <section class="article-hero">
         <div>
           <span class="eyebrow">Layer 05 / Applications / 03</span>
-          <h1>Build the <em>product.</em></h1>
-          <p class="lede">
-            Turn the lessons into useful software: the interface, backend,
-            inference server, model, tools, and safety mechanisms.
-          </p>
+          <h1>Build a coding <em>assistant.</em></h1>
+          <p class="lede">Build a small coding assistant around a single promise. Show me why this test failed, propose the smallest fix and tell me what you verified.</p>
         </div>
         <div class="chapter-meta">
           <span class="label">Position in the stack</span>
@@ -71,37 +68,25 @@
               title="Energy"
             ></a>
           </div>
-          <p>6 min read · Part 3 of 4</p>
+          <p>4 min read · Part 3 of 4</p>
         </div>
       </section>
       <div class="article-layout">
         <aside class="toc" aria-label="Chapter contents">
           <div class="toc-title label">In this chapter</div>
-          <a href="#part-1">The model is only a component</a
-          ><a href="#part-2">A proper wrapper app</a
+          <a href="#part-1">How does the model see your code?</a
+          ><a href="#part-2">Keep track of each request</a
           ><a href="#part-3">Coding and browser agents</a
           ><a href="#part-4">Orchestration in practice</a
-          ><a href="#part-5">One request. All five layers.</a
+          ><a href="#part-5">Trace one request through the stack</a
           ><a class="back" href="applications.html">Back to Applications</a
           ><a class="back" href="index.html">Back to the stack</a>
         </aside>
         <article class="article">
           <section id="part-1">
-            <h2>The model is only a component</h2>
-            <p>
-              A chatbot is an interface over a model, but useful AI software is
-              rarely just a text box. Applications manage user identity,
-              instructions, history, documents, retrieval, permissions, tool
-              calls, output validation and error handling. They make the model
-              useful for a particular job.
-            </p>
-            <p>
-              For example, a study assistant may retrieve passages from your
-              notes, send them with your question, and display a response with
-              citations. A coding assistant may read a repository and call tools
-              that edit or test code. None of this requires changing the model
-              weights on every request.
-            </p>
+            <h2>How does the model see your code?</h2>
+            <p>The user selects a failing test and asks for help. Show the file path and the failure beside the proposed correction so the user can check the evidence without leaving the page.</p>
+            <p>The backend reads the permitted revision, gathers the relevant function and asks the model for a suggested replacement. It validates the response before showing a diff. Until the user accepts, the working file stays untouched.</p>
             <div class="figure">
               <span class="label">An application is a system</span>
               <div class="pipeline">
@@ -121,63 +106,41 @@
                   <b>Response</b><small>Validated output</small>
                 </div>
               </div>
-              <p class="caption">
-                The model is one component, rather than the entire application.
-              </p>
+              <p class="caption">The first useful result is a reviewable change. Running tests is a separate action.</p>
             </div>
           </section>
           <section id="part-2">
-            <h2>A proper wrapper app</h2>
-            <p>
-              Start with an interface and a backend. Accept user input,
-              authenticate requests, build context, select a model or inference
-              endpoint, and stream the response. Keep API keys on the server;
-              validate tool requests, set time and token budgets, handle errors
-              and observe performance.
-            </p>
+            <h2>Keep track of each request</h2>
+            <p>Give each request an ID. Keep the selected revision, snippets, model version and proposed edit together. If the file changes while the model is responding, refresh the context and regenerate the diff to avoid applying it to the wrong code.</p>
             <div class="figure">
-              <span class="label">An application is a system</span>
+              <span class="label">What the user sees</span>
               <div class="pipeline">
                 <div class="node">
-                  <b>User</b><small>Task or question</small>
+                  <b>Select</b><small>Failing test</small>
                 </div>
                 <div class="connector" aria-hidden="true">›</div>
                 <div class="node">
-                  <b>Application</b><small>Context & policy</small>
+                  <b>Review</b><small>Proposed diff</small>
                 </div>
                 <div class="connector" aria-hidden="true">›</div>
                 <div class="node">
-                  <b>Model API</b><small>Token generation</small>
+                  <b>Approve</b><small>Apply the edit</small>
                 </div>
                 <div class="connector" aria-hidden="true">›</div>
                 <div class="node">
-                  <b>Response</b><small>Validated output</small>
+                  <b>Verify</b><small>Test output</small>
                 </div>
               </div>
-              <p class="caption">
-                The model is one component, rather than the entire application.
-              </p>
+              <p class="caption">Stream the explanation as it arrives. Wait for a complete, validated patch before offering an Apply button.</p>
             </div>
           </section>
           <section id="part-3">
             <h2>Coding and browser agents</h2>
-            <p>
-              A coding agent can read files and propose patches, run tests in a
-              sandbox and report changes. A browser agent operates through
-              navigation, page state and authorized actions. Keep both
-              least-privileged, require review for consequential actions and
-              avoid relying on untrusted page or file content as instructions.
-            </p>
+            <p>A coding assistant can inspect the file and run a focused test in an isolated workspace. A browser assistant can open the resulting page, enter 17 and 23 and check whether the display reads 40. The two checks answer different questions.</p>
           </section>
           <section id="part-4">
             <h2>Orchestration in practice</h2>
-            <p>
-              Use a single agent when it can finish the task reliably. Add
-              specialists for distinct independent subtasks and a coordinator
-              for meaningful synthesis. Evaluate tool success, user outcomes,
-              latency and resource use. Test failures, malicious inputs and
-              recovery before deployment.
-            </p>
+            <p>First run the arithmetic test. If it fails, show the output and allow one revision. If it passes, check the UI only when that’s part of the request. Bound the number of attempts and keep the user in control of changes.</p>
             <div class="figure">
               <span class="label">The agent loop</span>
               <div class="pipeline">
@@ -195,29 +158,14 @@
                   <b>Observe</b><small>Tool result → context</small>
                 </div>
               </div>
-              <p class="caption">
-                The loop repeats until completion, limits or a human decision.
-              </p>
-              <p class="caption">
-                The surrounding software controls permissions and available
-                tools.
-              </p>
+              <p class="caption">When the UI still shows −6 after the unit test passes, check which service and revision the page is using.</p>
+              <p class="caption">Report the unit test and browser result separately. A passing function can still be wired to the wrong button.</p>
             </div>
           </section>
           <section id="part-5">
-            <h2>One request. All five layers.</h2>
-            <p>
-              Imagine asking a local coding assistant to explain a function. The
-              application reads the relevant file and constructs context. The
-              inference engine tokenizes and processes that context, uses the KV
-              cache, and generates an answer. The model supplies the learned
-              mathematical transformations. Hardware executes them and stores
-              the tensors. Energy powers the hardware and removes its heat.
-            </p>
-            <p>
-              That is the complete stack. Each layer answers a different
-              question, and a complete AI system depends on every one.
-            </p>
+            <h2>Trace one request through the stack</h2>
+            <p>Follow the same request down the stack. The app supplies the function and failure. The model predicts a correction. The server schedules the work. Chips read weights and multiply vectors. Power and cooling keep those chips running.</p>
+            <p>A wrong file points back to retrieval. A long queue points to serving capacity. Slow generation on an idle machine may point to memory bandwidth. Each symptom gives you a different place to start investigating.</p>
             <div class="figure">
               <span class="label">From foundation to user value</span>
               <div class="stack" style="padding: 4px 11px 12px 0; gap: 10px">
@@ -248,9 +196,7 @@
                   ><span class="num">01</span></a
                 >
               </div>
-              <p class="caption">
-                Every layer remains necessary even when the interface hides it.
-              </p>
+              <p class="caption">In the next lab you’ll see the exact request sent to a local model and check its answer yourself.</p>
             </div>
           </section>
         </article>
@@ -267,7 +213,7 @@
     <div class="wrap">
       <footer class="footer">
         <span>The AI Stack — an illustrated field guide</span
-        ><span>From electricity to intelligence.</span>
+        ><span>From a training example to a working app.</span>
       </footer>
     </div>
   </body>

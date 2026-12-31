@@ -27,7 +27,7 @@
             ><a class="active" aria-current="location" href="applications.html"
               >Applications</a
             >
-            <a href="applications-lab.html" title="Qwen 7B walkthrough">Run Through</a>
+            <a href="applications-lab.html" title="Qwen 7B walkthrough">Qwen lab</a>
           </div>
         </nav>
       </div>
@@ -36,11 +36,8 @@
       <section class="article-hero">
         <div>
           <span class="eyebrow">Layer 05 / Applications / 01</span>
-          <h1>An agent is a <em>loop.</em></h1>
-          <p class="lede">
-            Understand the mechanism around a model that makes it capable of
-            selecting tools, acting, observing results and continuing a task.
-          </p>
+          <h1>An agent at <em>work.</em></h1>
+          <p class="lede">A model can suggest running a test. What has to happen before it can honestly say the test passed?</p>
         </div>
         <div class="chapter-meta">
           <span class="label">Position in the stack</span>
@@ -71,7 +68,7 @@
               title="Energy"
             ></a>
           </div>
-          <p>7 min read · Part 1 of 4</p>
+          <p>4 min read · Part 1 of 4</p>
         </div>
       </section>
       <div class="article-layout">
@@ -87,21 +84,8 @@
         <article class="article">
           <section id="part-1">
             <h2>Tools and agents</h2>
-            <p>
-              A tool is a defined capability outside the model: search a
-              database, execute a calculation, read a file, or make a permitted
-              API request. A model can produce a structured request to invoke
-              that tool; application code validates permissions, performs the
-              action, and returns the result.
-            </p>
-            <p>
-              An agent is a model-driven system that can select actions in a
-              loop. A deterministic workflow chooses a fixed route in code; an
-              agent makes some routing or planning decisions dynamically. A
-              multi-agent system may assign different roles or tasks to separate
-              agents, but coordination can introduce latency, cost and
-              additional failure modes.
-            </p>
+            <p>A <strong>tool</strong> is a function the application makes available to the model. Suppose <code>run_test</code> accepts a test name and returns an exit code plus the test output. The model can request that function by name and supply an argument.</p>
+            <p>If the same test always runs after every edit, ordinary program logic can handle it. An <strong>agent</strong> is useful when the next action depends on what the last result revealed. A failing test might prompt it to inspect the implementation, ask a question or propose a fix.</p>
             <div class="figure">
               <span class="label">The agent loop</span>
               <div class="pipeline">
@@ -119,89 +103,56 @@
                   <b>Observe</b><small>Tool result → context</small>
                 </div>
               </div>
-              <p class="caption">
-                The loop repeats until completion, limits or a human decision.
-              </p>
-              <p class="caption">
-                The surrounding software controls permissions and available
-                tools.
-              </p>
+              <p class="caption">Suppose the test expected 40 but received −6. That observation becomes part of the next model input.</p>
+              <p class="caption">The next useful action is to inspect the function that produced −6.</p>
             </div>
           </section>
           <section id="part-2">
             <h2>The harness around the model</h2>
-            <p>
-              An agent harness connects an LLM to tools, state, an execution
-              environment and a control loop. It builds context, parses tool
-              requests, checks authorization, invokes the right tool, returns
-              observations and decides whether to continue or stop. The harness
-              should manage budgets, timeouts, retries and recoverable failures.
-            </p>
+            <p>The <strong>harness</strong> is the software that runs this loop. It tells the model which tools exist, checks each proposed action against the user’s permissions and records the result. A request to read a file can be allowed even when an edit needs approval.</p>
             <div class="figure">
-              <span class="label">The agent loop</span>
+              <span class="label">A test request</span>
               <div class="pipeline">
-                <div class="node"><b>Goal</b><small>User asks</small></div>
+                <div class="node"><b>Request</b><small>run_test</small></div>
                 <div class="connector" aria-hidden="true">›</div>
                 <div class="node">
-                  <b>Plan</b><small>Model selects action</small>
+                  <b>Check</b><small>Allowed test?</small>
                 </div>
                 <div class="connector" aria-hidden="true">›</div>
                 <div class="node">
-                  <b>Tool</b><small>App validates & executes</small>
+                  <b>Execute</b><small>Isolated runner</small>
                 </div>
                 <div class="connector" aria-hidden="true">›</div>
                 <div class="node">
-                  <b>Observe</b><small>Tool result → context</small>
+                  <b>Record</b><small>Exit code and log</small>
                 </div>
               </div>
-              <p class="caption">
-                The loop repeats until completion, limits or a human decision.
-              </p>
-              <p class="caption">
-                The surrounding software controls permissions and available
-                tools.
-              </p>
+              <p class="caption">The model might request a test that doesn’t exist. The harness should return a clear error so the next decision uses the actual result.</p>
+              <p class="caption">Save the tool name, validated arguments, result and duration. That record helps explain where an attempt failed.</p>
             </div>
           </section>
           <section id="part-3">
             <h2>A minimal loop</h2>
-            <pre><code>while steps &lt; max_steps:
+            <pre><code>for step in range(max_steps):
     reply = model(context, tools=allowed_tools)
     if reply.is_final: return reply.text
     action = validate(reply.tool_call)
     result = execute_allowed(action)
-    context.append(result)
-    steps += 1</code></pre>
-            <p>
-              Real loops also handle consent, tool schemas, state,
-              interruptions, logging and prompt injection. A good harness
-              constrains capabilities rather than trusting arbitrary generated
-              instructions.
-            </p>
+    context.extend([reply, result])
+return "Step limit reached. Review the last result."</code></pre>
+            <p>The sketch assumes one tool per turn. A working implementation should keep the original call alongside its matching result, handle failures and tell the user when it reaches the step limit. If the same test fails repeatedly with identical output, stop and show the blocker.</p>
           </section>
           <section id="part-4">
             <h2>Multiple agents and orchestration</h2>
-            <p>
-              A coordinator can delegate independent tasks to agents with
-              distinct contexts or tool permissions, aggregate their results and
-              verify the outcome. Workflows can be sequential, parallel or
-              event-driven. Use multi-agent orchestration when decomposition has
-              a clear benefit; extra agents can add cost, coordination errors
-              and latency.
-            </p>
-            <p>
-              Open-source agent frameworks and projects may package components
-              such as tool calling, plugins and planners. The key is
-              understanding the architecture and checking the current project’s
-              docs and license, not memorizing framework names.
-            </p>
+            <p>For a larger change, one worker might inspect the implementation while another checks existing tests. Each sees only the files and tools it needs. A coordinator combines their evidence and resolves conflicting suggestions before applying changes.</p>
+            <p>Each extra worker adds another context and more model calls. For a two-line function, a single loop is easier to inspect. For a large project the harder question is often which files belong in that context.</p>
           </section>
         </article>
       </div>
       <nav class="article-nav" aria-label="Chapter navigation">
         <a href="models-lab.html"
           ><span class="label">Previous</span
-          ><b>Inside a language model</b></a
+          ><b>Model experiments</b></a
         ><a href="applications-rag.html"
           ><span class="label">Continue reading</span
           ><b>RAG, guardrails & memory</b></a
@@ -211,7 +162,7 @@
     <div class="wrap">
       <footer class="footer">
         <span>The AI Stack — an illustrated field guide</span
-        ><span>From electricity to intelligence.</span>
+        ><span>From a training example to a working app.</span>
       </footer>
     </div>
   </body>

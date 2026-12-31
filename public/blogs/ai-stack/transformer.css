@@ -131,3 +131,22 @@
 @media(min-width:1001px) and (max-width:1150px) {
   .strip {grid-template-columns:1fr;gap:5px}
 }
+
+.lecture-links {
+  margin: 1.4rem 0;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+.lecture-links summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 600;
+}
+.article .lecture-links a {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  font-size: .95rem;
+  margin: .65rem 0;
+  line-height: 1.5;
+}

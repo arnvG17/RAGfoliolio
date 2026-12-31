@@ -25,7 +25,7 @@
             ><a href="infrastructure.html">Infrastructure</a
             ><a href="models.html">Models</a
             ><a href="applications.html">Applications</a>
-            <a href="applications-lab.html" title="Qwen 7B walkthrough">Run Through</a>
+            <a href="applications-lab.html" title="Qwen 7B walkthrough">Qwen lab</a>
           </div>
         </nav>
       </div>
@@ -34,11 +34,8 @@
       <section class="article-hero">
         <div>
           <span class="eyebrow">Layer 02 / Chips</span>
-          <h1>How silicon does the <em>math.</em></h1>
-          <p class="lede">
-            Models are made of numbers; chips turn those numbers and matrix
-            operations into computation.
-          </p>
+          <h1>Where the <em>math runs.</em></h1>
+          <p class="lede">A language model spends much of its time multiplying lists of numbers by tables of weights. How does a chip do that quickly enough for a chat?</p>
         </div>
         <div class="chapter-meta">
           <span class="label">Position in the stack</span>
@@ -74,7 +71,7 @@
               title="Energy"
             ></a>
           </div>
-          <p>7 min read</p>
+          <p>4 min read</p>
         </div>
       </section>
       <div class="article-layout">
@@ -83,26 +80,15 @@
           <a href="#part-1">CPUs, GPUs and accelerators</a
           ><a href="#part-2">How a matrix becomes computation</a
           ><a href="#part-3">Where weights actually live</a
-          ><a href="#part-4">A 7B model is not always 7 GB</a
-          ><a href="#part-5">The hardware bottleneck</a
+          ><a href="#part-4">How big is a 7B model?</a
+          ><a href="#part-5">What slows a reply down?</a
           ><a class="back" href="index.html">Back to the stack</a>
         </aside>
         <article class="article">
           <section id="part-1">
             <h2>CPUs, GPUs and accelerators</h2>
-            <p>
-              A CPU is a flexible general-purpose processor, excellent at
-              orchestration, branching and many system tasks. A GPU contains
-              many parallel execution units optimized for throughput. AI
-              accelerators are built to execute the tensor and matrix operations
-              that dominate neural networks efficiently.
-            </p>
-            <p>
-              When a language model computes Q, K and V projections, it
-              multiplies arrays of numbers. Those operations become hardware
-              instructions executed by the processor. GPUs excel when many such
-              operations can be performed in parallel.
-            </p>
+            <p>A CPU is good at varied tasks such as parsing a request and deciding which operation to run next. A GPU has many arithmetic units that can work on different parts of the same calculation at once.</p>
+            <p>For “river bank”, a transformer needs a query, key and value vector at both positions. Each projection is a matrix multiplication. Many output entries can be computed independently, which suits a GPU.</p>
             <div class="figure">
               <span class="label">A simplified compute system</span>
               <div class="pipeline">
@@ -120,64 +106,38 @@
                   <b>Network</b><small>Device communication</small>
                 </div>
               </div>
-              <p class="caption">
-                A runtime chooses where tensors live and which processor
-                executes operations.
-              </p>
+              <p class="caption">A CPU can also run the entire network. The runtime decides how to divide work across the devices available.</p>
             </div>
           </section>
           <section id="part-2">
             <h2>How a matrix becomes computation</h2>
-            <p>
-              Imagine multiplying a vector by a matrix. Each output value is a
-              sum of products: multiply corresponding elements, then add. A
-              processor executes these operations using its arithmetic units.
-              Neural networks perform this pattern repeatedly over vast arrays.
-            </p>
+            <p>Take the input [2, 3] and one row of weights [4, −1]. Multiply matching entries and add them to get 2 × 4 + 3 × (−1) = 5. A bias of 1 brings the output to 6.</p>
             <div class="formula">yᵢ = Σⱼ Wᵢⱼxⱼ + bᵢ</div>
-            <p>
-              GPU cores can perform many operations concurrently; specialized
-              tensor units handle common low-precision matrix operations. The
-              exact path depends on hardware and the software stack.
-            </p>
+            <p>A second row of weights gives another output using the same inputs. Repeat for every token and every row. GPUs work on blocks of these numbers together and reuse data while it’s close to the arithmetic units.</p>
             <div class="figure">
-              <span class="label">A simplified compute system</span>
+              <span class="label">One dot product</span>
               <div class="pipeline">
                 <div class="node">
-                  <b>Storage</b><small>Checkpoint files</small>
+                  <b>Input</b><small>[2, 3]</small>
                 </div>
                 <div class="connector" aria-hidden="true">›</div>
-                <div class="node"><b>RAM</b><small>Host memory</small></div>
+                <div class="node"><b>Weights</b><small>[4, −1]</small></div>
                 <div class="connector" aria-hidden="true">›</div>
                 <div class="node">
-                  <b>CPU / GPU</b><small>Tensor operations</small>
+                  <b>Products</b><small>8 and −3</small>
                 </div>
                 <div class="connector" aria-hidden="true">›</div>
                 <div class="node">
-                  <b>Network</b><small>Device communication</small>
+                  <b>Add bias</b><small>8 − 3 + 1 = 6</small>
                 </div>
               </div>
-              <p class="caption">
-                A runtime chooses where tensors live and which processor
-                executes operations.
-              </p>
+              <p class="caption">For a long prompt, the same weight matrix can serve many positions in one pass. For one new token there are fewer chances to reuse each weight.</p>
             </div>
           </section>
           <section id="part-3">
             <h2>Where weights actually live</h2>
-            <p>
-              A model checkpoint is normally stored on a disk or downloaded as
-              files. The runtime reads those files, allocates memory and places
-              tensors on a device. On a GPU system that usually means VRAM; on
-              CPU inference, system RAM. Some runtimes map files into memory or
-              offload part of the model to another device.
-            </p>
-            <p>
-              Memory capacity answers whether the model fits. Memory bandwidth
-              answers how quickly the processor can move data. Compute
-              throughput answers how fast mathematical operations execute. All
-              three matter; the bottleneck depends on the workload.
-            </p>
+            <p>A checkpoint lives on disk between runs. When you start a model, the runtime reads or maps the files into memory. A CPU can use system RAM. A discrete GPU usually needs its working data in local video memory, or VRAM.</p>
+            <p><strong>Capacity</strong> tells you how many bytes fit. <strong>Bandwidth</strong> tells you how many bytes can move per second. A model can fit comfortably and still stream words slowly.</p>
             <div class="figure">
               <span class="label">Where data lives</span>
               <div class="tier">
@@ -203,22 +163,12 @@
                 <b>On-chip</b
                 ><span>Fast registers and caches for execution.</span>
               </div>
-              <p class="caption">
-                Data movement and capacity are as important as raw arithmetic
-                throughput.
-              </p>
+              <p class="caption">The fastest storage on a chip is small. Reusing values there saves trips to larger, slower memory.</p>
             </div>
           </section>
           <section id="part-4">
-            <h2>A 7B model is not always 7 GB</h2>
-            <p>
-              The B is billions of learned parameters, not gigabytes. An
-              illustrative 7 billion parameter model needs about 14 GB for
-              weights stored at 16 bits each, or 3.5 GB at 4 bits theoretically.
-              Real formats include metadata, scales and other overhead. Runtime
-              memory must also hold activations, the KV cache and temporary
-              buffers.
-            </p>
+            <h2>How big is a 7B model?</h2>
+            <p>The B in 7B means billion parameters. At two bytes per parameter that’s 14 billion bytes. Change the precision below and watch how the memory budget changes.</p>
             <div class="formula">
               Weight bytes ≈ parameters × bits per parameter / 8
             </div>
@@ -251,23 +201,13 @@
               <div class="meter" aria-hidden="true">
                 <span id="weightMeter" style="width: 87.5%"></span>
               </div>
-              <p id="weightNote" class="caption">
-                Weights alone fit within 16 GB; runtime overhead may not.
-              </p>
-              <p class="caption">
-                Decimal GB; excludes metadata, runtime buffers and KV cache.
-              </p>
+              <p id="weightNote" class="caption">The weights fit within 16 GB. The rest of the program needs space too.</p>
+              <p class="caption">The estimate uses decimal GB. Real deployments also need quantization metadata, intermediate results and a cache for the conversation.</p>
             </div>
           </section>
           <section id="part-5">
-            <h2>The hardware bottleneck</h2>
-            <p>
-              A processor cannot calculate on values it has not fetched. Compute
-              throughput, memory capacity, memory bandwidth, caches and
-              interconnects determine what runs efficiently. A big model that
-              fits in memory may still run slowly; a small model may be
-              constrained by a long context or high concurrency.
-            </p>
+            <h2>What slows a reply down?</h2>
+            <p>Imagine reading 14 GB once per generated token at a sustained 140 GB/s. Reading alone would take about 0.1 seconds per token under those assumptions. Faster arithmetic can help when computation dominates. When memory traffic dominates, smaller weights or better reuse can do more. Next we’ll see how a server shares that work across requests.</p>
           </section>
         </article>
       </div>
@@ -282,7 +222,7 @@
     <div class="wrap">
       <footer class="footer">
         <span>The AI Stack — an illustrated field guide</span
-        ><span>From electricity to intelligence.</span>
+        ><span>From a training example to a working app.</span>
       </footer>
     </div>
   </body>

@@ -26,7 +26,7 @@
             ><a class="active" aria-current="location" href="models.html"
               >Models</a
             ><a href="applications.html">Applications</a>
-            <a href="applications-lab.html" title="Qwen 7B walkthrough">Run Through</a>
+            <a href="applications-lab.html" title="Qwen 7B walkthrough">Qwen lab</a>
           </div>
         </nav>
       </div>
@@ -35,12 +35,8 @@
       <section class="article-hero">
         <div>
           <span class="eyebrow">Layer 04 / Models / 05</span>
-          <h1>What did we <em>download?</em></h1>
-          <p class="lede">
-            Follow the files from an open-weight checkpoint to a model that can
-            execute. Understand weights, software, configuration and numerical
-            representations.
-          </p>
+          <h1>Inside a <em>checkpoint.</em></h1>
+          <p class="lede">You’ve trained a base model and saved it. Which files let another computer turn “river bank” into the same sequence of predictions?</p>
         </div>
         <div class="chapter-meta">
           <span class="label">Position in the stack</span>
@@ -71,35 +67,24 @@
               title="Energy"
             ></a>
           </div>
-          <p>7 min read · Part 5 of 7</p>
+          <p>4 min read · Part 5 of 8</p>
         </div>
       </section>
       <div class="article-layout">
         <aside class="toc" aria-label="Chapter contents">
           <div class="toc-title label">In this chapter</div>
           <a href="#part-1">The checkpoint directory</a
-          ><a href="#part-2">The alphabet soup of model formats</a
-          ><a href="#part-3">Quantization in perspective</a
-          ><a href="#part-4">What is software versus model data?</a
+          ><a href="#part-2">Reading a model filename</a
+          ><a href="#part-3">How much space can we save?</a
+          ><a href="#part-4">What runs the weights?</a
           ><a class="back" href="models.html">Back to Models</a
           ><a class="back" href="index.html">Back to the stack</a>
         </aside>
         <article class="article">
           <section id="part-1">
             <h2>The checkpoint directory</h2>
-            <p>
-              A typical model repository includes configuration JSON
-              (architecture), tokenizer files (text ↔ IDs), weights such as
-              model.safetensors or several shards, and a model card describing
-              usage and licensing. The model implementation—whether custom code
-              or a compatible framework—knows how to construct the network and
-              load the tensors.
-            </p>
-            <p>
-              The weights are learned values, not the execution engine. The
-              tokenizer is usually a separate artifact. The runtime supplies the
-              operations that make the files useful.
-            </p>
+            <p>Open a <a href="https://huggingface.co/Qwen/Qwen2.5-Coder-7B/tree/main">Qwen checkpoint</a>. Start with <code>config.json</code>. It describes the layers and their dimensions. The tokenizer files map text to IDs. The weight files hold the numbers used by the embedding table, attention heads, MLPs and output layer.</p>
+            <p>Think back to row 860. If a different tokenizer assigns 860 to another piece of text, the lookup still works mathematically but retrieves the wrong features. Keep the tokenizer and configuration that belong to the checkpoint.</p>
             <div class="figure">
               <span class="label">Where data lives</span>
               <div class="tier">
@@ -125,19 +110,12 @@
                 <b>On-chip</b
                 ><span>Fast registers and caches for execution.</span>
               </div>
-              <p class="caption">
-                Data movement and capacity are as important as raw arithmetic
-                throughput.
-              </p>
+              <p class="caption">The same weight can sit on disk between runs, occupy RAM while a CPU uses it, or move into GPU memory for faster access.</p>
             </div>
           </section>
           <section id="part-2">
-            <h2>The alphabet soup of model formats</h2>
-            <p>
-              Weights may be distributed in different containers and
-              representations. These are not different kinds of intelligence:
-              they are ways to store, exchange or execute the model.
-            </p>
+            <h2>Reading a model filename</h2>
+            <p>A file name like <code>model-Q4_K_M.gguf</code> tells you two things. GGUF describes how the model is packaged. Q4_K_M describes a mix of numerical precisions. Before downloading, check which formats and architectures your runtime supports.</p>
             <div class="table-wrap">
               <table>
                 <thead>
@@ -193,15 +171,8 @@
             </div>
           </section>
           <section id="part-3">
-            <h2>Quantization in perspective</h2>
-            <p>
-              FP16 and BF16 use 16 bits per value with different numeric
-              properties; 4-bit weight quantization can store many values more
-              compactly. Formats may combine scales, blocks, metadata and
-              multiple precisions. Quantization is a representation choice with
-              quality and performance tradeoffs, not a different training
-              algorithm.
-            </p>
+            <h2>How much space can we save?</h2>
+            <p>At 16 bits per weight, seven billion weights use roughly 14 GB. At four bits the ideal figure is 3.5 GB. A quantizer can store small integers in groups with a shared scale to reconstruct approximate values. Those scales take space. Rounding also changes predictions, so test the smaller model on tasks you care about.</p>
             <div class="figure">
               <span class="label">Weight memory calculator</span>
               <div class="control-grid">
@@ -231,23 +202,13 @@
               <div class="meter" aria-hidden="true">
                 <span id="weightMeter" style="width: 87.5%"></span>
               </div>
-              <p id="weightNote" class="caption">
-                Weights alone fit within 16 GB; runtime overhead may not.
-              </p>
-              <p class="caption">
-                Decimal GB; excludes metadata, runtime buffers and KV cache.
-              </p>
+              <p id="weightNote" class="caption">The weights fit within 16 GB. Leave room for the cache and the runtime.</p>
+              <p class="caption">These are decimal GB for the weights alone. Real files can include metadata, scales and higher-precision layers.</p>
             </div>
           </section>
           <section id="part-4">
-            <h2>What is software versus model data?</h2>
-            <p>
-              PyTorch and transformers can load compatible training checkpoints.
-              llama.cpp is an execution runtime commonly paired with GGUF. ONNX
-              is an interchange representation that compatible runtimes execute.
-              vLLM serves supported models with inference-oriented memory and
-              scheduling optimizations. LoRA and QLoRA are adaptation methods.
-            </p>
+            <h2>What runs the weights?</h2>
+            <p>A runtime such as <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> reads a compatible file and executes the network. A server can keep the model loaded between requests, so opening another chat doesn’t require another full download.</p>
             <div class="figure">
               <span class="label">A practical deployment</span>
               <div class="pipeline">
@@ -265,17 +226,14 @@
                   <b>Accelerator</b><small>Memory and compute</small>
                 </div>
               </div>
-              <p class="caption">
-                Client, server, runtime and hardware are separate concerns, even
-                on one computer.
-              </p>
+              <p class="caption">Before trying the file, check whether you downloaded a base or an instruction-tuned variant. Their shapes can match even when they answer the same prompt very differently.</p>
             </div>
           </section>
         </article>
       </div>
       <nav class="article-nav" aria-label="Chapter navigation">
         <a href="models-training.html"
-          ><span class="label">Previous</span><b>Train a language model</b></a
+          ><span class="label">Previous</span><b>Pre-training a base model</b></a
         ><a href="models-fine-tuning.html"
           ><span class="label">Continue reading</span
           ><b>Fine-tuning & post-training</b></a
@@ -285,7 +243,7 @@
     <div class="wrap">
       <footer class="footer">
         <span>The AI Stack — an illustrated field guide</span
-        ><span>From electricity to intelligence.</span>
+        ><span>From a training example to a working app.</span>
       </footer>
     </div>
   </body>

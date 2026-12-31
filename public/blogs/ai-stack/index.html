@@ -25,7 +25,7 @@
             ><a href="infrastructure.html">Infrastructure</a
             ><a href="models.html">Models</a
             ><a href="applications.html">Applications</a>
-            <a href="applications-lab.html" title="Qwen 7B walkthrough">Run Through</a>
+            <a href="applications-lab.html" title="Qwen 7B walkthrough">Qwen lab</a>
           </div>
         </nav>
       </div>
@@ -34,12 +34,9 @@
       <section class="hero">
         <div>
           <div class="eyebrow">An illustrated field guide to modern AI</div>
-          <h1>AI is not<br />one <em>thing.</em></h1>
-          <p class="lede">
-            It is an interconnected stack of five layers. Understand each one,
-            from the electricity in the walls to the applications in your hands.
-          </p>
-          <a class="action" href="models-basics.html">Start learning AI</a>
+          <h1>How AI<br /> <em>works.</em></h1>
+          <p class="lede">How does a language model learn from a web page, answer a question and decide what to write next? Follow one prediction from training to your screen.</p>
+          <a class="action" href="models-internals.html">How LLMs learn</a>
           <a class="action secondary" href="applications-lab.html"
             >Qwen 7B walkthrough</a
           >
@@ -85,70 +82,43 @@
           <h2>Five layers.<br />One system.</h2>
         </div>
         <div>
-          <p>
-            Artificial intelligence is often explained from the top down:
-            chatbots, agents, and applications. To truly understand it, we need
-            a map from physical resources to intelligence.
-          </p>
-          <p>
-            Energy powers chips. Chips become infrastructure. Infrastructure
-            trains and runs models. Applications use those models to solve
-            problems. This is a useful mental model, not a rigid taxonomy.
-          </p>
-          <p>
-            <strong>Our recommended starting point is Models.</strong> Start
-            with data science and basic machine learning, then work toward
-            modern LLMs, training, fine-tuning, inference and the applications
-            built on top.
-          </p>
+          <p>Try finishing “The river bank …”. Now replace “river” with “savings”. A single word changes the endings you expect. We’ll follow both phrases through a small model you can inspect one calculation at a time.</p>
+          <p>That calculation needs a chip and electricity. A server keeps the model in memory. A chat app supplies the conversation and displays each new token. Together, those five layers explain why a reply can be accurate, slow, expensive or all three.</p>
+          <p>Start with <a href="models-internals.html">the transformer</a> if you’re curious about language. If you want to know how a weight learns in the first place, try <a href="models-basics.html#part-3">drawing a digit</a> in the foundations chapter.</p>
         </div>
       </section>
       <section class="chapter-index" id="chapters">
         <div class="section-title">
           <div>
-            <span class="eyebrow">The architecture</span>
-            <h2>Unfold the stack.</h2>
+            <span class="eyebrow">Inside a request</span>
+            <h2>Explore the five layers</h2>
           </div>
           <span class="label">Five interconnected layers</span>
         </div>
         <a class="chapter-row" href="energy.html"
           ><span class="index">01</span>
           <h3>Energy</h3>
-          <p>
-            The physical foundation. Why AI is ultimately limited by the
-            electricity, heat and resources that keep its machines running.
-          </p>
+          <p>Calculate how much electricity the computers and cooling equipment use.</p>
           <span class="read">Read</span></a
         ><a class="chapter-row" href="chips.html"
           ><span class="index">02</span>
           <h3>Chips</h3>
-          <p>
-            The physical compute layer: transistors, CPUs, GPUs, accelerators
-            and memory.
-          </p>
+          <p>Multiply one row of weights and see how a 7B model fits in memory.</p>
           <span class="read">Read</span></a
         ><a class="chapter-row" href="infrastructure.html"
           ><span class="index">03</span>
           <h3>Infrastructure</h3>
-          <p>
-            Connect and scale the machines: storage, clusters, networking,
-            virtualization and hosting.
-          </p>
+          <p>Trace a request through a queue, a runtime and one or more GPUs.</p>
           <span class="read">Read</span></a
         ><a class="chapter-row" href="models.html"
           ><span class="index">04</span>
           <h3>Models</h3>
-          <p>
-            Follow a token through a transformer, update its weights and see how post-training shapes an assistant.
-          </p>
+          <p>Train a prediction, turn a base model into an assistant and price a reply.</p>
           <span class="read">Read</span></a
         ><a class="chapter-row" href="applications.html"
           ><span class="index">05</span>
           <h3>Applications</h3>
-          <p>
-            The top layer is what people interact with. Learn how applications
-            combine models, data, tools, memory and safety.
-          </p>
+          <p>See how an app finds evidence, calls tools and checks an answer.</p>
           <span class="read">Read</span></a
         >
       </section>
@@ -156,97 +126,95 @@
         <div class="section-title">
           <div>
             <span class="eyebrow">Recommended learning route</span>
-            <h2>From data to intelligence.</h2>
+            <h2>How models learn</h2>
           </div>
           <span class="label">Model foundations & practice</span>
         </div>
         <a class="chapter-row" href="models-basics.html"
           ><span class="index">01</span>
-          <h3>Data science & classical ML</h3>
-          <p>Regression, MNIST, testing &amp; validation</p>
+          <h3>Data science &amp; classical ML</h3>
+          <p>Fit a line, draw a digit and test a prediction on new data.</p>
           <span class="read">Read</span></a
         ><a class="chapter-row" href="models-neural-networks.html"
           ><span class="index">02</span>
           <h3>Neural networks</h3>
-          <p>Gradient descent, backpropagation &amp; explainability</p>
+          <p>Trace one mistaken 7 backwards to the weights that produced it.</p>
           <span class="read">Read</span></a
         ><a class="chapter-row" href="models-internals.html"
           ><span class="index">03</span>
-          <h3>Open up an LLM</h3>
-          <p>
-            Open the black box. Learn how networks are built, what parameters
-            contain, and how training and fine-tuning change them.
-          </p>
+          <h3>How an LLM becomes an assistant</h3>
+          <p>Follow “bank” from a token ID through attention to a next-token prediction.</p>
           <span class="read">Read</span></a
         ><a class="chapter-row" href="models-training.html"
           ><span class="index">04</span>
-          <h3>Train a language model</h3>
-          <p>Pretraining, loss & backpropagation</p>
+          <h3>Pre-training a base model</h3>
+          <p>Calculate a loss, change one weight and check a new sentence.</p>
           <span class="read">Read</span></a
         ><a class="chapter-row" href="models-files.html"
           ><span class="index">05</span>
           <h3>Files & model formats</h3>
-          <p>Checkpoints, quantization & deployment artifacts</p>
+          <p>Find the tokenizer and weights. Estimate how much memory they need.</p>
           <span class="read">Read</span></a
         ><a class="chapter-row" href="models-fine-tuning.html"
           ><span class="index">06</span>
           <h3>Fine-tuning & post-training</h3>
-          <p>SFT, LoRA, QLoRA, preferences</p>
+          <p>Teach an assistant when to answer, clarify or stop.</p>
           <span class="read">Read</span></a
         ><a class="chapter-row" href="models-inference.html"
           ><span class="index">07</span>
           <h3>Inference & running locally</h3>
-          <p>
-            Learn what happens when you run a trained model: tokenization,
-            prefill, decode, KV cache, model formats and serving engines.
-          </p>
+          <p>Trace a reply, measure cache growth and estimate a daily bill.</p>
           <span class="read">Read</span></a
         >
+        <a class="chapter-row" href="models-lab.html">
+          <span class="index">08</span>
+          <h3>Model experiments</h3>
+          <p>Compare GPT-2 and Llama 3.1, then test your own prompt.</p>
+          <span class="read">Lab</span>
+        </a>
       </section>
       <section class="chapter-index">
         <div class="section-title">
           <div>
             <span class="eyebrow">After the model</span>
-            <h2>Build on top.</h2>
+            <h2>How applications work</h2>
           </div>
-          <span class="label">The application module</span>
+          <span class="label">From a question to a tested fix</span>
         </div>
         <a class="chapter-row" href="applications-agents.html"
           ><span class="index">01</span>
           <h3>Agent loops & harnesses</h3>
-          <p>Tool calling, state, planning and agent control</p>
+          <p>Follow a tool request from the model to a test runner and back.</p>
           <span class="read">Read</span></a
         ><a class="chapter-row" href="applications-rag.html"
           ><span class="index">02</span>
           <h3>RAG, guardrails & memory</h3>
-          <p>Grounding, retrieval, evaluation and safety</p>
+          <p>Find the right file, cite it and handle missing evidence.</p>
           <span class="read">Read</span></a
         ><a class="chapter-row" href="applications-building.html"
           ><span class="index">03</span>
           <h3>Build an AI application</h3>
-          <p>Wrappers, coding agents & browser agents</p>
+          <p>Build a coding assistant that lets the user review a proposed fix.</p>
           <span class="read">Read</span></a
         ><a class="chapter-row" href="applications-lab.html"
           ><span class="index">04</span>
           <h3>Qwen2.5-Coder-7B walkthrough</h3>
-          <p>Follow a Python bug from the checkpoint to the final answer</p>
+          <p>Run Qwen locally, inspect the prompt and verify a Python correction.</p>
           <span class="read">Read</span></a
         >
       </section>
       <section class="bottom-band">
         <div>
-          <h2>Begin with the model.</h2>
-          <p>
-            Learn the mathematics, understand the weights, run your own model.
-          </p>
+          <h2>Try the transformer</h2>
+          <p>Change “river” to “savings” and watch the model’s next prediction change.</p>
         </div>
-        <a class="action" href="models-basics.html">Begin the journey</a>
+        <a class="action" href="models-internals.html#part-3">Trace a prediction</a>
       </section>
     </main>
     <div class="wrap">
       <footer class="footer">
         <span>The AI Stack — an illustrated field guide</span
-        ><span>From electricity to intelligence.</span>
+        ><span>From a training example to a working app.</span>
       </footer>
     </div>
   </body>

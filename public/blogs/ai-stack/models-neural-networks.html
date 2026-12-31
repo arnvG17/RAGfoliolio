@@ -28,7 +28,7 @@
             ><a class="active" aria-current="location" href="models.html"
               >Models</a
             ><a href="applications.html">Applications</a>
-            <a href="applications-lab.html" title="Qwen 7B walkthrough">Run Through</a>
+            <a href="applications-lab.html" title="Qwen 7B walkthrough">Qwen lab</a>
           </div>
         </nav>
       </div>
@@ -37,8 +37,8 @@
       <section class="article-hero">
         <div>
           <span class="eyebrow">Layer 04 / Models / 02</span>
-          <h1>Make a machine <em>learn.</em></h1>
-          <p class="lede">You can tell which pictures show a 7. Could you write down every rule you used?</p>
+          <h1>Learning from a <em>mistake.</em></h1>
+          <p class="lede">A 7 and a 1 can both have a slanted stroke. When a network confuses them, how does it decide which of its thousands of weights to change?</p>
         </div>
         <div class="chapter-meta">
           <span class="label">Position in the stack</span>
@@ -69,56 +69,44 @@
               title="Energy"
             ></a>
           </div>
-          <p>5 min read · Part 2 of 7</p>
+          <p>6 min read · Part 2 of 8</p>
         </div>
       </section>
       <div class="article-layout">
         <aside class="toc" aria-label="Chapter contents">
           <div class="toc-title label">In this chapter</div>
-          <a href="#part-1">The gradient handoff</a>
+          <a href="#part-1">How do we score a guess?</a>
           ><a href="#practice">Gradient descent</a
           ><a href="#part-2">Learn a pattern</a
           ><a href="#part-3">Backpropagation</a
           ><a href="#part-4">What did it learn?</a
-          ><a href="#language">Next-word prediction</a
+          ><a href="#language">Next-token prediction</a
           ><a href="#explain">Can we explain it?</a
           ><a class="back" href="models.html">Back to Models</a
           ><a class="back" href="index.html">Back to the stack</a>
         </aside>
         <article class="article">
           <section id="part-1">
-            <h2>The gradient handoff</h2>
-            <p>Say we tell a computer to look for a long line across the top of a 7.
-              It works until someone writes a 1 with a long top stroke.</p>
-            <p>We could check the angle too. Then the width. How much
-              should each clue count? What if a clue only helps when
-              another one is present?</p>
-            <p>We have something easier to give the computer. Thousands
-              of pictures with the right digit written beside each one.
-              <a href="models-basics.html#part-3">Try the handwriting lab</a>.</p>
-            <p>Now we can ask a simpler question. Did the model give
-              the right digit a better chance this time?</p>
+            <h2>How do we score a guess?</h2>
+            <p>One way to recognize a 7 is to look for a long horizontal stroke at the top. Try that rule on a 1 with a wide cap. Now it’s less convincing.</p>
+            <p>We could measure the angle, width and length of every stroke. We’d still need to decide how much each measurement should count and what to do when they disagree.</p>
+            <p>Instead, we can supply <a href="models-basics.html#part-3">labelled pictures</a> and a way to score each prediction. A neural network learns how to combine signals from the pixels by trying to reduce that score.</p>
+            <p>Compare two guesses for the same image. Even if neither is perfect, which one assigns more probability to the right class?</p>
             <div class="figure handoff">
               <span class="label">One labeled picture · Ten possible digits</span>
               <div class="gh-example">
                 <canvas id="ghDigit" width="28" height="28" aria-label="An MNIST image labeled 7"></canvas>
                 <div><b>Correct label · 7</b><div id="ghCompare"></div></div>
               </div>
-              <p class="caption">P(7) means the chance the model gives to 7.
-                Guess B gives it more. Its penalty, or <strong>loss</strong>, is smaller.</p>
+              <p class="caption">P(7) is the model’s probability for 7. Guess B gives 7 more probability, so its cross-entropy loss is lower.</p>
             </div>
-            <p>That’s the <strong>gradient handoff</strong>. We pick the examples
-              and decide how to score mistakes. The model learns which clues to use and how much each should count.</p>
+            <p>We’ve turned a hard design question about handwriting into a measurable training goal. Now we need a way to change the weights so that the average loss goes down.</p>
           </section>
           <section id="practice">
             <h2>Why use gradient descent?</h2>
-            <p>Imagine a single dial. Turn it right and the model gives more
-              credit to a slanted stroke when it scores 7. That helps our 7. Turn it too far and
-              it starts calling a 1 a 7 too.</p>
-            <p>If we trained on just that 7, the model could keep raising its score.
-              Include the 1 and now there’s a cost to going too far.</p>
-            <p>That dial is a <strong>weight</strong>. Try to find the spot
-              where the two pictures together get the lowest average loss.</p>
+            <p>Imagine one adjustable weight for a slanted stroke. Turn it up and the model leans toward 7. That helps on the first picture but eventually hurts on the second.</p>
+            <p>If we trained only on 7s, predicting 7 every time would work perfectly. Adding a 1 forces the model to weigh the cost of a false alarm.</p>
+            <p>Move the slider. Look for the weight that gives the lowest average loss across both pictures.</p>
             <div class="figure handoff">
               <span class="label">One weight · Two pictures</span>
               <div class="gh-pictures">
@@ -126,7 +114,7 @@
                 <div><canvas id="ghSampleOne" width="28" height="28" aria-label="Handwritten 1"></canvas><span id="ghReadOne"></span></div>
               </div>
               <svg viewBox="0 0 570 312" id="ghCurve" role="img" aria-label="The average loss has a low point. The orange line shows which way is downhill."></svg>
-              <p class="caption">In this simplified example both digits have a slanted stroke. The scores are illustrative.</p>
+              <p class="caption">Both digits contain a slant. The scores in this two-picture example are illustrative.</p>
               <label for="ghWeight">Weight · <b id="ghValue"></b>
                 <input id="ghWeight" type="range" min="-2" max="5" step="0.001" value="0.5" />
               </label>
@@ -134,38 +122,25 @@
               <div class="controls"><button id="ghDown">Take one step</button>
                 <button id="ghRun" class="secondary">Watch it learn</button>
                 <button id="ghStart" class="secondary">Reset</button></div>
-              <p class="caption">Drag the slider to either side of the low point.
-                Press the step button. Then try Watch it learn.</p>
+              <p class="caption">Move away from the bottom of the curve. Press <strong>Take one step</strong>, then <strong>Watch it learn</strong>. Try starting on the other side.</p>
             </div>
             <h3>How does it know which way to go?</h3>
-            <p>The orange line tells us what happens if we turn the dial
-              a tiny bit to the right. If the loss falls, keep going right.
-              If it rises, go left.</p>
-            <p>That local slope is the <strong>derivative</strong>.
-              The steeper it is, the more a small turn matters.
-              Near the bottom, the line flattens and the steps get smaller.</p>
-            <p>Even our small handwriting model has over 25,000 weights.
-              Trying every combination would take far too long.</p>
-            <p>The <strong>gradient</strong>
-              gives us a slope for each weight. We move against those slopes to take a
-              small step downhill, then check again. That’s <strong>gradient descent</strong>.</p>
-            <p>How do we get all those slopes from one wrong guess? Let’s trace one clue back to the picture.</p>
+            <p>The orange line shows the local slope. If it rises as you move right, slightly increasing this weight would increase the loss. A small step left should help.</p>
+            <p>That slope is a derivative. A slope near zero means a tiny adjustment has little first-order effect here.</p>
+            <p>Our digit model has over 25,000 weights. Each one has its own slope, measured while the others stay fixed.</p>
+            <p>Collect the slopes in a vector called the <strong>gradient</strong>. Subtract a small multiple of that vector from the weights. This update is gradient descent. Try moving one weight in <a href="https://vizuaraai.github.io/great-mental-models-of-ai/lecture-02-gradient-handoff.html">Vizuara’s gradient lesson</a> and compare the slope with this one.</p>
+            <p>The multiplier controls how far we move. Too large a step can carry us past a good setting. Too small a step can make training painfully slow.</p>
             <details class="gh-extra">
               <summary>How big is one step?</summary>
-              <p>Suppose the slope is −0.5. A tiny increase of 0.01 in the
-                weight would cut the loss by about 0.005.</p>
-              <p>We choose a step size called the learning rate. At 0.2,
-                the weight goes up by 0.2 × 0.5 = 0.1. A very large step
-                can skip past the low point.</p>
+              <p>With a slope of −0.5, increasing the weight by 0.01 should lower the loss by roughly 0.005 nearby.</p>
+              <p>With a learning rate of 0.2, the update adds 0.1 to the weight. We then run another prediction to find out what actually changed.</p>
               <div class="formula">New weight = old weight − learning rate × slope</div>
             </details>
           </section>
           <section id="part-2">
             <h2>Where do the clues come from?</h2>
-            <p>Let’s go back to the picture. Look at two tiny squares along the top of a 7. One is white.
-              The other is gray. We’ll build a detector that responds when
-              both are bright.</p>
-            <p>That detector is a <strong>neuron</strong>. Multiply each pixel by its weight, then add the two results.</p>
+            <p>Zoom in on two pixels along the top stroke of a 7. One is white and the other grey. We’ll combine their brightness values into a single feature.</p>
+            <p>A neuron multiplies each input by its own weight and adds the contributions. A bias, when present, shifts the total.</p>
             <div class="figure handoff">
               <span class="label">Two pixels feed one neuron</span>
               <svg viewBox="0 0 540 204" role="img" aria-label="A white pixel times 0.5 gives 0.5. A gray pixel times 1 gives 0.5. Neuron A adds these to get 1.">
@@ -183,25 +158,16 @@
                   <text x="375" y="110">A</text><text x="504" y="110">1</text>
                 </g>
               </svg>
-              <p class="caption">A adds the two contributions. Half plus half
-                makes one. This neuron has no bias.</p>
+              <p class="caption">Neuron A receives two contributions of 0.5 each. With zero bias the sum is 1.</p>
             </div>
-            <p>Keep a positive sum. Pass on zero for a negative sum.
-              That rule is called <strong>ReLU</strong>. It lets some neurons
-              respond to this drawing while others stay quiet.</p>
+            <p>ReLU passes positive sums through and outputs zero for negative sums. This bend in the function lets stacked layers describe patterns more complex than one linear transformation.</p>
           </section>
           <section id="part-3">
             <h2>Which connections made the difference?</h2>
-            <p>We could change one weight, run the model again and check the loss.
-              Doing that for every weight would take over 25,000 extra guesses per picture.</p>
-            <p>Instead, start at the mistake. How much did each digit’s score matter?
-              Which neurons changed those scores? Which pixels fed those neurons?</p>
-            <p><strong>Backpropagation</strong> reuses each answer to work out the next one.
-              One backward pass gives us all the slopes. Then gradient
-              descent uses those answers to adjust the weights.</p>
-            <p class="caption">Press Next to follow a small example. Blue arrows
-              carry the guess forward. Orange arrows trace the mistake backward.
-              We show the two leading digits out of ten.</p>
+            <p>We could perturb each weight and rerun the whole model to estimate its slope. Even this small network would require thousands of extra predictions.</p>
+            <p>Instead, start at the loss. Calculate how much it changes with each output score. Then trace how each score changes with the hidden neurons that feed it.</p>
+            <p><strong>Backpropagation</strong> uses the chain rule to combine those derivatives along each path. If a neuron contributes along several paths, its contributions add. We reuse intermediate answers to get all the gradients in one backward pass.</p>
+            <p class="caption">Press <strong>Next</strong>. Blue arrows show the forward calculation. Orange arrows trace how the loss depends on earlier values. Open the numbers to check a step.</p>
             <div class="figure handoff" id="gradientLab">
               <div class="gh-top"><span id="ghStep"></span><span id="ghPass"></span></div>
               <svg id="ghDiagram" viewBox="0 0 570 370" role="img" aria-label="Two pixels, three neurons, the two leading digit scores and the loss"></svg>
@@ -228,37 +194,26 @@
               <span class="label">Same picture · Before and after one update</span>
               <div id="ghResults"></div>
             </div>
-            <p>The model now picks 7. To see whether it learned something
-              useful, <a href="models-basics.html#part-7">test it on new handwriting</a>.</p>
+            <p>After the update the network chooses 7. Check <a href="models-basics.html#testing-validation">unseen pictures</a> before concluding it learned a general rule.</p>
           </section>
           <section id="language">
             <h2>What comes after “bank”?</h2>
-            <p>Try finishing these two lines.</p>
+            <p>How does the same technique work when no one has labelled a sentence? Try filling both blanks.</p>
             <div class="figure handoff">
-              <p>We sat on the bank of the <strong>_____</strong>.</p>
-              <p>We went to the bank to deposit a <strong>_____</strong>.</p>
+              <p>We sat on the bank of the _____.</p>
+              <p>We went to the bank to deposit a _____.</p>
               <details class="gh-extra"><summary>Reveal the original endings</summary>
-                <p>The writer used <strong>river</strong> and <strong>check</strong>.
-                  You might have picked “lake” and “paycheck.” Those work too.</p>
+                <p>The original endings were “river” and “check”. You could also make a case for “lake” or “paycheck”. The actual text supplies one observed answer among several plausible ones.</p>
               </details>
             </div>
-            <p>“Sat” and “deposit” gave you different clues.
-              How would you write a rule for every meaning of every word?
-              And how far back should you look for a clue?</p>
-            <p>With text, the examples already contain an answer. Hide
-              the next piece of text, called a <strong>token</strong>. Ask the
-              model to guess it. Use the token the writer actually chose
-              to score the guess.</p>
-            <p>Across many sentences, small updates can teach the model
-              which words help predict what comes next. The same idea
-              that helped us read a 7 works here too.</p>
+            <p>The word “deposit” changes which endings you expect. A language model needs a way to use clues from earlier positions.</p>
+            <p>Break a document into tokens. At each position, compare the predicted probabilities with the next token that actually appeared. This gives us a loss just as the label 7 did for the picture.</p>
+            <p>Now backpropagation can adjust which clues influence the prediction. The <a href="models-internals.html#part-3">attention walkthrough</a> shows how “river” reaches the representation of “bank”.</p>
           </section>
           <section id="explain">
             <h2>Why did it get the answer right?</h2>
-            <p>Suppose we train on 1s and 7s. Every 7 has a mark in the corner.
-              Every 1 has a clean corner. Two rules could get every answer right.</p>
-            <p>Would it still recognize the 7 if we hid the mark?
-              What if we put that mark on a 1?</p>
+            <p>Suppose every training image of a 7 has a small mark in the corner, while every 1 has a clean corner. A model could get every label right by checking a single pixel.</p>
+            <p>Hide the mark on a 7, then add one to a 1. Which rule still follows the handwriting?</p>
             <div class="figure handoff">
               <span class="label">Two rules · The same practice score</span>
               <div class="gh-shortcut">
@@ -269,31 +224,26 @@
                   <p id="ghInterpret" aria-live="polite"></p>
                 </div>
               </div>
-              <p class="caption">A thought experiment with two possible rules.
-                Switch the digit or the mark to see where they disagree.</p>
+              <p class="caption">Both rules fit the practice set. By changing only the mark we can find a case where their predictions disagree.</p>
             </div>
-            <p>We can inspect every weight and repeat every calculation.
-              A pattern can be spread across many neurons. One neuron can also help read several digits.
-              That makes it hard to say which clues drove a particular answer. That’s the <strong>explainability</strong> problem.</p>
-            <p>Gradient descent rewards whatever lowers the loss, including
-              shortcuts. When a model gets the right answer, ask what you
-              could change in the input to test your explanation.</p>
+            <p>With a real network, information can be spread across many neurons. Reading individual weights rarely explains the full decision. Controlled changes to the input give us evidence about what matters.</p>
+            <p>Gradient descent can reward any shortcut that reduces loss. The same issue appears in text when a model learns the layout of an exam page instead of the skill a question was meant to test.</p>
           </section>
         </article>
       </div>
       <nav class="article-nav" aria-label="Chapter navigation">
         <a href="models-basics.html"
           ><span class="label">Previous</span
-          ><b>Data science & classical ML</b></a
+          ><b>Data science &amp; classical ML</b></a
         ><a href="models-internals.html"
-          ><span class="label">Continue reading</span><b>Open up an LLM</b></a
+          ><span class="label">Continue reading</span><b>How an LLM becomes an assistant</b></a
         >
       </nav>
     </main>
     <div class="wrap">
       <footer class="footer">
         <span>The AI Stack — an illustrated field guide</span
-        ><span>From electricity to intelligence.</span>
+        ><span>From a training example to a working app.</span>
       </footer>
     </div>
   </body>

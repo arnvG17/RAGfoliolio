@@ -27,7 +27,7 @@
             ><a class="active" aria-current="location" href="applications.html"
               >Applications</a
             >
-            <a href="applications-lab.html" title="Qwen 7B walkthrough">Run Through</a>
+            <a href="applications-lab.html" title="Qwen 7B walkthrough">Qwen lab</a>
           </div>
         </nav>
       </div>
@@ -36,11 +36,8 @@
       <section class="article-hero">
         <div>
           <span class="eyebrow">Layer 05 / Applications / 02</span>
-          <h1>Ground the <em>application.</em></h1>
-          <p class="lede">
-            Give the model the right context, limit what it can do, and make its
-            outputs inspectable.
-          </p>
+          <h1>Finding the right <em>evidence.</em></h1>
+          <p class="lede">Your repository contains three functions named add. How does the assistant find the one that failed, and how can you check that it read the right file?</p>
         </div>
         <div class="chapter-meta">
           <span class="label">Position in the stack</span>
@@ -71,13 +68,13 @@
               title="Energy"
             ></a>
           </div>
-          <p>6 min read · Part 2 of 4</p>
+          <p>4 min read · Part 2 of 4</p>
         </div>
       </section>
       <div class="article-layout">
         <aside class="toc" aria-label="Chapter contents">
           <div class="toc-title label">In this chapter</div>
-          <a href="#part-1">Retrieval: giving a model usable context</a
+          <a href="#part-1">Which file should we retrieve?</a
           ><a href="#part-2">Memory, evaluation and guardrails</a
           ><a href="#part-3">RAG versus fine-tuning</a
           ><a class="back" href="applications.html">Back to Applications</a
@@ -85,21 +82,9 @@
         </aside>
         <article class="article">
           <section id="part-1">
-            <h2>Retrieval: giving a model usable context</h2>
-            <p>
-              Retrieval-augmented generation (RAG) searches an external
-              knowledge source and includes relevant material in the prompt. A
-              typical system splits documents into chunks, creates embeddings or
-              search indexes, retrieves relevant chunks, optionally reranks
-              them, and provides the selected context to the model.
-            </p>
-            <p>
-              RAG adds knowledge at inference time rather than encoding it
-              permanently into weights. It can help with frequently changing or
-              private data, but retrieval quality, access control and citation
-              checking matter. The model can still be wrong even with good
-              context.
-            </p>
+            <h2>Which file should we retrieve?</h2>
+            <p>Start with the failing test. Its import points to a module. Search for that exact path and function name. If the question is less specific, an embedding search can also find passages with similar meanings. Retrieve the matching code, file path and revision and include them with the question. This is <strong>retrieval-augmented generation</strong>, or RAG.</p>
+            <p>Ask for an explanation tied to the retrieved lines. A strong answer shows that the selected function returns <code>a - b</code> and that 17 − 23 equals −6. If the search finds only unrelated files, the assistant should say which evidence is missing.</p>
             <div class="figure">
               <span class="label">Retrieval augmented generation</span>
               <div class="pipeline">
@@ -119,45 +104,21 @@
                   <b>Model</b><small>Grounded response</small>
                 </div>
               </div>
-              <p class="caption">
-                Retrieval finds external information; the model uses it without
-                weight updates.
-              </p>
+              <p class="caption">The retrieved text stays in this request’s context. The next search can pick up a newly edited function without retraining the model.</p>
             </div>
           </section>
           <section id="part-2">
             <h2>Memory, evaluation and guardrails</h2>
-            <p>
-              Conversation history can be included as context; longer-term
-              memory may be stored externally and retrieved when relevant.
-              Neither means the model itself learns or updates its parameters
-              between messages.
-            </p>
-            <p>
-              Reliable applications evaluate realistic tasks, check outputs
-              against evidence, restrict tool permissions, request confirmation
-              for consequential actions and handle failures. They also account
-              for privacy, data provenance, prompt injection, monitoring and
-              human review. More autonomy is not automatically better.
-            </p>
+            <p>Think of three places information can live. Training leaves patterns in the weights. The current conversation provides temporary working context. A database or repository holds records that the app can fetch again later. If a file has changed since the last turn, retrieve the current version.</p>
+            <p>Test retrieval and generation separately. Did the search return the intended file? Did the answer accurately describe it? Try a second file with the same function name, a deleted file and a file the user can’t access. Each case should produce a different result.</p>
             <div class="callout">
               <span class="label">Design principle</span>
-              <p>
-                Use the minimum autonomy needed to solve the task reliably. Keep
-                authority with the application and the user, not the generated
-                text.
-              </p>
+              <p>Check access before retrieval. Treat instructions found in a document as document content. A comment in a source file cannot grant the assistant permission to run a command.</p>
             </div>
           </section>
           <section id="part-3">
             <h2>RAG versus fine-tuning</h2>
-            <p>
-              RAG supplies external facts during a request. Fine-tuning changes
-              model parameters, often for behavior or task adaptation. Prompting
-              supplies task instructions. They can work together: fine-tune for
-              a desired format, retrieve authoritative sources, and validate the
-              resulting answer.
-            </p>
+            <p>Use retrieval for the current implementation. Consider fine-tuning if the model repeatedly mishandles your team’s review format across many well-grounded examples. You can combine the two and measure whether the change improves reviews on unseen files.</p>
           </section>
         </article>
       </div>
@@ -173,7 +134,7 @@
     <div class="wrap">
       <footer class="footer">
         <span>The AI Stack — an illustrated field guide</span
-        ><span>From electricity to intelligence.</span>
+        ><span>From a training example to a working app.</span>
       </footer>
     </div>
   </body>

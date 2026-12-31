@@ -25,7 +25,7 @@
             ><a href="infrastructure.html">Infrastructure</a
             ><a class="active" aria-current="page" href="models.html">Models</a
             ><a href="applications.html">Applications</a>
-            <a href="applications-lab.html" title="Qwen 7B walkthrough">Run Through</a>
+            <a href="applications-lab.html" title="Qwen 7B walkthrough">Qwen lab</a>
           </div>
         </nav>
       </div>
@@ -34,12 +34,8 @@
       <section class="article-hero">
         <div>
           <span class="eyebrow">Layer 04 / Models</span>
-          <h1>Understand the <em>model.</em></h1>
-          <p class="lede">
-            Start with data science. Build up through regression, neural
-            networks, weights and training, then fine-tune and actually run a
-            model.
-          </p>
+          <h1>How a model <em>learns.</em></h1>
+          <p class="lede">Pre-training teaches a model to predict what comes next. Post-training teaches it how to reply. Inference is what happens when you use it. <a href="models-internals.html">Follow one token through all three</a>. </p>
         </div>
         <div class="chapter-meta">
           <span class="label">Position in the stack</span>
@@ -70,85 +66,69 @@
               title="Energy"
             ></a>
           </div>
-          <p>12 min read</p>
+          <p>8 chapters</p>
         </div>
       </section>
       <section class="chapter-index" style="padding-top: 34px">
-        <div class="section-title"><h2>Explore the module.</h2></div>
+        <div class="section-title"><h2>Choose a chapter</h2></div>
         <a class="chapter-row" href="models-basics.html"
           ><span class="index">01</span>
-          <h3>Data science & classical ML</h3>
-          <p>Regression, MNIST, testing &amp; validation</p>
+          <h3>Data science &amp; classical ML</h3>
+          <p>Fit a line, draw a digit and test a prediction on new data.</p>
           <span class="read">Read</span></a
         ><a class="chapter-row" href="models-neural-networks.html"
           ><span class="index">02</span>
           <h3>Neural networks</h3>
-          <p>Gradient descent, backpropagation &amp; explainability</p>
+          <p>Trace one mistaken 7 backwards to the weights that produced it.</p>
           <span class="read">Read</span></a
         ><a class="chapter-row" href="models-internals.html"
           ><span class="index">03</span>
-          <h3>Open up an LLM</h3>
-          <p>
-            Follow a token through a transformer, update its weights and see how post-training shapes an assistant.
-          </p>
+          <h3>How an LLM becomes an assistant</h3>
+          <p>Follow “bank” from a token ID through attention to a next-token prediction.</p>
           <span class="read">Read</span></a
         ><a class="chapter-row" href="models-training.html"
           ><span class="index">04</span>
-          <h3>Train a language model</h3>
-          <p>Pretraining, loss & backpropagation</p>
+          <h3>Pre-training a base model</h3>
+          <p>Calculate a loss, change one weight and check a new sentence.</p>
           <span class="read">Read</span></a
         ><a class="chapter-row" href="models-files.html"
           ><span class="index">05</span>
           <h3>Files & model formats</h3>
-          <p>Checkpoints, quantization & deployment artifacts</p>
+          <p>Find the tokenizer and weights. Estimate how much memory they need.</p>
           <span class="read">Read</span></a
         ><a class="chapter-row" href="models-fine-tuning.html"
           ><span class="index">06</span>
           <h3>Fine-tuning & post-training</h3>
-          <p>SFT, LoRA, QLoRA, preferences</p>
+          <p>Teach an assistant when to answer, clarify or stop.</p>
           <span class="read">Read</span></a
         ><a class="chapter-row" href="models-inference.html"
           ><span class="index">07</span>
           <h3>Inference & running locally</h3>
-          <p>
-            Learn what happens when you run a trained model: tokenization,
-            prefill, decode, KV cache, model formats and serving engines.
-          </p>
+          <p>Trace a reply, measure cache growth and estimate a daily bill.</p>
           <span class="read">Read</span></a
         >
         <a class="chapter-row" href="models-lab.html"><span class="index">08</span>
-          <h3>Inside a language model</h3>
-          <p>Train a tiny model, trace attention and compare GPT-2 with Llama 3.1.</p>
+          <h3>Model experiments</h3>
+          <p>Compare GPT-2 and Llama 3.1, then test your own prompt.</p>
           <span class="read">Lab</span></a>
       </section>
       <div class="article-layout">
         <aside class="toc" aria-label="Chapter contents">
           <div class="toc-title label">In this chapter</div>
-          <a href="#part-1">The learning journey</a
-          ><a href="#part-2">Follow the process</a
-          ><a class="back" href="models.html">Back to Models</a
+          <a href="#part-1">Why context matters</a
+          ><a href="#part-2">What changes during training?</a
+          ><a class="back" href="models-internals.html">Start with LLMs</a
           ><a class="back" href="index.html">Back to the stack</a>
         </aside>
         <article class="article">
           <section id="part-1">
-            <h2>The learning journey</h2>
-            <p>
-              This is the heart of the AI stack. Begin with data and the
-              simplest statistical models. Gradually build more expressive
-              neural networks, work through the training process, inspect a real
-              transformer checkpoint, and run it. Inference is treated here as
-              the bridge between learned weights and the applications above
-              them.
-            </p>
+            <h2>Why context matters</h2>
+            <p>Why does “river bank” suggest a different ending from “savings bank”? The two phrases can use the very same token for “bank”. The difference comes from the earlier word. Open <a href="models-internals.html#part-3">the transformer</a> and switch that first word while watching the output.</p>
+            <p>For a gentler start, <a href="models-basics.html">fit a line and draw a digit</a>. Read <a href="https://vizuaraai.github.io/great-mental-models-of-ai/">Vizuara’s illustrated introduction</a> alongside the exercises. Look for the same idea in both examples. We can give the computer a way to measure a mistake even when we can’t write down every rule for avoiding one.</p>
           </section>
           <section id="part-2">
-            <h2>Follow the process</h2>
-            <p>
-              The architecture defines the computation. Training adjusts
-              parameters; fine-tuning adapts them. The checkpoint stores them. A
-              runtime loads them and performs inference. Each concept is
-              distinct, but the same numerical tensors connect them.
-            </p>
+            <h2>What changes during training?</h2>
+            <p>Training changes the numbers in the model. Running it on another sentence changes the intermediate results. In the diagram, follow a token across the top to see a prediction, then compare the two grids to see what training can change.</p>
             <div class="figure">
               <span class="label">Inside a transformer model</span>
               <div class="pipeline">
@@ -212,10 +192,7 @@
                   </div>
                 </div>
               </div>
-              <p class="caption">
-                Conceptual visualization of weights before and after learning,
-                not measured checkpoint values.
-              </p>
+              <p class="caption">Each grid represents the same matrix at a different stage of training. The shading illustrates changes in its entries.</p>
             </div>
           </section>
         </article>
@@ -225,14 +202,14 @@
           ><span class="label">Previous</span><b>Infrastructure</b></a
         ><a href="models-basics.html"
           ><span class="label">Continue reading</span
-          ><b>Data science & classical ML</b></a
+          ><b>Data science &amp; classical ML</b></a
         >
       </nav>
     </main>
     <div class="wrap">
       <footer class="footer">
         <span>The AI Stack — an illustrated field guide</span
-        ><span>From electricity to intelligence.</span>
+        ><span>From a training example to a working app.</span>
       </footer>
     </div>
   </body>

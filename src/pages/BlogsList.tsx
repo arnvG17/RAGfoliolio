@@ -17,7 +17,7 @@ const blogPosts = [
     title: "The AI Stack",
     category: "Artificial intelligence",
     date: "30.12.26",
-    excerpt: "Explore the five layers of AI, from electricity and chips to models and applications. Estimate memory use, train a tiny model, and trace an agent’s tool call across 16 chapters.",
+    excerpt: "Why does a model answer differently when you change one word? Trace a token through a transformer, train a tiny model, estimate the cost of a reply and test a coding assistant.",
     keywords: ["machine learning", "inference", "agents"],
   },
   {

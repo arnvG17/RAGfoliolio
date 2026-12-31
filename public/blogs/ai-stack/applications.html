@@ -27,7 +27,7 @@
             ><a class="active" aria-current="page" href="applications.html"
               >Applications</a
             >
-            <a href="applications-lab.html" title="Qwen 7B walkthrough">Run Through</a>
+            <a href="applications-lab.html" title="Qwen 7B walkthrough">Qwen lab</a>
           </div>
         </nav>
       </div>
@@ -36,11 +36,8 @@
       <section class="article-hero">
         <div>
           <span class="eyebrow">Layer 05 / Applications</span>
-          <h1>Intelligence becomes <em>useful.</em></h1>
-          <p class="lede">
-            A model predicts tokens. An application decides what those tokens
-            mean, which context to supply and what actions the system can take.
-          </p>
+          <h1>How apps use <em>models.</em></h1>
+          <p class="lede">Ask a coding assistant why add(17, 23) returns −6. To give you a useful answer it needs the right file, a way to check the fix and permission to act.</p>
         </div>
         <div class="chapter-meta">
           <span class="label">Position in the stack</span>
@@ -71,58 +68,46 @@
               title="Energy"
             ></a>
           </div>
-          <p>8 min read</p>
+          <p>4 chapters</p>
         </div>
       </section>
       <section class="chapter-index" style="padding-top: 34px">
-        <div class="section-title"><h2>Explore the module.</h2></div>
+        <div class="section-title"><h2>Choose a chapter</h2></div>
         <a class="chapter-row" href="applications-agents.html"
           ><span class="index">01</span>
           <h3>Agent loops & harnesses</h3>
-          <p>Tool calling, state, planning and agent control</p>
+          <p>Follow a tool request from the model to a test runner and back.</p>
           <span class="read">Read</span></a
         ><a class="chapter-row" href="applications-rag.html"
           ><span class="index">02</span>
           <h3>RAG, guardrails & memory</h3>
-          <p>Grounding, retrieval, evaluation and safety</p>
+          <p>Find the right file, cite it and handle missing evidence.</p>
           <span class="read">Read</span></a
         ><a class="chapter-row" href="applications-building.html"
           ><span class="index">03</span>
           <h3>Build an AI application</h3>
-          <p>Wrappers, coding agents & browser agents</p>
+          <p>Build a coding assistant that lets the user review a proposed fix.</p>
           <span class="read">Read</span></a
         ><a class="chapter-row" href="applications-lab.html"
           ><span class="index">04</span>
           <h3>Qwen2.5-Coder-7B walkthrough</h3>
-          <p>Follow a Python bug from the checkpoint to the final answer</p>
+          <p>Run Qwen locally, inspect the prompt and verify a Python correction.</p>
           <span class="read">Read</span></a
         >
       </section>
       <div class="article-layout">
         <aside class="toc" aria-label="Chapter contents">
           <div class="toc-title label">In this chapter</div>
-          <a href="#part-1">The model is only a component</a
-          ><a href="#part-2">The application module</a
-          ><a class="back" href="applications.html">Back to Applications</a
+          <a href="#part-1">How does the model see your code?</a
+          ><a href="#part-2">From a question to a tested fix</a
+          ><a class="back" href="applications-lab.html">Try the Qwen lab</a
           ><a class="back" href="index.html">Back to the stack</a>
         </aside>
         <article class="article">
           <section id="part-1">
-            <h2>The model is only a component</h2>
-            <p>
-              A chatbot is an interface over a model, but useful AI software is
-              rarely just a text box. Applications manage user identity,
-              instructions, history, documents, retrieval, permissions, tool
-              calls, output validation and error handling. They make the model
-              useful for a particular job.
-            </p>
-            <p>
-              For example, a study assistant may retrieve passages from your
-              notes, send them with your question, and display a response with
-              citations. A coding assistant may read a repository and call tools
-              that edit or test code. None of this requires changing the model
-              weights on every request.
-            </p>
+            <h2>How does the model see your code?</h2>
+            <p>The model can suggest changing a minus sign to a plus sign. How did it see your function in the first place? If the chat app only sent the question, the model could make a good guess without ever reading your code.</p>
+            <p>An application can open the selected file, send the relevant lines with your request and show the proposed change as a diff. With permission, it can run tests and include their output in the reply.</p>
             <div class="figure">
               <span class="label">An application is a system</span>
               <div class="pipeline">
@@ -142,40 +127,32 @@
                   <b>Response</b><small>Validated output</small>
                 </div>
               </div>
-              <p class="caption">
-                The model is one component, rather than the entire application.
-              </p>
+              <p class="caption">Look for evidence at each step. A suggested fix and a passing test are different claims.</p>
             </div>
           </section>
           <section id="part-2">
-            <h2>The application module</h2>
-            <p>
-              Explore the agent loop, harness, retrieval, guardrails and product
-              architecture. Each is a separate topic, but all are built on the
-              same model inference service.
-            </p>
+            <h2>From a question to a tested fix</h2>
+            <p>Start with one tool call. Add retrieval when the right file is hard to find. Then decide how to review the change and what to do if a test fails. The final lab lets you inspect the HTTP requests behind those steps.</p>
             <div class="figure">
-              <span class="label">An application is a system</span>
+              <span class="label">Check the fix</span>
               <div class="pipeline">
                 <div class="node">
-                  <b>User</b><small>Task or question</small>
+                  <b>Read</b><small>add(a, b)</small>
                 </div>
                 <div class="connector" aria-hidden="true">›</div>
                 <div class="node">
-                  <b>Application</b><small>Context & policy</small>
+                  <b>Inspect</b><small>return a − b</small>
                 </div>
                 <div class="connector" aria-hidden="true">›</div>
                 <div class="node">
-                  <b>Model API</b><small>Token generation</small>
+                  <b>Propose</b><small>return a + b</small>
                 </div>
                 <div class="connector" aria-hidden="true">›</div>
                 <div class="node">
-                  <b>Response</b><small>Validated output</small>
+                  <b>Test</b><small>17 + 23 = 40</small>
                 </div>
               </div>
-              <p class="caption">
-                The model is one component, rather than the entire application.
-              </p>
+              <p class="caption">A useful result tells you what the app read, what it changed and which checks actually ran.</p>
             </div>
           </section>
         </article>
@@ -192,7 +169,7 @@
     <div class="wrap">
       <footer class="footer">
         <span>The AI Stack — an illustrated field guide</span
-        ><span>From electricity to intelligence.</span>
+        ><span>From a training example to a working app.</span>
       </footer>
     </div>
   </body>

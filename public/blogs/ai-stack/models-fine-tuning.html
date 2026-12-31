@@ -26,7 +26,7 @@
             ><a class="active" aria-current="location" href="models.html"
               >Models</a
             ><a href="applications.html">Applications</a>
-            <a href="applications-lab.html" title="Qwen 7B walkthrough">Run Through</a>
+            <a href="applications-lab.html" title="Qwen 7B walkthrough">Qwen lab</a>
           </div>
         </nav>
       </div>
@@ -35,12 +35,8 @@
       <section class="article-hero">
         <div>
           <span class="eyebrow">Layer 04 / Models / 06</span>
-          <h1>Adapt what already <em>learns.</em></h1>
-          <p class="lede">
-            A pretrained model is a starting point, not necessarily a usable
-            assistant. Adapt and align it with a task, then measure its
-            behavior.
-          </p>
+          <h1>Teach it to <em>reply.</em></h1>
+          <p class="lede">Ask a base model “What is 2 + 2?” and it might continue a worksheet with “What is 3 + 3?” How do we teach it to answer and then stop?</p>
         </div>
         <div class="chapter-meta">
           <span class="label">Position in the stack</span>
@@ -71,46 +67,26 @@
               title="Energy"
             ></a>
           </div>
-          <p>7 min read · Part 6 of 7</p>
+          <p>6 min read · Part 6 of 8</p>
         </div>
       </section>
       <div class="article-layout">
         <aside class="toc" aria-label="Chapter contents">
           <div class="toc-title label">In this chapter</div>
-          <a href="#part-1">Pretraining, fine-tuning and alignment</a
+          <a href="#part-1">Which weights change?</a
           ><a href="#part-2">Supervised fine-tuning (SFT)</a
           ><a href="#part-3">Preferences and reinforcement learning</a
-          ><a href="#part-4">Choose the adaptation method</a
+          ><a href="#part-4">When is fine-tuning useful?</a
           ><a class="back" href="models.html">Back to Models</a
           ><a class="back" href="index.html">Back to the stack</a>
         </aside>
         <article class="article">
           <section id="part-1">
-            <h2>Pretraining, fine-tuning and alignment</h2>
-            <p>
-              Pretraining learns patterns from a large corpus. Fine-tuning
-              begins with an existing checkpoint and adjusts parameters using
-              targeted data. Supervised fine-tuning teaches desired input-output
-              behavior; preference-based or reinforcement-learning-style
-              post-training can improve how models respond. The details vary by
-              model and recipe.
-            </p>
-            <p>
-              <strong>Full fine-tuning</strong> updates all or many original
-              parameters. <strong>LoRA</strong> instead freezes the original
-              weights and learns two smaller low-rank matrices, A and B. The
-              effective weight is the base matrix plus a scaled low-rank update.
-              <strong>QLoRA</strong> keeps the frozen base model quantized while
-              training adapters.
-            </p>
-            <div class="formula">W effective = W base + scaled BA</div>
-            <p>
-              Quantization is not the same as fine-tuning: it represents weights
-              more compactly, sometimes with accuracy trade-offs. Fine-tuning
-              changes behavior through training. Adapters are learned
-              modifications; they can be kept separate or merged where
-              supported.
-            </p>
+            <h2>Which weights change?</h2>
+            <p>During pre-training, a worksheet full of questions is a perfectly good example of text. During post-training we decide what counts as a good <em>reply</em>. We might want an answer in one sentence, a useful clarification when details are missing, or an admission that the answer is unknown.</p>
+            <p>There are two decisions here. What feedback will the model learn from? And which weights can we afford to update? Full fine-tuning can change the whole network. <a href="https://arxiv.org/abs/2106.09685">LoRA</a> freezes a base matrix W and learns two smaller matrices A and B whose product supplies an update.</p>
+            <div class="formula">W<sub>effective</sub> = W<sub>base</sub> + scale × BA</div>
+            <p>Say W is 4,096 by 4,096. It has 16,777,216 entries. With rank 8, A and B together need 8 × 4,096 + 4,096 × 8 = 65,536 trainable entries. The update can influence every output coordinate even though it has far fewer independent parameters.</p>
             <div class="figure">
               <span class="label">Base model versus adapters</span>
               <div class="matrix-combo">
@@ -178,111 +154,29 @@
                   </div>
                 </div>
               </div>
-              <p class="caption">
-                The shapes of low-rank adapters are much smaller than the full
-                base matrix.
-              </p>
+              <p class="caption">The wide matrix stays fixed. The narrow pair learns a correction. <a href="https://arxiv.org/abs/2305.14314">QLoRA</a> also stores the frozen base in a low-precision representation to reduce memory use.</p>
             </div>
           </section>
           <section id="part-2">
             <h2>Supervised fine-tuning (SFT)</h2>
-            <p>
-              SFT uses labeled examples such as prompts paired with desired
-              responses. The same next-token loss can be applied to the target
-              portion of each example. This teaches format, style and task
-              behavior. Fine-tuning is not a reliable substitute for retrieval
-              of frequently changing factual documents.
-            </p>
+            <p>Build a conversation with an explicit user turn and a teacher-written assistant turn. If the user asks “What does bank mean here?”, a good teacher might ask for the sentence. If the user adds “The river bank eroded”, the teacher can now explain that the soil beside the river wore away.</p>
+            <p>A chat template puts the turns in order with special markers. At each assistant position, the model sees the correct prefix and predicts the next token, including when to end the turn. This is called <strong>teacher forcing</strong>. In a common SFT setup the loss ignores the prompt positions. Backpropagation still carries information from the reply through the context that produced it.</p>
+            <p>Try the <a href="models-internals.html#post">two-token training exercise</a>. Then change the request. A useful model should also ask for context when “bank” appears in an unfamiliar ambiguous sentence.</p>
           </section>
           <section id="part-3">
             <h2>Preferences and reinforcement learning</h2>
-            <p>
-              Post-training may also use preferences between outputs. Methods
-              can optimize a policy using rewards or preferred responses, or
-              directly optimize preference objectives. Reward quality,
-              evaluation and unwanted side effects are important concerns.
-            </p>
+            <p>Suppose one answer says “a financial institution” and another asks for the surrounding sentence. A reviewer can prefer the second without writing the ideal reply. <a href="https://arxiv.org/abs/2203.02155">InstructGPT</a> used comparisons like these to train a reward model and then optimized the assistant using reinforcement learning. A reward model can learn to favour long, confident prose, so human preference alone doesn’t settle factual accuracy.</p>
+            <h3>What can we check automatically?</h3>
+            <p>For a program we can run tests. For a game we can observe a win. <a href="https://arxiv.org/abs/2501.12948">DeepSeek-R1</a> used verifiable feedback on reasoning tasks. In <a href="https://www.nature.com/articles/nature16961">AlphaGo</a>, self-play supplied game outcomes and search helped choose moves during play. Both illustrate a useful distinction. Training changes future behaviour. Spending more computation on the current problem can improve this one answer.</p>
+            <h3>Where does an assistant’s identity come from?</h3>
+            <p>Examples can teach a style and a system message can set a role. A model’s confident claim about its own version is weak evidence. Use the server’s model identifier. For actions such as sending a message, the application should check permissions independently of what the model says.</p>
           </section>
           <section id="part-4">
-            <h2>Choose the adaptation method</h2>
-            <p>
-              Full fine-tuning updates the base weights; adapters learn smaller
-              changes; QLoRA reduces memory by quantizing the base while
-              training adapters. Prompting and RAG require no parameter updates.
-              Choose based on whether you need behavior changes or access to
-              knowledge, and measure on held-out examples.
-            </p>
+            <h2>When is fine-tuning useful?</h2>
+            <p>If a help desk changes its opening hours, fetch the current hours from its records. If the assistant repeatedly ignores your reply format even with examples in the prompt, gather corrected conversations and test a fine-tune. Keep a separate set of examples to check whether other skills got worse.</p>
             <div class="figure">
-              <span class="label">Base model versus adapters</span>
-              <div class="matrix-combo">
-                <div style="flex: 2">
-                  <span>Frozen base W</span>
-                  <div class="matrix-grid" aria-hidden="true">
-                    <i style="--v: 0.27"></i><i style="--v: 0.19"></i
-                    ><i style="--v: 0.8"></i><i style="--v: 0.66"></i
-                    ><i style="--v: 0.1"></i><i style="--v: 0.44"></i
-                    ><i style="--v: 0.88"></i><i style="--v: 0.38"></i
-                    ><i style="--v: 0.12"></i><i style="--v: 0.71"></i
-                    ><i style="--v: 0.76"></i><i style="--v: 0.15"></i
-                    ><i style="--v: 0.31"></i><i style="--v: 0.87"></i
-                    ><i style="--v: 0.51"></i><i style="--v: 0.08"></i
-                    ><i style="--v: 0.59"></i><i style="--v: 0.84"></i
-                    ><i style="--v: 0.24"></i><i style="--v: 0.21"></i
-                    ><i style="--v: 0.82"></i><i style="--v: 0.63"></i
-                    ><i style="--v: 0.09"></i><i style="--v: 0.47"></i
-                    ><i style="--v: 0.88"></i><i style="--v: 0.35"></i
-                    ><i style="--v: 0.13"></i><i style="--v: 0.73"></i
-                    ><i style="--v: 0.74"></i><i style="--v: 0.14"></i
-                    ><i style="--v: 0.34"></i><i style="--v: 0.87"></i>
-                  </div>
-                </div>
-                <div style="flex: 0.6">
-                  <span>Adapter A</span>
-                  <div class="matrix-grid" aria-hidden="true">
-                    <i style="--v: 0.82"></i><i style="--v: 0.21"></i
-                    ><i style="--v: 0.24"></i><i style="--v: 0.84"></i
-                    ><i style="--v: 0.59"></i><i style="--v: 0.08"></i
-                    ><i style="--v: 0.51"></i><i style="--v: 0.87"></i
-                    ><i style="--v: 0.31"></i><i style="--v: 0.15"></i
-                    ><i style="--v: 0.76"></i><i style="--v: 0.71"></i
-                    ><i style="--v: 0.12"></i><i style="--v: 0.38"></i
-                    ><i style="--v: 0.88"></i><i style="--v: 0.44"></i
-                    ><i style="--v: 0.1"></i><i style="--v: 0.66"></i
-                    ><i style="--v: 0.8"></i><i style="--v: 0.19"></i
-                    ><i style="--v: 0.27"></i><i style="--v: 0.85"></i
-                    ><i style="--v: 0.56"></i><i style="--v: 0.08"></i
-                    ><i style="--v: 0.54"></i><i style="--v: 0.86"></i
-                    ><i style="--v: 0.29"></i><i style="--v: 0.17"></i
-                    ><i style="--v: 0.78"></i><i style="--v: 0.68"></i
-                    ><i style="--v: 0.1"></i><i style="--v: 0.41"></i>
-                  </div>
-                </div>
-                <div style="flex: 0.6">
-                  <span>Adapter B</span>
-                  <div class="matrix-grid" aria-hidden="true">
-                    <i style="--v: 0.37"></i><i style="--v: 0.12"></i
-                    ><i style="--v: 0.72"></i><i style="--v: 0.75"></i
-                    ><i style="--v: 0.14"></i><i style="--v: 0.33"></i
-                    ><i style="--v: 0.87"></i><i style="--v: 0.49"></i
-                    ><i style="--v: 0.08"></i><i style="--v: 0.61"></i
-                    ><i style="--v: 0.83"></i><i style="--v: 0.23"></i
-                    ><i style="--v: 0.22"></i><i style="--v: 0.82"></i
-                    ><i style="--v: 0.62"></i><i style="--v: 0.09"></i
-                    ><i style="--v: 0.48"></i><i style="--v: 0.87"></i
-                    ><i style="--v: 0.34"></i><i style="--v: 0.14"></i
-                    ><i style="--v: 0.74"></i><i style="--v: 0.73"></i
-                    ><i style="--v: 0.13"></i><i style="--v: 0.36"></i
-                    ><i style="--v: 0.88"></i><i style="--v: 0.46"></i
-                    ><i style="--v: 0.09"></i><i style="--v: 0.63"></i
-                    ><i style="--v: 0.82"></i><i style="--v: 0.21"></i
-                    ><i style="--v: 0.24"></i><i style="--v: 0.84"></i>
-                  </div>
-                </div>
-              </div>
-              <p class="caption">
-                The shapes of low-rank adapters are much smaller than the full
-                base matrix.
-              </p>
+              <span class="label">Save the base and adapter together</span>
+              <p class="caption">With adapters, record the exact base checkpoint as well as the learned correction. Load both for inference or use a compatible merged export.</p>
             </div>
           </section>
         </article>
@@ -299,7 +193,7 @@
     <div class="wrap">
       <footer class="footer">
         <span>The AI Stack — an illustrated field guide</span
-        ><span>From electricity to intelligence.</span>
+        ><span>From a training example to a working app.</span>
       </footer>
     </div>
   </body>

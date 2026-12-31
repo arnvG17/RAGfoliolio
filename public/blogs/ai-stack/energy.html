@@ -26,7 +26,7 @@
             ><a href="infrastructure.html">Infrastructure</a
             ><a href="models.html">Models</a
             ><a href="applications.html">Applications</a>
-            <a href="applications-lab.html" title="Qwen 7B walkthrough">Run Through</a>
+            <a href="applications-lab.html" title="Qwen 7B walkthrough">Qwen lab</a>
           </div>
         </nav>
       </div>
@@ -35,12 +35,8 @@
       <section class="article-hero">
         <div>
           <span class="eyebrow">Layer 01 / Energy</span>
-          <h1>Intelligence needs <em>energy.</em></h1>
-          <p class="lede">
-            Before a single token can be generated, a physical machine has to be
-            powered. Start here, with the invisible resource beneath everything
-            else.
-          </p>
+          <h1>Powering a <em>reply.</em></h1>
+          <p class="lede">A server draws power while it reads your prompt, generates a reply and waits for the next request. How much energy does that add up to?</p>
         </div>
         <div class="chapter-meta">
           <span class="label">Position in the stack</span>
@@ -71,14 +67,14 @@
               title="Energy"
             ></a>
           </div>
-          <p>6 min read</p>
+          <p>3 min read</p>
         </div>
       </section>
       <div class="article-layout">
         <aside class="toc" aria-label="Chapter contents">
           <div class="toc-title label">In this chapter</div>
           <a href="#part-1">From electricity to a token</a
-          ><a href="#part-2">Power is not the same as energy</a
+          ><a href="#part-2">How much energy in ten hours?</a
           ><a href="#part-3">The data center around the chip</a
           ><a href="#part-4">What changes when AI scales?</a
           ><a class="back" href="index.html">Back to the stack</a>
@@ -86,18 +82,8 @@
         <article class="article">
           <section id="part-1">
             <h2>From electricity to a token</h2>
-            <p>
-              An AI model is mathematical, but running it is physical.
-              Transistors switch, memory moves data, and every operation
-              consumes energy. A data center supplies electricity to processors,
-              networking, storage and cooling systems, all working together.
-            </p>
-            <p>
-              When you send a prompt, the service sends it to a machine. That
-              machine fetches data, executes arithmetic operations, and returns
-              tokens to you. Energy is not something the model understands; it
-              is what makes its computations possible.
-            </p>
+            <p>Ask a model to finish “The river bank …”. Before you see “eroded”, a machine has read millions or billions of numbers from memory and combined them to score possible endings.</p>
+            <p>Moving those numbers and switching transistors use electricity. Much of that energy becomes heat, which the facility must remove so the machine can keep working.</p>
             <div class="figure">
               <span class="label">From resource to result</span>
               <div class="pipeline">
@@ -117,27 +103,14 @@
                   <b>Tokens</b><small>Generated output</small>
                 </div>
               </div>
-              <p class="caption">
-                Every observable AI output rests on physical work.
-              </p>
+              <p class="caption">A token is a useful unit of text. The energy needed to produce one depends on the workload and the machine.</p>
             </div>
           </section>
           <section id="part-2">
-            <h2>Power is not the same as energy</h2>
-            <p>
-              <strong>Power</strong> (watts) is the rate at which electricity is
-              consumed. <strong>Energy</strong> (watt-hours or kilowatt-hours)
-              is total consumption over time. A 100 W machine running for 10
-              hours uses 1 kWh.
-            </p>
+            <h2>How much energy in ten hours?</h2>
+            <p>Power measures the rate at which equipment uses energy. A machine drawing a steady 1 kilowatt for three hours uses 3 kilowatt-hours. Two such machines running for half as long consume the same energy but need twice the power while running.</p>
             <div class="formula">Energy (kWh) = Power (kW) × Time (h)</div>
-            <p>
-              Training often runs many accelerators for an extended period.
-              Inference serves repeated requests, sometimes continuously.
-              Training is a large upfront workload; inference becomes an ongoing
-              operational workload. Either can dominate total consumption
-              depending on scale, utilization and model size.
-            </p>
+            <p>The calculator starts with 100 kW of IT equipment running for 10 hours. That’s 1,000 kWh for the computers. The facility needs another 200 kWh at a power usage effectiveness (PUE) of 1.2.</p>
             <div class="figure">
               <span class="label">Explore energy consumption</span>
               <div class="control-grid">
@@ -171,54 +144,23 @@
                   ><b id="facilityEnergy">1,200 kWh</b>
                 </div>
               </div>
-              <p class="caption">
-                Illustrative calculation, not a measured estimate for a
-                particular AI system.
-              </p>
+              <p class="caption">Keep the workload fixed and change PUE. The difference between the totals is the energy used by supporting equipment over this period.</p>
             </div>
           </section>
           <section id="part-3">
             <h2>The data center around the chip</h2>
-            <p>
-              A GPU is one component in a larger facility. Transformers and
-              servers need reliable electricity; network switches move
-              information; fans or liquid cooling remove heat; backup systems
-              guard against outages. Data centers also depend on connectivity,
-              physical space and supply chains.
-            </p>
-            <p>
-              Power usage effectiveness (PUE) compares total facility energy
-              with IT equipment energy. A PUE of 1.2 means an illustrative 100
-              kWh of IT work corresponds to 120 kWh at the facility boundary.
-            </p>
+            <p>Electricity reaches the servers through distribution equipment and power supplies. Fans, pumps or chillers remove heat. These systems consume energy even though they never predict a token.</p>
+            <p>Divide total facility energy by IT energy over the same period to get PUE. At 1.2 the overhead is 20% of IT energy, or about one sixth of the facility total.</p>
             <div class="callout">
               <span class="label">Key distinction</span>
-              <p>
-                Energy is not the same as carbon emissions. The emissions
-                associated with electricity vary with the grid, generation
-                sources, timing and accounting methods.
-              </p>
+              <p>The same number of kilowatt-hours can produce different emissions depending on where and when the electricity was generated.</p>
             </div>
           </section>
           <section id="part-4">
             <h2>What changes when AI scales?</h2>
-            <p>
-              More parameters, more training data, longer contexts and more
-              users can all demand more computation. Efficient hardware, smaller
-              models, quantization, batching and optimized software can reduce
-              resource consumption per task, but total demand also depends on
-              how often those tasks are performed.
-            </p>
-            <p>
-              A useful question is how much useful work can be obtained for a
-              given amount of electricity, under a particular quality and
-              latency constraint.
-            </p>
-            <p>
-              Your laptop and a hyperscale data center solve the same physical
-              problem at different scales. The next layer is the hardware that
-              converts electricity into the operations a model needs.
-            </p>
+            <p>During training, many devices can run together for a sustained period. For a chat service, demand changes throughout the day. A mostly idle server still draws power, so a simple energy-per-question estimate needs to account for utilization.</p>
+            <p>To compare two setups, give them the same prompts and quality target. Measure energy over the same period, count successful replies and check how long users waited. Shorter answers alone can make an unfair comparison look better.</p>
+            <p>The next question is where those kilowatt-hours go inside the machine. Start with the operation a chip repeats for nearly every layer of the model.</p>
           </section>
         </article>
       </div>
@@ -233,7 +175,7 @@
     <div class="wrap">
       <footer class="footer">
         <span>The AI Stack — an illustrated field guide</span
-        ><span>From electricity to intelligence.</span>
+        ><span>From a training example to a working app.</span>
       </footer>
     </div>
   </body>

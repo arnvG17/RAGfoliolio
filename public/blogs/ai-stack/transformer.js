@@ -15,8 +15,8 @@
   }
 
   choices("guess", index => {
-    el("guess-result").textContent = (index === 2 ? "Correct. " : "The page says “ Post”. ") +
-      "Token 3962 follows “ Single”. Its 4% probability gives a loss of −ln(0.04) ≈ 3.22.";
+    el("guess-result").textContent = (index === 2 ? "Correct. " : "The page continues with “ Post”. ") +
+      "The model gave the observed token (ID 3962) only 4%. Its loss is −ln(0.04) ≈ 3.22. Giving it more probability would lower that loss.";
   });
 
   const tokens = [
@@ -157,7 +157,7 @@
         strip(t.first, t.input[0]) + strip("bank", t.input[1])],
       [name + " before attention", "Rescale each row separately. Here the learned scale is one and bias is zero. Compare the two normalization choices below.",
         strip(t.first, t.X[0]) + strip("bank", t.X[1])],
-      ["Project each row", "Multiply each three-number row by a 3 × 2 matrix. The query for “bank” will be compared with both keys.",
+      ["Create queries, keys and values", "Multiply each three-number row by a 3 × 2 matrix. The query for “bank” will be compared with both keys.",
         strip("Q · bank", t.Q[1]) + t.K.map((key, i) =>
           strip("K · " + (i ? "bank" : t.first), key) + strip("V · " + (i ? "bank" : t.first), t.V[i])).join("") +
           matrices([["WQ", Wq], ["WK", Wk], ["WV", Wv]])],
@@ -176,12 +176,12 @@
         </details>`],
       ["Add context to “bank”", el("mute").checked
         ? "Attention is bypassed. The update is zero, so only the original embedding passes through."
-        : "The output projection maps two values back to three. Add the result to the original embedding.",
+        : "The attention head returns two numbers. The output projection turns them into three so we can add the update to the original embedding.",
         strip("Original", t.input[1]) + strip("Update", t.delta) + strip("Sum", t.residual) + matrices([["WO", Wo]])],
-      ["Process one position", "Normalize again. Expand from three to four coordinates, use ReLU to zero negative values, then project down to three and add the residual.",
+      ["Transform the features at one position", "Normalize again. Expand from three to four coordinates, use ReLU to zero negative values, then project down to three and add the residual.",
         strip(name, t.norm) + strip("After ReLU", t.hidden) + strip("MLP update", t.mlp) + strip("Sum", add(t.residual, t.mlp)) +
         matrices([["Up", up], ["Down", down]])],
-      ["Score the vocabulary", "Normalize the sum, then take its dot product with each output row. Softmax converts the three logits to the probabilities below.",
+      ["Which ending is most likely?", "Normalize the sum, then take its dot product with each output row. Softmax converts the three logits to the probabilities below.",
         strip("Final vector", t.final) + strip("Logits", t.logits) + bars(t.probs) +
         matrices(endings.map((word, i) => [word, [head[i]]]))],
     ];

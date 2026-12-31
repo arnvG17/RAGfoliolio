@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Train a language model | The AI Stack</title>
+    <title>Pre-training a base model | The AI Stack</title>
     <script src="./appearance.js"></script>
     <link rel="stylesheet" href="./guide.css" />
     <script defer src="./interactions.js"></script>
@@ -26,7 +26,7 @@
             ><a class="active" aria-current="location" href="models.html"
               >Models</a
             ><a href="applications.html">Applications</a>
-            <a href="applications-lab.html" title="Qwen 7B walkthrough">Run Through</a>
+            <a href="applications-lab.html" title="Qwen 7B walkthrough">Qwen lab</a>
           </div>
         </nav>
       </div>
@@ -35,12 +35,8 @@
       <section class="article-hero">
         <div>
           <span class="eyebrow">Layer 04 / Models / 04</span>
-          <h1>How models <em>learn.</em></h1>
-          <p class="lede">
-            From initialized tensors to learned language patterns: the complete
-            training loop, then the distinction between pretraining and
-            post-training.
-          </p>
+          <h1>Train a <em>base model.</em></h1>
+          <p class="lede">A page gives us the next token for free. The expensive part is figuring out how to change billions of numbers so the model predicts it more often.</p>
         </div>
         <div class="chapter-meta">
           <span class="label">Position in the stack</span>
@@ -71,77 +67,38 @@
               title="Energy"
             ></a>
           </div>
-          <p>9 min read · Part 4 of 7</p>
+          <p>5 min read · Part 4 of 8</p>
         </div>
       </section>
       <div class="article-layout">
         <aside class="toc" aria-label="Chapter contents">
           <div class="toc-title label">In this chapter</div>
-          <a href="#part-1">What do we train on?</a
-          ><a href="#part-2">How training actually happens</a
-          ><a href="#part-3">The learning state</a
-          ><a href="#part-4">Evaluate generalization</a
+          <a href="#part-1">One sentence, three targets</a
+          ><a href="#part-2">One training step</a
+          ><a href="#part-3">What takes up memory?</a
+          ><a href="#part-4">Try an unfamiliar sentence</a
           ><a class="back" href="models.html">Back to Models</a
           ><a class="back" href="index.html">Back to the stack</a>
         </aside>
         <article class="article">
           <section id="part-1">
-            <h2>What do we train on?</h2>
-            <p>
-              Language model pretraining starts with a corpus and a tokenizer.
-              Text is cleaned and filtered according to the training recipe,
-              split into token sequences, and batched. The next token at each
-              position provides a self-supervised target. The objective is to
-              predict these targets using only permissible context.
-            </p>
-            <p>
-              Dataset quality, diversity, deduplication, permissions and
-              evaluation matter. The model can reproduce errors in data, and
-              high training loss reduction alone does not guarantee usefulness
-              or safety.
-            </p>
+            <h2>One sentence, three targets</h2>
+            <p>Take “the river bank eroded” and pretend each word takes one token. Feed the model <strong>the · river · bank</strong>. Shift that sequence one place to obtain the targets <strong>river · bank · eroded</strong>. Three positions now give three practice problems. A causal attention mask keeps each position from reading ahead.</p>
+            <p>Group several sequences into a batch. Repeated pages can give a single phrase too much influence, and a test question copied into training can inflate the score. Remove duplicates and reserve evaluation documents before training. <a href="https://huggingface.co/spaces/HuggingFaceFW/blogpost-fineweb-v1">FineWeb’s filtering examples</a> show how these choices change the corpus.</p>
           </section>
           <section id="part-2">
-            <h2>How training actually happens</h2>
-            <p>
-              A causal language model trains by predicting the next token at
-              each position of a sequence. For the sentence “The cat sat on the
-              mat”, the model sees earlier tokens and learns to predict later
-              ones. The causal mask prevents future tokens from leaking into the
-              prediction.
-            </p>
+            <h2>One training step</h2>
+            <p>Suppose the model gives “eroded” only 10% probability after “the river bank”. Here’s what happens during one training step.</p>
             <ol>
-              <li>
-                <strong>Forward pass:</strong> compute embeddings, Q/K/V,
-                attention, feed-forward activations and logits using the current
-                weights.
-              </li>
-              <li>
-                <strong>Loss:</strong> compare predicted probabilities with the
-                correct next token. If the correct token receives probability
-                0.1, its cross-entropy loss is −ln(0.1) ≈ 2.30.
-              </li>
-              <li>
-                <strong>Backpropagation:</strong> compute gradients of loss with
-                respect to trainable parameters.
-              </li>
-              <li>
-                <strong>Optimizer step:</strong> modify weights according to
-                gradients and learning rate. Repeat over many examples.
-              </li>
+              <li><strong>Predict.</strong> Run the batch through the embedding table, transformer blocks and output layer. Every position produces scores for the vocabulary.</li>
+              <li><strong>Measure the error.</strong> For “eroded”, the loss is −ln(0.10) ≈ 2.30. Average the losses across the positions we’re training on.</li>
+              <li><strong>Work backwards.</strong> Backpropagation calculates how each trainable weight affects that average.</li>
+              <li><strong>Update.</strong> The optimizer uses those gradients and a learning rate to change the weights. The next batch gets the updated model.</li>
             </ol>
-            <p>
-              Q, K and V also exist during training. They are transient
-              activations, sometimes retained or recomputed for backward
-              computation. Training often stores or reconstructs activations,
-              gradients and optimizer states in memory.
-            </p>
+            <p>The backward pass needs intermediate results from the forward pass. For instance, the gradient for a projection depends on the input it received. Keeping those inputs in memory saves time. Recomputing some of them saves memory.</p>
             <div class="figure">
               <span class="label">Train one weight yourself</span>
-              <p>
-                Input = 2. Desired output = 1. Prediction = 2 × weight. Loss = ½
-                × (prediction − target)².
-              </p>
+              <p>Try the same update with one weight w. Predict 2w and aim for 1. To make the arithmetic easy we’ll use squared error here, L = ½(2w − 1)². Its slope is 2(2w − 1).</p>
               <div class="readout">
                 <div class="stat">
                   <small>CURRENT WEIGHT</small><b id="trainWeight">0.2000</b>
@@ -167,22 +124,12 @@
                 ><button id="trainReset" class="secondary">Reset</button>
               </div>
               <p class="caption">Steps: <span id="steps">0</span></p>
-              <p class="caption">
-                A miniature gradient descent example, not a real language-model
-                run.
-              </p>
+              <p class="caption">At w = 0.2 the slope is −1.2. A learning rate of 0.10 moves w to 0.32, so the next prediction is 0.64. Reset, change the rate and count the steps to reach 0.99.</p>
             </div>
           </section>
           <section id="part-3">
-            <h2>The learning state</h2>
-            <p>
-              Parameters exist in accelerator memory or across devices. Training
-              also holds activations, gradients and optimizer states. Gradients
-              guide updates; optimizer states help compute them. Checkpoints
-              save learned tensors and may separately include optimizer state
-              for resuming training. Ordinary inference loads the final weights
-              but does not update them.
-            </p>
+            <h2>What takes up memory?</h2>
+            <p>To pause and resume a run, save the learned weights, the optimizer’s running statistics, the step number and other training state. To generate text you can leave the optimizer behind. That difference helps explain why a model might run on your laptop even when training it would exceed the available memory.</p>
             <div class="figure">
               <span class="label">Illustrative training memory subtotal</span>
               <div class="bars">
@@ -191,51 +138,45 @@
                   <div class="bartrack">
                     <div class="barfill" style="width: 25%"></div>
                   </div>
-                  <span class="val">30.5GB</span>
+                  <span class="val">30.48 GB</span>
                 </div>
                 <div class="barrow">
                   <span>Gradients</span>
                   <div class="bartrack">
                     <div class="barfill" style="width: 25%"></div>
                   </div>
-                  <span class="val">30.5GB</span>
+                  <span class="val">30.48 GB</span>
                 </div>
                 <div class="barrow">
                   <span>Adam states</span>
                   <div class="bartrack">
                     <div class="barfill" style="width: 50%"></div>
                   </div>
-                  <span class="val">60.9GB</span>
+                  <span class="val">60.96 GB</span>
                 </div>
               </div>
               <div class="statgrid">
                 <div class="stat">
-                  <b>4.7GB</b><small>Example Q4 file</small>
+                  <b>3.81 GB</b><small>4-bit weights only</small>
                 </div>
-                <div class="stat"><b>30.5GB</b><small>FP32 weights</small></div>
+                <div class="stat"><b>30.48 GB</b><small>FP32 weights</small></div>
                 <div class="stat">
-                  <b>121.8GB</b><small>Full-training subtotal</small>
+                  <b>121.92 GB</b><small>Full-training subtotal</small>
                 </div>
               </div>
-              <p class="caption">
-                Example from the supplied notes. Actual memory varies.
-              </p>
+              <p class="caption">For 7.62 billion parameters at four bytes each, weights and gradients each need 30.48 GB. Adam keeps two more arrays in this example. The subtotal excludes activations, temporary buffers and other overhead. The four-bit figure is an ideal weight-only estimate.</p>
             </div>
           </section>
           <section id="part-4">
-            <h2>Evaluate generalization</h2>
-            <p>
-              Use held-out validation data, task-specific benchmarks, manual
-              review and targeted tests. Overfitting means a model performs well
-              on training examples but poorly on new examples. Learning curves
-              and evaluations help guide architecture and training choices.
-            </p>
+            <h2>Try an unfamiliar sentence</h2>
+            <p>Try “Floods damaged the river …” on a held-out page. Does the model assign more probability to the actual continuation than it did before training? Track the average loss across many new pages. If training loss keeps falling while validation loss rises, the model may be memorizing details that don’t transfer.</p>
+            <p>A base model can score well on this test and still respond to a question with another question. Once we’ve saved its weights, we can change the examples and teach it to take the assistant’s turn.</p>
           </section>
         </article>
       </div>
       <nav class="article-nav" aria-label="Chapter navigation">
         <a href="models-internals.html"
-          ><span class="label">Previous</span><b>Open up an LLM</b></a
+          ><span class="label">Previous</span><b>How an LLM becomes an assistant</b></a
         ><a href="models-files.html"
           ><span class="label">Continue reading</span
           ><b>Files & model formats</b></a
@@ -245,7 +186,7 @@
     <div class="wrap">
       <footer class="footer">
         <span>The AI Stack — an illustrated field guide</span
-        ><span>From electricity to intelligence.</span>
+        ><span>From a training example to a working app.</span>
       </footer>
     </div>
   </body>

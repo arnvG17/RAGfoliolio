@@ -26,7 +26,7 @@
             ><a class="active" aria-current="location" href="models.html"
               >Models</a
             ><a href="applications.html">Applications</a>
-            <a href="applications-lab.html" title="Qwen 7B walkthrough">Run Through</a>
+            <a href="applications-lab.html" title="Qwen 7B walkthrough">Qwen lab</a>
           </div>
         </nav>
       </div>
@@ -35,11 +35,8 @@
       <section class="article-hero">
         <div>
           <span class="eyebrow">Layer 04 / Models / 07</span>
-          <h1>From weights to <em>answers.</em></h1>
-          <p class="lede">
-            Training creates the learned numbers. Inference uses them, turning
-            an input into a sequence of outputs without changing the base model.
-          </p>
+          <h1>What a reply <em>costs.</em></h1>
+          <p class="lede">You press Send. There’s a pause, then the answer arrives a few tokens at a time. What happens during the pause, and why does the rest take so long?</p>
         </div>
         <div class="chapter-meta">
           <span class="label">Position in the stack</span>
@@ -70,7 +67,7 @@
               title="Energy"
             ></a>
           </div>
-          <p>10 min read · Part 7 of 7</p>
+          <p>6 min read · Part 7 of 8</p>
         </div>
       </section>
       <div class="article-layout">
@@ -81,26 +78,15 @@
           ><a href="#part-3">The KV cache</a
           ><a href="#part-4">Runtimes and serving engines</a
           ><a href="#part-5">What determines the user experience?</a
-          ><a href="#part-6">Run a model on a CPU or Linux server</a
+          ><a href="#cost">Estimate a daily bill</a><a href="#part-6">Run a model on a CPU or Linux server</a
           ><a class="back" href="models.html">Back to Models</a
           ><a class="back" href="index.html">Back to the stack</a>
         </aside>
         <article class="article">
           <section id="part-1">
             <h2>What happens after you send a message?</h2>
-            <p>
-              The application builds the input (including instructions and
-              relevant context). A tokenizer splits it into token IDs. The
-              runtime loads the necessary model tensors into memory and executes
-              the transformer layers.
-            </p>
-            <p>
-              The output head produces logits, which are converted into token
-              probabilities. A decoding method chooses a token, which becomes
-              part of the next input. This repeats until the system reaches an
-              end condition or output limit. The tokenizer eventually turns
-              token IDs back into readable text.
-            </p>
+            <p>Suppose you ask “What does bank mean here?” The app can include your earlier sentence, “The river bank eroded”, along with its instructions. The chat template marks each turn. The tokenizer converts that entire string to IDs, which the runtime passes to the model.</p>
+            <p>At the last prompt position the output layer produces a score for each token. Greedy decoding picks the largest. Sampling uses probabilities, often after dividing scores by a temperature. Lower temperatures concentrate probability on the strongest candidates. Try the <a href="models-lab.html#train">temperature experiment</a> with the same trained weights.</p>
             <div class="figure">
               <span class="label">The generation pipeline</span>
               <div class="pipeline">
@@ -118,28 +104,13 @@
                   <b>Repeat</b><small>Until stop condition</small>
                 </div>
               </div>
-              <p class="caption">
-                Autoregressive generation repeatedly selects a token using the
-                existing context.
-              </p>
+              <p class="caption">If the model selects “The”, the next prediction conditions on the prompt plus “The”. The loop ends at a stop marker, a length limit or an interruption.</p>
             </div>
           </section>
           <section id="part-2">
             <h2>Prefill and decode</h2>
-            <p>
-              During <strong>prefill</strong>, the model processes the supplied
-              prompt. Many token positions can be computed together while
-              respecting the causal mask. During autoregressive
-              <strong>decode</strong>, the model generates one new position per
-              sequence at a time; the next token cannot be known until the
-              previous one is selected.
-            </p>
-            <p>
-              Prefill tends to be compute-intensive for long or batched inputs.
-              Decode can be memory-bandwidth-limited because each generation
-              step needs to read weights and access cached context. Real
-              performance depends on hardware, model, batch size and runtime.
-            </p>
+            <p><strong>Prefill</strong> runs the prompt through the network. The prompt is already known, so the hardware can work on many positions in parallel while the causal mask preserves their order. The last position supplies the first reply token’s scores.</p>
+            <p><strong>Decode</strong> feeds the chosen token back in to predict the next one. For a single conversation we have to wait for each choice. Reading billions of weights over and over can limit the speed. Batching several conversations lets a server reuse those reads.</p>
             <div class="figure">
               <span class="label">Prefill vs decode</span>
               <div class="label">Prefill all prompt positions</div>
@@ -157,37 +128,20 @@
                 ><span class="token">the</span
                 ><span class="token new">mat</span>
               </div>
-              <p class="caption">
-                This visual uses word-like tokens for clarity; real tokenization
-                may split words.
-              </p>
+              <p class="caption">Here “mat” is the first selected continuation. The diagram uses words as tokens to make the order easy to see.</p>
             </div>
           </section>
           <section id="part-3">
             <h2>The KV cache</h2>
-            <p>
-              Remember the learned WK and WV weights from the model chapter? At
-              each layer, these weights project the current token
-              representations into K and V activations. During inference, the
-              runtime keeps those activations for earlier tokens so it does not
-              recalculate them on every single decode step.
-            </p>
-            <p>
-              New query activations attend to the cached keys and values. Each
-              additional token contributes new cache entries. KV cache capacity
-              therefore grows with context length, number of layers, KV heads,
-              head dimension, precision and number of concurrent sequences.
-            </p>
+            <p>During prefill, each attention layer calculates keys and values for the prompt. Earlier positions can’t see new tokens, so their keys and values stay valid as the reply grows. The runtime retains them in a <strong>KV cache</strong>.</p>
+            <p>The new query compares itself with stored keys and combines their values. This saves recomputing earlier rows, but reading a long cache still takes time. For a fixed model, the learned projection matrices are shared across requests. The cached vectors depend on this particular text.</p>
             <div class="formula">
               Cache bytes ≈ 2 × layers × tokens × KV heads × head dim × bytes
               per value
             </div>
             <div class="figure">
               <span class="label">Watch the KV cache grow</span>
-              <p>
-                Simulate adding a token to a prefilled sequence. Each position
-                contributes a cached K and V pair per layer.
-              </p>
+              <p>Advance one position. In this 28-layer example each token adds 28 sets of keys and values. Each set can contain several heads.</p>
               <div id="kvTokens" class="token-list"></div>
               <div class="readout">
                 <div class="stat">
@@ -201,35 +155,14 @@
                 <button id="kvNext">Decode next token</button
                 ><button class="secondary" id="kvReset">Reset prompt</button>
               </div>
-              <p class="caption">
-                Conceptual simulation; outputs are scripted, not generated by a
-                model.
-              </p>
+              <p class="caption">The sequence is scripted. For Qwen2.5-Coder-7B with four KV heads, 128 entries per head and two bytes per entry, one position adds 56 KiB. At 4,096 positions that’s 224 MiB per sequence.</p>
             </div>
           </section>
           <section id="part-4">
             <h2>Runtimes and serving engines</h2>
-            <p>
-              A runtime knows how to read a compatible checkpoint, build the
-              operations, manage memory and execute them.
-              <strong>llama.cpp</strong> is widely used for efficient local
-              inference with GGUF models and device-specific backends.
-              <strong>vLLM</strong> focuses on high-throughput serving,
-              efficient cache management and batching. Other runtimes focus on
-              particular hardware or model formats.
-            </p>
-            <p>
-              An inference server wraps execution in an interface such as an
-              HTTP API. It handles requests, scheduling, model loading,
-              concurrency, streaming, errors and resource limits. The client
-              application does not need to know where each matrix multiplication
-              happened.
-            </p>
-            <p>
-              Serving a small model on a laptop and serving a large model on a
-              cluster share the same abstract flow. Hardware, memory management,
-              availability and latency differ.
-            </p>
+            <p>A runtime loads the checkpoint and executes the layers. On a laptop it might put part of the model in system RAM and part in GPU memory. If the pieces need to travel between devices frequently, those transfers can slow generation.</p>
+            <p>A server adds a queue and an API. It can batch compatible requests, allocate cache space and stream partial text back to the app. Cancelled requests should release their cache so another user can start.</p>
+            <p>To diagnose a slow reply, try a short prompt twice with the model already loaded. Then paste a long document and keep the requested answer short. A longer initial pause points you toward prompt processing or queuing.</p>
             <div class="figure">
               <span class="label">A practical deployment</span>
               <div class="pipeline">
@@ -247,22 +180,14 @@
                   <b>Accelerator</b><small>Memory and compute</small>
                 </div>
               </div>
-              <p class="caption">
-                Client, server, runtime and hardware are separate concerns, even
-                on one computer.
-              </p>
+              <p class="caption">Streaming makes the first words visible sooner. The server still has to generate the rest.</p>
             </div>
           </section>
           <section id="part-5">
             <h2>What determines the user experience?</h2>
-            <p>
-              <strong>Time to first token</strong> reflects prompt handling,
-              queueing and prefill. <strong>Tokens per second</strong> measures
-              generation speed. <strong>Throughput</strong> measures useful work
-              across requests. Cost per token and quality also matter.
-            </p>
-            <h3>Why can a short question cost so much?</h3>
-            <p>The model may also receive the conversation history, instructions and documents retrieved by the app. Those tokens add to prefill. A long reply then requires many sequential decoding steps, even when the weights stay fixed.</p>
+            <p>Measure <strong>time to first token</strong> and <strong>tokens per second</strong> separately. A two-second wait followed by 100 more tokens at 20 tokens per second takes about seven seconds overall.</p>
+            <h3 id="cost">Why can a short question cost so much?</h3>
+            <p>A ten-word question can carry thousands of input tokens if the app also sends previous messages and retrieved documents. For a metered API, multiply each token count by its own rate, add the two costs and multiply by daily requests.</p>
             <div class="figure">
               <span class="label">Estimate a day of inference</span>
               <div class="control-grid">
@@ -284,34 +209,16 @@
                 <div class="stat"><small>OUTPUT / DAY</small><b id="billReplyCost">$20</b></div>
               </div>
               <p id="billTotal" role="status"></p>
-              <p class="caption">Illustrative rates of $1 per million input tokens and $4 per million output tokens. This example assumes identical requests by length and no cache discounts. A self-hosted service pays for hardware time and capacity.</p>
+              <p class="caption">This calculator assumes $1 per million input tokens and $4 per million output tokens. These are example rates. It excludes caching discounts, tool charges and any separately billed reasoning.</p>
             </div>
-            <p>Try doubling the output length while keeping the prompt fixed. Only the output charge doubles. A shorter answer can also finish sooner. For repeated instructions, caching can reduce the work spent processing the same prefix.</p>
+            <p>At the defaults, 20 million input tokens cost $20 and 5 million output tokens cost another $20. Double only the reply length. The total rises to $60. With local inference, estimate machine time, electricity and hardware costs instead.</p>
           </section>
           <section id="part-6">
             <h2>Run a model on a CPU or Linux server</h2>
-            <p>
-              Choose a model compatible with the available memory and the
-              runtime. Download a checkpoint you are allowed to use, or a
-              corresponding GGUF, and install a compatible runtime. On Linux, a
-              llama.cpp build with its CLI available can run a GGUF on CPU;
-              exact installation commands and flags depend on the installed
-              version and build.
-            </p>
+            <p>For a first CPU run, install <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> and download a compatible GGUF checkpoint that leaves RAM free for the OS and cache. Replace <code>./model.gguf</code> below with its path.</p>
             <pre><code>llama-cli -m ./model.gguf -p "Explain matrix multiplication." -n 128</code></pre>
-            <p>
-              The model file remains on disk; the runtime maps or reads its
-              tensors into memory. CPU cores execute operations using RAM, or a
-              GPU backend can offload supported operations and tensors to VRAM.
-              Prefill builds KV activations; decode appends new ones as it
-              generates tokens.
-            </p>
-            <p>
-              For a GPU serving deployment, a runtime such as vLLM may host a
-              compatible model behind an API. Check the model, hardware and
-              runtime documentation for compatibility; compare memory use,
-              latency and quality.
-            </p>
+            <p>The command requests up to 128 generated tokens. Run it twice and compare the prompt evaluation speed with generation speed. For a graphical local setup, try <a href="https://lmstudio.ai/">LM Studio</a>.</p>
+            <p>Ready to trace a real request? The <a href="applications-lab.html#part-3">Qwen walkthrough</a> starts a local Linux server and shows the formatted prompt, token IDs and reply. First, the model lab lets you compare two architectures without downloading weights.</p>
           </section>
         </article>
       </div>
@@ -321,14 +228,14 @@
           ><b>Fine-tuning & post-training</b></a
         ><a href="models-lab.html"
           ><span class="label">Continue reading</span
-          ><b>Inside a language model</b></a
+          ><b>Model experiments</b></a
         >
       </nav>
     </main>
     <div class="wrap">
       <footer class="footer">
         <span>The AI Stack — an illustrated field guide</span
-        ><span>From electricity to intelligence.</span>
+        ><span>From a training example to a working app.</span>
       </footer>
     </div>
   </body>

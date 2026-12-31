@@ -6,7 +6,8 @@
     <title>Open up an LLM | The AI Stack</title>
     <script src="./appearance.js"></script>
     <link rel="stylesheet" href="./guide.css" />
-    <script defer src="./interactions.js"></script>
+    <link rel="stylesheet" href="./transformer.css" />
+    <script defer src="./transformer.js"></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -35,11 +36,8 @@
       <section class="article-hero">
         <div>
           <span class="eyebrow">Layer 04 / Models / 03</span>
-          <h1>How a model <em>learns.</em></h1>
-          <p class="lede">
-            A language model is an architecture containing learned numerical
-            parameters that transform tokens into predictions.
-          </p>
+          <h1>Open up an <em>LLM.</em></h1>
+          <p class="lede">How does a model go from finishing a web page to answering your question? Follow one prediction through two stages of training.</p>
         </div>
         <div class="chapter-meta">
           <span class="label">Position in the stack</span>
@@ -70,420 +68,202 @@
               title="Energy"
             ></a>
           </div>
-          <p>12 min read · Part 3 of 7</p>
+          <p>12 min read · Part 3 of 8</p>
         </div>
+      </section>
+      <section class="lesson-map" aria-label="Two stages of training">
+        <div class="lecture">
+          <div>
+            <span class="eyebrow">Andrej Karpathy · Lecture notes</span>
+            <h2>Deep Dive into LLMs like ChatGPT</h2>
+          </div>
+          <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI">Watch the lecture ↗</a>
+        </div>
+        <div class="stage-pair">
+          <a href="#part-1">
+            <span class="label">01 / Learn from documents</span>
+            <h2>Pre-training</h2>
+            <div class="sketch" aria-hidden="true">
+              <div class="pieces"><span>|<small>91</small></span><span>View<small>860</small></span><span>ing<small>287</small></span><span> Single<small>11579</small></span></div>
+              <span class="arrow">↓</span>
+              <div class="answer">“ Post” <small>3962</small></div>
+            </div>
+            <p>A page contains “|Viewing Single Post”. Hide the last token. How much probability did the model give the missing piece?</p>
+            <b>Follow the weights →</b>
+          </a>
+          <a href="#post">
+            <span class="label">02 / Learn from feedback</span>
+            <h2>Post-training</h2>
+            <div class="sketch" aria-hidden="true">
+              <div class="message">What is 2 + 2?</div>
+              <span class="arrow">↓</span>
+              <div class="message answer">2 + 2 = 4</div>
+            </div>
+            <p>A person asks a question. Show the model a helpful reply, then compare different answers to teach it which ones work better.</p>
+            <b>Build an assistant →</b>
+          </a>
+        </div>
+        <p class="credit">Examples adapted from Karpathy’s Excalidraw. Both stages update weights. <a href="#inference">Inference</a> uses the resulting model.</p>
       </section>
       <div class="article-layout">
         <aside class="toc" aria-label="Chapter contents">
           <div class="toc-title label">In this chapter</div>
-          <a href="#part-1">The architecture and the weights</a
-          ><a href="#part-2">What is inside the parameters?</a
-          ><a href="#part-3">Attention: WQ is not Q</a
-          ><a href="#part-4">Dissect a real open-weight checkpoint</a
-          ><a class="back" href="models.html">Back to Models</a
-          ><a class="back" href="index.html">Back to the stack</a>
+          <a href="#part-1">Pre-training</a>
+          <a href="#part-2">Tokens &amp; embeddings</a>
+          <a href="#part-3">Inside a transformer</a>
+          <a href="#update">Learning from errors</a>
+          <a href="#part-4">A real checkpoint</a>
+          <a href="#post">Post-training</a>
+          <a href="#inference">Inference</a>
+          <a class="back" href="models.html">Back to Models</a>
         </aside>
         <article class="article">
           <section id="part-1">
-            <h2>The architecture and the weights</h2>
-            <p>
-              The architecture is the blueprint: the operations and connections
-              defined in code. Weights are the adjustable numbers inside those
-              operations. Before training, the tensors already exist, usually
-              initialized with small random values and predefined scales or
-              biases. Training discovers useful values; it does not invent
-              matrix shapes at each training step.
-            </p>
-            <p>
-              Take Qwen2.5-Coder-7B from our notes, a roughly 7.62B-parameter
-              transformer with 28 blocks and a hidden size of 3,584. Each block
-              has its own attention and feed-forward matrices. Embedding and
-              output-head matrices map tokens to and from vectors.
-            </p>
-            <div class="figure">
-              <span class="label">Inside a transformer model</span>
-              <div class="pipeline">
-                <div class="node">
-                  <b>Embedding</b><small>Token → vector</small>
-                </div>
-                <div class="connector" aria-hidden="true">›</div>
-                <div class="node">
-                  <b>Transformer × N</b><small>Attention + MLP</small>
-                </div>
-                <div class="connector" aria-hidden="true">›</div>
-                <div class="node">
-                  <b>Normalization</b><small>Scale activations</small>
-                </div>
-                <div class="connector" aria-hidden="true">›</div>
-                <div class="node">
-                  <b>Output head</b><small>Vector → logits</small>
-                </div>
+            <span class="eyebrow">01 / Pre-training</span>
+            <h2>Where do the answers come from?</h2>
+            <p>Open a book halfway through a sentence. Cover the next word with your thumb. You can make a guess, lift your thumb and check it. A language model gets billions of practice questions this way. Each document supplies its own answers.</p>
+            <p>Start with a <strong>corpus</strong>, a collection of documents. A web crawl might contain a physics textbook, a recipe and a million copies of the same cookie notice. Extract the text, filter low-quality pages, remove duplicates and set aside documents for evaluation. The mix determines which patterns the model gets to practice. <a href="https://huggingface.co/spaces/HuggingFaceFW/blogpost-fineweb-v1">See how FineWeb filtered its crawl</a>.</p>
+            <div class="figure exercise">
+              <span class="label">Karpathy’s board / One training example</span>
+              <p>Which token did the page actually contain after <strong>|Viewing Single</strong>? Use the example at the top of the chapter.</p>
+              <div class="choices" id="guess">
+                <button>Direction · 2%</button><button>Case · 1%</button><button>Post · 4%</button>
               </div>
-              <div class="matrix-combo" style="margin-top: 23px">
-                <div>
-                  <span>Initialized W</span>
-                  <div class="matrix-grid" aria-hidden="true">
-                    <i style="--v: 0.27"></i><i style="--v: 0.19"></i
-                    ><i style="--v: 0.8"></i><i style="--v: 0.66"></i
-                    ><i style="--v: 0.1"></i><i style="--v: 0.44"></i
-                    ><i style="--v: 0.88"></i><i style="--v: 0.38"></i
-                    ><i style="--v: 0.12"></i><i style="--v: 0.71"></i
-                    ><i style="--v: 0.76"></i><i style="--v: 0.15"></i
-                    ><i style="--v: 0.31"></i><i style="--v: 0.87"></i
-                    ><i style="--v: 0.51"></i><i style="--v: 0.08"></i
-                    ><i style="--v: 0.59"></i><i style="--v: 0.84"></i
-                    ><i style="--v: 0.24"></i><i style="--v: 0.21"></i
-                    ><i style="--v: 0.82"></i><i style="--v: 0.63"></i
-                    ><i style="--v: 0.09"></i><i style="--v: 0.47"></i
-                    ><i style="--v: 0.88"></i><i style="--v: 0.35"></i
-                    ><i style="--v: 0.13"></i><i style="--v: 0.73"></i
-                    ><i style="--v: 0.74"></i><i style="--v: 0.14"></i
-                    ><i style="--v: 0.34"></i><i style="--v: 0.87"></i>
-                  </div>
-                </div>
-                <div>
-                  <span>Learned W</span>
-                  <div class="matrix-grid" aria-hidden="true">
-                    <i style="--v: 0.54"></i><i style="--v: 0.08"></i
-                    ><i style="--v: 0.56"></i><i style="--v: 0.85"></i
-                    ><i style="--v: 0.27"></i><i style="--v: 0.19"></i
-                    ><i style="--v: 0.8"></i><i style="--v: 0.66"></i
-                    ><i style="--v: 0.1"></i><i style="--v: 0.44"></i
-                    ><i style="--v: 0.88"></i><i style="--v: 0.38"></i
-                    ><i style="--v: 0.12"></i><i style="--v: 0.71"></i
-                    ><i style="--v: 0.76"></i><i style="--v: 0.15"></i
-                    ><i style="--v: 0.31"></i><i style="--v: 0.87"></i
-                    ><i style="--v: 0.51"></i><i style="--v: 0.08"></i
-                    ><i style="--v: 0.59"></i><i style="--v: 0.84"></i
-                    ><i style="--v: 0.24"></i><i style="--v: 0.21"></i
-                    ><i style="--v: 0.82"></i><i style="--v: 0.63"></i
-                    ><i style="--v: 0.09"></i><i style="--v: 0.47"></i
-                    ><i style="--v: 0.88"></i><i style="--v: 0.35"></i
-                    ><i style="--v: 0.13"></i><i style="--v: 0.73"></i>
-                  </div>
-                </div>
-              </div>
-              <p class="caption">
-                Conceptual visualization of weights before and after learning,
-                not measured checkpoint values.
-              </p>
+              <p id="guess-result" role="status">These three candidates account for 7% of the probability. The rest belongs to other tokens.</p>
             </div>
+            <p>The <strong>architecture</strong> specifies which operations to perform. The <strong>weights</strong> are adjustable numbers inside those operations. Starting from initialized weights, the network predicts a distribution over the vocabulary. Training measures the error and nudges the weights. Repeat across many contexts and the model learns patterns of grammar, facts and code.</p>
           </section>
           <section id="part-2">
-            <h2>What is inside the parameters?</h2>
-            <p>
-              Every token begins as an embedding, a vector of learned numbers.
-              Transformer blocks repeatedly transform the representation.
-              Attention moves information between token positions; feed-forward
-              networks transform features within each token; normalization keeps
-              values at useful scales. A final output head maps hidden states to
-              vocabulary logits.
-            </p>
-            <p>
-              In the example model, the majority of parameters are in the
-              feed-forward networks, not attention. The supplied
-              configuration-based breakdown is approximate:
-            </p>
-            <div class="figure">
-              <span class="label"
-                >Illustrative Qwen2.5-Coder-7B parameters</span
-              >
-              <div class="bars">
-                <div class="barrow">
-                  <span>Feed-forward</span>
-                  <div class="bartrack">
-                    <div class="barfill" style="width: 74.9%"></div>
-                  </div>
-                  <span class="val">74.9%</span>
-                </div>
-                <div class="barrow">
-                  <span>Attention</span>
-                  <div class="bartrack">
-                    <div class="barfill" style="width: 10.8%"></div>
-                  </div>
-                  <span class="val">10.8%</span>
-                </div>
-                <div class="barrow">
-                  <span>Embed / output</span>
-                  <div class="bartrack">
-                    <div class="barfill" style="width: 14.3%"></div>
-                  </div>
-                  <span class="val">14.3%</span>
-                </div>
-                <div class="barrow">
-                  <span>Normalization</span>
-                  <div class="bartrack">
-                    <div class="barfill" style="width: 0.003%"></div>
-                  </div>
-                  <span class="val">&lt;0.01%</span>
-                </div>
-              </div>
-              <div class="statgrid">
-                <div class="stat">
-                  <b>5.70B</b><small>MLP parameters</small>
-                </div>
-                <div class="stat">
-                  <b>822M</b><small>Attention + biases</small>
-                </div>
-                <div class="stat">
-                  <b>1.09B</b><small>Embeddings + head</small>
-                </div>
-              </div>
-              <p class="caption">
-                Approximate figures from the supplied notes.
-              </p>
+            <h2>How does text become a vector?</h2>
+            <p>A tokenizer divides text into pieces from a vocabulary and looks up their integer IDs. In the drawing, “Viewing” splits into “View” and “ing”. Another tokenizer might keep the word whole. The leading space in “ Single” is part of the token. Try changing the space in <a href="https://ml.100xdevs.com/lab/#tokenize">the 100xDevs tokenizer</a>.</p>
+            <figure class="board-source">
+              <a href="llm-document-tokens.png"><img src="llm-document-tokens.png" width="1066" height="210" loading="lazy" alt="Tokenized web page opening with a vertical bar, View, ing, a space and Single, then a space and Post." /></a>
+              <figcaption>From Karpathy’s Excalidraw. Each color marks a token. Notice the break inside “Viewing” and the space before “Post”.</figcaption>
+            </figure>
+            <div class="figure exercise">
+              <span class="label">Select a token to read its embedding</span>
+              <div id="lookup" class="choices"></div>
+              <div id="embedding" aria-live="polite"></div>
+              <p class="caption">IDs come from the drawing. The four numbers in each row are illustrative. A real model may use thousands of coordinates.</p>
             </div>
+            <p>The ID is an address. Row 860 in the embedding table supplies the initial vector for “View”. A vector is an ordered list of numbers that the network can multiply, add and compare. Training can change that row whenever gradients reach it. A larger ID says nothing about a token’s meaning.</p>
+            <h3>Can you do arithmetic with meaning?</h3>
+            <p>Suppose we know where “walk” and “walked” sit on a map. Subtracting their vectors gives us a direction and a distance. If we make the same move from “jump”, do we land near “jumped”?</p>
+            <div class="figure exercise">
+              <span class="label">Vector arithmetic / A two-dimensional example</span>
+              <div class="word-map" aria-hidden="true">
+                <span style="--x:1;--y:1">walk</span>
+                <span style="--x:2;--y:3">walked</span>
+                <span style="--x:4;--y:1">jump</span>
+                <span style="--x:5;--y:3">jumped</span>
+                <i class="offset"></i><i class="offset" id="move-line"></i>
+                <i id="move-dot"></i>
+              </div>
+              <p>walked − walk = [2, 3] − [1, 1] = <strong>[1, 2]</strong></p>
+              <label for="distance">Add a fraction of that difference to “jump”</label>
+              <input type="range" min="0" max="100" step="5" value="50" id="distance" />
+              <div id="analogy" role="status"></div>
+              <p class="caption">These coordinates are hand-picked to make the pattern visible. Real vectors distribute features across many dimensions. Finding a nearby word this way works for some relationships and fails for others.</p>
+            </div>
+            <p>“Bank” starts with the same lookup in “river bank” and “savings bank”. The earlier word changes what the model does with that vector. That’s where attention comes in.</p>
           </section>
           <section id="part-3">
-            <h2>Attention: WQ is not Q</h2>
-            <p>
-              The learned matrices WQ, WK and WV are stored in the weights. When
-              a sequence is processed, the runtime computes temporary query, key
-              and value activations by multiplying its input X by those weight
-              matrices. Q, K and V are not separate learned checkpoint tensors.
-            </p>
-            <div class="formula">
-              Q = XWQᵀ &nbsp; · &nbsp; K = XWKᵀ &nbsp; · &nbsp; V = XWVᵀ
+            <h2>Follow “bank” through a transformer</h2>
+            <p>Switch the first word, then step through the block. Watch the last vector change as it picks up context. This small, hand-built model uses one head, three coordinates and three possible endings. Every number below is calculated in your browser.</p>
+            <div class="transformer" id="trace">
+              <div class="trace-top">
+                <span class="label">One decoder block</span>
+                <div class="choices" id="contexts"><button aria-pressed="true">river bank</button><button aria-pressed="false">savings bank</button></div>
+              </div>
+              <div class="trace-body">
+                <div class="route" id="route" aria-label="Inspect a stage"></div>
+                <div class="readout">
+                  <div id="view" aria-live="polite"></div>
+                  <div class="stepper"><button id="prev">← Back</button><span id="position"></span><button id="next">Next →</button></div>
+                </div>
+              </div>
+              <div class="trace-bottom">
+                <label>Normalization <select id="norm"><option>RMSNorm</option><option>LayerNorm</option></select></label>
+                <label><input type="checkbox" id="mute"> Skip attention</label>
+              </div>
+              <div id="prediction" role="status"></div>
             </div>
-            <p>
-              Biases may be added where the architecture specifies them.
-              Attention compares queries and keys to produce scores, applies a
-              causal mask and softmax, then combines the corresponding values.
-              The WO projection returns the result to the hidden representation.
-            </p>
-            <p>
-              Grouped-query attention shares key/value heads between query
-              heads. The example uses 28 query heads and 4 key/value heads,
-              making K and V smaller and helping reduce inference cache size.
-            </p>
-            <div class="figure">
-              <span class="label"
-                >Projection: learned weights × input → activations</span
-              >
-              <div class="matrix-combo">
-                <div>
-                  <span>Input X</span>
-                  <div class="matrix-grid" aria-hidden="true">
-                    <i style="--v: 0.54"></i><i style="--v: 0.86"></i
-                    ><i style="--v: 0.29"></i><i style="--v: 0.17"></i
-                    ><i style="--v: 0.78"></i><i style="--v: 0.68"></i
-                    ><i style="--v: 0.11"></i><i style="--v: 0.41"></i
-                    ><i style="--v: 0.88"></i><i style="--v: 0.41"></i
-                    ><i style="--v: 0.11"></i><i style="--v: 0.68"></i
-                    ><i style="--v: 0.78"></i><i style="--v: 0.17"></i
-                    ><i style="--v: 0.29"></i><i style="--v: 0.86"></i
-                    ><i style="--v: 0.54"></i><i style="--v: 0.08"></i
-                    ><i style="--v: 0.57"></i><i style="--v: 0.85"></i
-                    ><i style="--v: 0.26"></i><i style="--v: 0.19"></i
-                    ><i style="--v: 0.8"></i><i style="--v: 0.66"></i
-                    ><i style="--v: 0.1"></i><i style="--v: 0.44"></i
-                    ><i style="--v: 0.88"></i><i style="--v: 0.38"></i
-                    ><i style="--v: 0.12"></i><i style="--v: 0.71"></i
-                    ><i style="--v: 0.76"></i><i style="--v: 0.15"></i>
-                  </div>
-                </div>
-                <div>
-                  <span>WQ (learned)</span>
-                  <div class="matrix-grid" aria-hidden="true">
-                    <i style="--v: 0.88"></i><i style="--v: 0.47"></i
-                    ><i style="--v: 0.09"></i><i style="--v: 0.63"></i
-                    ><i style="--v: 0.82"></i><i style="--v: 0.21"></i
-                    ><i style="--v: 0.24"></i><i style="--v: 0.84"></i
-                    ><i style="--v: 0.59"></i><i style="--v: 0.08"></i
-                    ><i style="--v: 0.51"></i><i style="--v: 0.87"></i
-                    ><i style="--v: 0.31"></i><i style="--v: 0.15"></i
-                    ><i style="--v: 0.76"></i><i style="--v: 0.71"></i
-                    ><i style="--v: 0.12"></i><i style="--v: 0.38"></i
-                    ><i style="--v: 0.88"></i><i style="--v: 0.44"></i
-                    ><i style="--v: 0.1"></i><i style="--v: 0.66"></i
-                    ><i style="--v: 0.8"></i><i style="--v: 0.19"></i
-                    ><i style="--v: 0.26"></i><i style="--v: 0.85"></i
-                    ><i style="--v: 0.56"></i><i style="--v: 0.08"></i
-                    ><i style="--v: 0.54"></i><i style="--v: 0.86"></i
-                    ><i style="--v: 0.29"></i><i style="--v: 0.17"></i>
-                  </div>
-                </div>
-                <div>
-                  <span>Q (computed)</span>
-                  <div class="matrix-grid" aria-hidden="true">
-                    <i style="--v: 0.81"></i><i style="--v: 0.64"></i
-                    ><i style="--v: 0.09"></i><i style="--v: 0.46"></i
-                    ><i style="--v: 0.88"></i><i style="--v: 0.36"></i
-                    ><i style="--v: 0.13"></i><i style="--v: 0.73"></i
-                    ><i style="--v: 0.74"></i><i style="--v: 0.14"></i
-                    ><i style="--v: 0.34"></i><i style="--v: 0.87"></i
-                    ><i style="--v: 0.48"></i><i style="--v: 0.09"></i
-                    ><i style="--v: 0.62"></i><i style="--v: 0.82"></i
-                    ><i style="--v: 0.22"></i><i style="--v: 0.23"></i
-                    ><i style="--v: 0.83"></i><i style="--v: 0.61"></i
-                    ><i style="--v: 0.08"></i><i style="--v: 0.49"></i
-                    ><i style="--v: 0.87"></i><i style="--v: 0.33"></i
-                    ><i style="--v: 0.14"></i><i style="--v: 0.75"></i
-                    ><i style="--v: 0.72"></i><i style="--v: 0.12"></i
-                    ><i style="--v: 0.37"></i><i style="--v: 0.88"></i
-                    ><i style="--v: 0.45"></i><i style="--v: 0.09"></i>
-                  </div>
-                </div>
-              </div>
-              <div class="matrix-combo" style="margin-top: 16px">
-                <div>
-                  <span>Input X</span>
-                  <div class="matrix-grid" aria-hidden="true">
-                    <i style="--v: 0.54"></i><i style="--v: 0.86"></i
-                    ><i style="--v: 0.29"></i><i style="--v: 0.17"></i
-                    ><i style="--v: 0.78"></i><i style="--v: 0.68"></i
-                    ><i style="--v: 0.11"></i><i style="--v: 0.41"></i
-                    ><i style="--v: 0.88"></i><i style="--v: 0.41"></i
-                    ><i style="--v: 0.11"></i><i style="--v: 0.68"></i
-                    ><i style="--v: 0.78"></i><i style="--v: 0.17"></i
-                    ><i style="--v: 0.29"></i><i style="--v: 0.86"></i
-                    ><i style="--v: 0.54"></i><i style="--v: 0.08"></i
-                    ><i style="--v: 0.57"></i><i style="--v: 0.85"></i
-                    ><i style="--v: 0.26"></i><i style="--v: 0.19"></i
-                    ><i style="--v: 0.8"></i><i style="--v: 0.66"></i
-                    ><i style="--v: 0.1"></i><i style="--v: 0.44"></i
-                    ><i style="--v: 0.88"></i><i style="--v: 0.38"></i
-                    ><i style="--v: 0.12"></i><i style="--v: 0.71"></i
-                    ><i style="--v: 0.76"></i><i style="--v: 0.15"></i>
-                  </div>
-                </div>
-                <div>
-                  <span>WK (learned)</span>
-                  <div class="matrix-grid" aria-hidden="true">
-                    <i style="--v: 0.64"></i><i style="--v: 0.81"></i
-                    ><i style="--v: 0.2"></i><i style="--v: 0.25"></i
-                    ><i style="--v: 0.84"></i><i style="--v: 0.58"></i
-                    ><i style="--v: 0.08"></i><i style="--v: 0.52"></i
-                    ><i style="--v: 0.86"></i><i style="--v: 0.3"></i
-                    ><i style="--v: 0.16"></i><i style="--v: 0.77"></i
-                    ><i style="--v: 0.7"></i><i style="--v: 0.11"></i
-                    ><i style="--v: 0.39"></i><i style="--v: 0.88"></i
-                    ><i style="--v: 0.42"></i><i style="--v: 0.1"></i
-                    ><i style="--v: 0.67"></i><i style="--v: 0.79"></i
-                    ><i style="--v: 0.18"></i><i style="--v: 0.28"></i
-                    ><i style="--v: 0.86"></i><i style="--v: 0.55"></i
-                    ><i style="--v: 0.08"></i><i style="--v: 0.55"></i
-                    ><i style="--v: 0.85"></i><i style="--v: 0.27"></i
-                    ><i style="--v: 0.18"></i><i style="--v: 0.79"></i
-                    ><i style="--v: 0.67"></i><i style="--v: 0.1"></i>
-                  </div>
-                </div>
-                <div>
-                  <span>K (computed)</span>
-                  <div class="matrix-grid" aria-hidden="true">
-                    <i style="--v: 0.43"></i><i style="--v: 0.1"></i
-                    ><i style="--v: 0.67"></i><i style="--v: 0.79"></i
-                    ><i style="--v: 0.18"></i><i style="--v: 0.27"></i
-                    ><i style="--v: 0.85"></i><i style="--v: 0.55"></i
-                    ><i style="--v: 0.08"></i><i style="--v: 0.55"></i
-                    ><i style="--v: 0.86"></i><i style="--v: 0.28"></i
-                    ><i style="--v: 0.18"></i><i style="--v: 0.79"></i
-                    ><i style="--v: 0.67"></i><i style="--v: 0.1"></i
-                    ><i style="--v: 0.42"></i><i style="--v: 0.88"></i
-                    ><i style="--v: 0.4"></i><i style="--v: 0.11"></i
-                    ><i style="--v: 0.69"></i><i style="--v: 0.77"></i
-                    ><i style="--v: 0.16"></i><i style="--v: 0.3"></i
-                    ><i style="--v: 0.86"></i><i style="--v: 0.52"></i
-                    ><i style="--v: 0.08"></i><i style="--v: 0.58"></i
-                    ><i style="--v: 0.84"></i><i style="--v: 0.25"></i
-                    ><i style="--v: 0.2"></i><i style="--v: 0.81"></i>
-                  </div>
-                </div>
-              </div>
-              <div class="matrix-combo" style="margin-top: 16px">
-                <div>
-                  <span>Input X</span>
-                  <div class="matrix-grid" aria-hidden="true">
-                    <i style="--v: 0.54"></i><i style="--v: 0.86"></i
-                    ><i style="--v: 0.29"></i><i style="--v: 0.17"></i
-                    ><i style="--v: 0.78"></i><i style="--v: 0.68"></i
-                    ><i style="--v: 0.11"></i><i style="--v: 0.41"></i
-                    ><i style="--v: 0.88"></i><i style="--v: 0.41"></i
-                    ><i style="--v: 0.11"></i><i style="--v: 0.68"></i
-                    ><i style="--v: 0.78"></i><i style="--v: 0.17"></i
-                    ><i style="--v: 0.29"></i><i style="--v: 0.86"></i
-                    ><i style="--v: 0.54"></i><i style="--v: 0.08"></i
-                    ><i style="--v: 0.57"></i><i style="--v: 0.85"></i
-                    ><i style="--v: 0.26"></i><i style="--v: 0.19"></i
-                    ><i style="--v: 0.8"></i><i style="--v: 0.66"></i
-                    ><i style="--v: 0.1"></i><i style="--v: 0.44"></i
-                    ><i style="--v: 0.88"></i><i style="--v: 0.38"></i
-                    ><i style="--v: 0.12"></i><i style="--v: 0.71"></i
-                    ><i style="--v: 0.76"></i><i style="--v: 0.15"></i>
-                  </div>
-                </div>
-                <div>
-                  <span>WV (learned)</span>
-                  <div class="matrix-grid" aria-hidden="true">
-                    <i style="--v: 0.26"></i><i style="--v: 0.85"></i
-                    ><i style="--v: 0.57"></i><i style="--v: 0.08"></i
-                    ><i style="--v: 0.54"></i><i style="--v: 0.86"></i
-                    ><i style="--v: 0.29"></i><i style="--v: 0.17"></i
-                    ><i style="--v: 0.78"></i><i style="--v: 0.68"></i
-                    ><i style="--v: 0.11"></i><i style="--v: 0.41"></i
-                    ><i style="--v: 0.88"></i><i style="--v: 0.41"></i
-                    ><i style="--v: 0.11"></i><i style="--v: 0.68"></i
-                    ><i style="--v: 0.78"></i><i style="--v: 0.17"></i
-                    ><i style="--v: 0.29"></i><i style="--v: 0.86"></i
-                    ><i style="--v: 0.54"></i><i style="--v: 0.08"></i
-                    ><i style="--v: 0.57"></i><i style="--v: 0.85"></i
-                    ><i style="--v: 0.26"></i><i style="--v: 0.19"></i
-                    ><i style="--v: 0.8"></i><i style="--v: 0.66"></i
-                    ><i style="--v: 0.1"></i><i style="--v: 0.44"></i
-                    ><i style="--v: 0.88"></i><i style="--v: 0.38"></i>
-                  </div>
-                </div>
-                <div>
-                  <span>V (computed)</span>
-                  <div class="matrix-grid" aria-hidden="true">
-                    <i style="--v: 0.08"></i><i style="--v: 0.49"></i
-                    ><i style="--v: 0.87"></i><i style="--v: 0.33"></i
-                    ><i style="--v: 0.14"></i><i style="--v: 0.75"></i
-                    ><i style="--v: 0.72"></i><i style="--v: 0.12"></i
-                    ><i style="--v: 0.36"></i><i style="--v: 0.88"></i
-                    ><i style="--v: 0.46"></i><i style="--v: 0.09"></i
-                    ><i style="--v: 0.64"></i><i style="--v: 0.81"></i
-                    ><i style="--v: 0.2"></i><i style="--v: 0.25"></i
-                    ><i style="--v: 0.84"></i><i style="--v: 0.58"></i
-                    ><i style="--v: 0.08"></i><i style="--v: 0.52"></i
-                    ><i style="--v: 0.86"></i><i style="--v: 0.3"></i
-                    ><i style="--v: 0.16"></i><i style="--v: 0.77"></i
-                    ><i style="--v: 0.7"></i><i style="--v: 0.11"></i
-                    ><i style="--v: 0.39"></i><i style="--v: 0.88"></i
-                    ><i style="--v: 0.42"></i><i style="--v: 0.1"></i
-                    ><i style="--v: 0.67"></i><i style="--v: 0.79"></i>
-                  </div>
-                </div>
-              </div>
-              <p class="caption">
-                Conceptual matrix patterns; actual tensor shapes and values
-                differ.
-              </p>
+            <p>Try <strong>Skip attention</strong> and switch the first word again. The two predictions now match. The feed-forward network processes each position independently, so the first word needs a path into the last position.</p>
+            <h3>What do Q, K and V do?</h3>
+            <p>Each row of X is a normalized token vector. Multiply it by three learned matrices. A <strong>query</strong> describes what information this position seeks. A <strong>key</strong> describes what a position can match. A <strong>value</strong> carries the information it can contribute. Q, K and V depend on this input. The projection weights W<sub>Q</sub>, W<sub>K</sub> and W<sub>V</sub> persist in the checkpoint.</p>
+            <div class="math-line">Q = XW<sub>Q</sub> &nbsp; K = XW<sub>K</sub> &nbsp; V = XW<sub>V</sub><br>Attention = softmax(QKᵀ / √d<sub>k</sub> + mask) V</div>
+            <p>A dot product compares a query with each key. Scaling by the square root of the key width keeps large scores in check. A causal mask gives future positions zero probability. Softmax converts each row of allowed scores into shares that sum to one. The head uses those shares to average the values.</p>
+            <p>Real decoders use multiple heads and encode position, for example by rotating queries and keys according to token position. Our two-token example uses just the causal mask for order. A learned output projection mixes the head outputs. The <strong>residual connection</strong> adds that update to the incoming vector.</p>
+            <h3>What happens between attention layers?</h3>
+            <p>In a pre-normalized block, normalization happens before attention and again before the feed-forward network. LayerNorm subtracts the vector’s mean and divides by its standard deviation. RMSNorm divides by the root mean square and keeps the mean information. Both use a small constant for stability and can learn a scale per coordinate. LayerNorm often learns a bias too.</p>
+            <p>The feed-forward network, also called an MLP, expands each vector, applies a nonlinear function and projects it back down. A second residual addition preserves the input to this step. Stacking blocks lets later attention heads use features that earlier blocks computed.</p>
+            <p>Compare this example with the <a href="https://ml.100xdevs.com/lab/#toy">100xDevs 3D toy transformer</a>. Then follow a column through <a href="https://bbycroft.net/llm">Brendan Bycroft’s GPT visualization</a> from token embedding to attention, MLP, final normalization and the vocabulary projection. Look for the two places softmax appears. One distributes attention over positions. The other distributes probability over possible next tokens.</p>
+          </section>
+          <section id="update">
+            <h2>How does a mistake change a weight?</h2>
+            <p>The last linear layer gives each possible ending a raw score called a <strong>logit</strong>. Softmax turns the scores into probabilities. For a target token with probability <em>p</em>, the cross-entropy loss is <code>−ln(p)</code>. At 4% for “ Post”, that’s about 3.22. At 80%, it falls to 0.22.</p>
+            <div class="figure exercise">
+              <span class="label">Train the output layer</span>
+              <p id="training-prompt"></p>
+              <div id="loss-bars"></div>
+              <p id="loss-readout" role="status"></p>
+              <div class="choices"><button id="train">Train one step</button><button id="reset-head">Reset weights</button></div>
+              <p class="caption">This exercise updates the three output rows with gradient descent at a learning rate of 0.15. Switch contexts above to see what a shared set of weights learned.</p>
             </div>
+            <p>Backpropagation finds how each trainable number affects the loss. For an output row, the gradient is its predicted probability minus its target (1 or 0), multiplied by the final vector. Subtract a small multiple of that gradient. During full pre-training the gradient also flows through the MLP, attention and embedding table.</p>
+            <p>A decoder can practice many next-token predictions in one pass by shifting the targets one position ahead. The causal mask keeps each answer hidden from its own prediction. Over many batches you get a <strong>base model</strong>. It can continue a transcript, write a plausible follow-up question or supply an answer. Which one did the user want?</p>
           </section>
           <section id="part-4">
-            <h2>Dissect a real open-weight checkpoint</h2>
-            <p>
-              A checkpoint repository for an open-weight model typically
-              contains a configuration, weights, tokenizer files and a model
-              card. The configuration specifies hidden size, layer count,
-              attention heads, vocabulary size and other architecture choices.
-              Weights contain tensor arrays with names such as attention query
-              projections, MLP up/down projections, and embeddings.
-            </p>
-            <p>
-              For Qwen2.5-Coder-7B the supplied notes describe 152,064
-              vocabulary entries and separate embedding/output matrices of shape
-              152,064 × 3,584, each about 545 million parameters. Q/K/V
-              projections have dimensions reflecting 28 query heads and 4 KV
-              heads. Its gated MLP has gate, up, and down matrices, with
-              intermediate dimension 18,944.
-            </p>
-            <p>
-              Inspecting a checkpoint tells us what numbers exist, not what
-              individual weights mean in isolation. Useful behavior emerges from
-              interactions across the network.
-            </p>
+            <h2>What’s in a real checkpoint?</h2>
+            <p>Open the <a href="https://huggingface.co/Qwen/Qwen2.5-Coder-7B/blob/main/config.json">Qwen2.5-Coder-7B configuration</a>. Its hidden width is 3,584. A 152,064-row embedding table at that width holds 544,997,376 numbers. The model repeats 28 transformer blocks. Each block uses 28 query heads sharing four sets of keys and values, a design called grouped-query attention.</p>
+            <p>The gated MLP has two projections up to 18,944 coordinates. One branch controls how much of the other passes through, and a down projection returns to 3,584. The model’s <a href="models-files.html">checkpoint files</a> store learned tensors alongside configuration and tokenizer data. The <a href="models-lab.html#scale">architecture lab</a> lets you compare parameter counts across models.</p>
+          </section>
+          <section id="post">
+            <span class="eyebrow">02 / Post-training</span>
+            <h2>How does a base model become an assistant?</h2>
+            <p>Keep the next-token machinery. Change the examples and how you score the output. A base model can already write dialogue. Post-training makes the assistant’s side of that dialogue more useful and consistent.</p>
+            <h3>Show it the response you want</h3>
+            <div class="figure exercise">
+              <span class="label">One prompt / Illustrative continuations</span>
+              <div class="choices" id="behavior"><button aria-pressed="true">Base model</button><button aria-pressed="false">After fine-tuning</button></div>
+              <div class="dialogue"><b>User</b>What is 2 + 2?<br><b>Assistant</b>2 + 2 = 4.<br><b>User</b>What if I replace + with ×?</div>
+              <div class="reply" id="response" role="status"></div>
+            </div>
+            <p>In <strong>supervised fine-tuning</strong> (SFT), a chat template marks the system, user and assistant turns with special tokens. The model reads the conversation. A common setup computes loss only on the desired assistant tokens, including the signal to stop. Gradient updates make those responses more likely in similar contexts.</p>
+            <div class="figure exercise">
+              <span class="label">One supervised update / Assistant tokens only</span>
+              <p>Suppose the teacher’s reply is “4” followed by a stop token. For this exercise each position has two choices. Raise the probability of the teacher’s choice at both positions.</p>
+              <div class="dialogue">User · What is 2 + 2? <small>Context only</small><br>Assistant · <strong>4</strong> <strong>⟨end⟩</strong></div>
+              <div id="sft-bars"></div>
+              <p id="sft-result" role="status"></p>
+              <div class="choices"><button id="sft-train">Learn from the reply</button><button id="sft-reset">Reset</button></div>
+              <p class="caption">Each bar shows the probability of one correct token given its prefix. We adjust two independent scores to illustrate the loss. A full model shares weights across positions, so a single update can affect many different prompts.</p>
+            </div>
+            <figure class="board-source">
+              <a href="llm-chat-tokens.png"><img src="llm-chat-tokens.png" width="1440" height="874" loading="lazy" alt="Tiktokenizer encodes four user and assistant turns into 50 tokens, including role labels and start, separator and end markers." /></a>
+              <figcaption>Conversation format from Karpathy’s Excalidraw. The role markers take up tokens too. Open the image to inspect the IDs, or <a href="https://tiktokenizer.vercel.app/">try your own conversation</a>.</figcaption>
+            </figure>
+            <h3>Give feedback on several attempts</h3>
+            <p>Karpathy’s drawing asks how much one apple costs. Emily buys three apples and two oranges for $13. Each orange costs $2. Imagine the model samples 15 attempts and four finish with the right price.</p>
+            <div class="figure exercise">
+              <span class="label">Which attempt deserves a reward?</span>
+              <div id="attempts" class="choices"><button>$13 ÷ 5 = $2.60</button><button>($13 − $4) ÷ 3 = $3</button><button>$13 − $4 = $9</button></div>
+              <p id="reward" role="status">Select a solution to check it against the total.</p>
+            </div>
+            <p>A verifier can check the final price automatically. In reinforcement learning, rewards guide updates so that higher-scoring responses become more likely relative to alternatives. Keeping good solutions and imitating them in another SFT round is a separate way to reuse those attempts. An answer-only checker can reward a lucky guess.</p>
+            <p>What if the prompt asks for a funny joke? There’s no receipt to check. In one common <strong>RLHF</strong> approach, people rank replies, a reward model learns to predict those preferences, and reinforcement learning uses its scores. That proxy can favor confidence over accuracy. <a href="https://arxiv.org/abs/2203.02155">InstructGPT</a> illustrates human feedback. <a href="https://arxiv.org/abs/2501.12948">DeepSeek-R1</a> explores reinforcement learning for reasoning.</p>
+            <h3>Who tells the assistant who it is?</h3>
+            <p>Training examples can teach a model to introduce itself and decline unsafe requests. A system message can also assign a role for this conversation. “You are a library assistant” changes the context immediately. Training on thousands of library conversations changes weights.</p>
+            <p>Neither guarantees accuracy or safety. A confident model can invent a book title. A product can give it a catalogue search tool, require citations, check permissions before actions and test its answers on unfamiliar requests. Those safeguards operate alongside learned behavior.</p>
+            <p><a href="https://www.youtube.com/watch?v=7xTGNNLPyMI&amp;t=3563s">Watch the transition to post-training</a> · <a href="models-fine-tuning.html">Explore SFT, preferences and adapters</a></p>
+          </section>
+          <section id="inference">
+            <a class="run-card" href="models-inference.html">
+              <span class="label">Run the model / Inference</span>
+              <h2>What happens when you press Send?</h2>
+              <p>The model processes the prompt, picks a token, appends it and repeats with fixed weights. Long prompts take work up front. Long answers require repeated decoding, and the cache grows with the conversation.</p>
+              <b>Explore prefill, decoding and the KV cache →</b>
+            </a>
           </section>
         </article>
       </div>

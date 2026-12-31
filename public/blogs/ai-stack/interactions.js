@@ -64,6 +64,19 @@ function initInteractions() {
     $("rate").oninput = draw;
     draw();
   }
+  watch(["billInput", "billOutput", "billRequests"], () => {
+    const input = +$("billInput").value;
+    const output = +$("billOutput").value;
+    const requests = +$("billRequests").value;
+    const inputCost = input * requests / 1e6;
+    const outputCost = output * requests * 4 / 1e6;
+    set("billInputValue", input.toLocaleString("en-US"));
+    set("billOutputValue", output.toLocaleString("en-US"));
+    set("billRequestsValue", requests.toLocaleString("en-US"));
+    set("billPromptCost", "$" + inputCost.toFixed(2));
+    set("billReplyCost", "$" + outputCost.toFixed(2));
+    set("billTotal", "Estimated daily cost of $" + (inputCost + outputCost).toFixed(2));
+  });
   if ($("kvNext")) {
     const tokens = [
       "The",
